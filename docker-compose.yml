@@ -1,0 +1,140 @@
+services:
+
+  # ── PostgreSQL ────────────────────────────────────────────────────────────
+  # expose: container-internal only (no public 5432 — blocks bot scanners)
+  postgres:
+    image: postgres:16-alpine
+    container_name: homec_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       homec_game
+      POSTGRES_USER:     homec
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+    expose:
+      - "5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homec -d homec_game"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - homec_net
+
+  # ── Redis ─────────────────────────────────────────────────────────────────
+  # expose: container-internal only (no public 6379)
+  redis:
+    image: redis:7-alpine
+    container_name: homec_redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}
+      --bind 0.0.0.0
+      --protected-mode yes
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - homec_net
+
+  # ── API Server ────────────────────────────────────────────────────────────
+  # Reachable from outside on port 5000 (HTTP / REST).
+  # Game clients use this for login, auth, and static game data.
+  # It connects to postgres/redis via the internal homec_net bridge.
+  api:
+    build:
+      context: ./Homec.ApiServer
+      dockerfile: Dockerfile
+    container_name: homec_api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      DOTNET_RUNNING_IN_CONTAINER: "true"
+      ASPNETCORE_ENVIRONMENT:      Development
+      # Host uses the service name "postgres" — Docker DNS resolves it inside homec_net
+      ConnectionStrings__GameDB:   "Host=postgres;Port=5432;Database=homec_game;Username=homec;Password=${DB_PASSWORD:?DB_PASSWORD must be set in .env};"
+      Redis__ConnectionString:     "redis:6379,password=${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env},ssl=false,abortConnect=false"
+      Jwt__SecretKey:              ${JWT_SECRET:?JWT_SECRET must be set in .env}
+      Jwt__Issuer:                 HomecApiServer
+      Jwt__Audience:               HomecGameServer
+      Jwt__ExpirationMinutes:      60
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - homec_net
+
+  # ── Game Server ───────────────────────────────────────────────────────────
+  # Reachable from outside on port 7777 (TCP + UDP).
+  # Game clients connect here for real-time gameplay after authenticating
+  # via the API. The JWT issued by the API is validated here.
+  game_server:
+    build:
+      context: ./Homec.GameServer
+      dockerfile: Dockerfile
+    container_name: homec_game
+    restart: unless-stopped
+    ports:
+      - "7777:7777/tcp"
+      - "7777:7777/udp"
+    environment:
+      # Network — binds to 0.0.0.0 inside the container
+      GAMESERVER_PORT:  7777
+      # The public IP clients outside the server dial into.
+      # Also written to the channels table in the DB on startup.
+      ADVERTISE_IP:     ${SERVER_PUBLIC_IP:?SERVER_PUBLIC_IP must be set in .env}
+      # Database — connect by Docker service name, NOT 127.0.0.1
+      DB_HOST:          postgres
+      DB_PORT:          5432
+      DB_NAME:          homec_game
+      DB_USER:          homec
+      DB_PASSWORD:      ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+      # Redis — connect by Docker service name
+      REDIS_HOST:       redis
+      REDIS_PORT:       6379
+      REDIS_PASSWORD:   ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}
+      # Auth — must match the JWT_SECRET used by the API
+      JWT_SECRET:       ${JWT_SECRET:?JWT_SECRET must be set in .env}
+      # Game settings
+      TICK_RATE:        20
+      CHANNEL_ID:       1
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # TCP connect to port 7777 — server is accepting connections when this passes
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/7777' 2>/dev/null && echo OK || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks:
+      - homec_net
+
+# ── Isolated bridge network ───────────────────────────────────────────────
+# All inter-service traffic stays inside this network.
+# postgres and redis are unreachable from the host or internet.
+networks:
+  homec_net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:

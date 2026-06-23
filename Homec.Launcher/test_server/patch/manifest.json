@@ -1,0 +1,20 @@
+{
+    "version": "1.0.0",
+    "files": [
+        {
+            "path": "bin/GameClient.exe",
+            "size": 169474,
+            "hash": "5819e142150437c1316ff918baae4b13a922c59f156af6553a77e7ddd10121c4"
+        },
+        {
+            "path": "data/config.dat",
+            "size": 55,
+            "hash": "4289e3ce680b2eabbf4e721d25f814b19011be14bedf26a7f7d57544b1330e41"
+        },
+        {
+            "path": "data/world.dat",
+            "size": 51,
+            "hash": "35bb37011ba900c788f7841213241d620c610d410f4068edd21a170d96885a37"
+        }
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "news": [
+        {
+            "title": "Homec Online v1.0 Yayında!",
+            "date": "2025-07-14",
+            "body": "İlk sürüm başarıyla yayınlandı. Tüm oyunculara iyi eğlenceler!",
+            "type": "patch"
+        },
+        {
+            "title": "Açılış Etkinliği — 2x XP Hafta Sonu",
+            "date": "2025-07-12",
+            "body": "Bu hafta sonu tüm oyunculara çift XP! Seviye atlama fırsatını kaçırmayın.",
+            "type": "event"
+        },
+        {
+            "title": "Launcher Kurulum Rehberi",
+            "date": "2025-07-10",
+            "body": "Launcher'ı ilk kez mi kullanıyorsunuz? Ayarlar menüsünden sunucu adreslerinizi yapılandırabilirsiniz.",
+            "type": "info"
+        }
+    ]
+}

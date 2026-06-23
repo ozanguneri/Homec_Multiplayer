@@ -1,0 +1,47 @@
+{
+  "name": "JapaneseTest",
+  "terrain": {
+    "heightmap": "heightmap.png",
+    "texture": "colormap.png",
+    "splatmap": "splatmap.png",
+    "heightScale": 49.475800,
+    "worldScale": 1.000000,
+    "position": [0.0, -33.352375, 0.0],
+    "waterLevel": -1.780000,
+    "watermask": "watermask.png",
+    "walkmask": "walkmask.png",
+    "maxSlopeDeg": 45.0
+  },
+  "spawnPoint": [0.000000, 8.495821, 0.000000],
+  "lighting": {
+    "ambient": [0.2, 0.2, 0.25],
+    "directional": { "direction": [-0.5, -1.0, 0.3], "color": [1.0, 0.95, 0.85] }
+  },
+  "groundCollider": { "position": [0.000000, -1.0, 0.000000], "halfExtents": [256.000000, 1.0, 256.000000] },
+  "lights": [],
+  "entities": [
+    {
+      "name": "Player",
+      "tag": "Player",
+      "model": "hunter/hunter.fbx",
+      "idleClip": "hunter/idle.fbx",
+      "runClip": "hunter/run.fbx",
+      "position": [0.000000, 8.495821, 0.000000],
+      "scale": 0.020000,
+      "collider": { "halfExtents": [0.3, 0.9, 0.3] },
+      "rigidbody": { "mass": 1.0, "useGravity": true, "isStatic": false }
+    }
+  ],
+  "portals": [],
+  "weather": {
+    "skyZenithColor": [0.12, 0.28, 0.75],
+    "skyHorizonColor": [0.55, 0.70, 0.90],
+    "sunColor": [1.0, 0.95, 0.85],
+    "sunIntensity": 1.5,
+    "sunSize": 0.05,
+    "cloudDensity": 0.45,
+    "cloudSpeed": 0.02,
+    "cloudScale": 3.0,
+    "cloudColor": [1.0, 1.0, 1.0]
+  }
+}

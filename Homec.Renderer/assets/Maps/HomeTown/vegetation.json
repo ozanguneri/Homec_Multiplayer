@@ -1,0 +1,48 @@
+{
+  "placements": [
+    {
+      "model": "decorations/stall.fbx",
+      "position": [
+        -36.80146789550781,
+        28.823530197143555,
+        -103.61973571777344
+      ],
+      "rotation": 318.0,
+      "scale": 0.07799998670816422,
+      "type": "decoration"
+    },
+    {
+      "model": "trees/Dense_Canopy_Tree_01.fbx",
+      "position": [
+        71.69508361816406,
+        29.57836151123047,
+        -15.216351509094238
+      ],
+      "rotation": 0.0,
+      "scale": 0.026000000536441803,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Tall_Palm_Tree_01.fbx",
+      "position": [
+        104.59608459472656,
+        29.215686798095703,
+        -97.93719482421875
+      ],
+      "rotation": 0.0,
+      "scale": 0.027000000700354576,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Slender_Broadleaf_Tree_01.fbx",
+      "position": [
+        39.96683120727539,
+        29.810420989990234,
+        -151.50270080566406
+      ],
+      "rotation": 0.0,
+      "scale": 0.037999995052814484,
+      "type": "tree"
+    }
+  ]
+}

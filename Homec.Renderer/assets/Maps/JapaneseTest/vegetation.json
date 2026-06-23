@@ -1,0 +1,631 @@
+{
+  "placements": [
+    {
+      "model": "buildings/houses/japanese_shop_01.fbx",
+      "position": [
+        56.67998504638672,
+        15.54135513305664,
+        -77.04954528808594
+      ],
+      "rotation": 0.0,
+      "scale": 0.18200019001960754,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/houses/japanese_traditional_03.fbx",
+      "position": [
+        57.277618408203125,
+        15.54135513305664,
+        -101.94548797607422
+      ],
+      "rotation": 97.5003662109375,
+      "scale": 0.20800022780895233,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/houses/japanese_traditional_01.fbx",
+      "position": [
+        70.79696655273438,
+        13.282344818115234,
+        -144.14303588867188
+      ],
+      "rotation": 15.844326972961426,
+      "scale": 0.3519989848136902,
+      "type": "decoration"
+    },
+    {
+      "model": "trees/sakura_tree.fbx",
+      "position": [
+        50.489749908447266,
+        14.765266418457031,
+        -125.25411987304688
+      ],
+      "rotation": 15.844326972961426,
+      "scale": 0.04399998113512993,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Light_Birch_Tree_01.fbx",
+      "position": [
+        44.53688430786133,
+        15.3544921875,
+        -87.15692138671875
+      ],
+      "rotation": 15.844326972961426,
+      "scale": 0.026000000536441803,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Round_Broadleaf_Tree_01.fbx",
+      "position": [
+        118.00516510009766,
+        10.438854217529297,
+        -156.0908660888672
+      ],
+      "rotation": 330.097412109375,
+      "scale": 0.050999969244003296,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Autumn_Broadleaf_Tree01.fbx",
+      "position": [
+        67.10221862792969,
+        15.658203125,
+        -59.487117767333984
+      ],
+      "rotation": 330.097412109375,
+      "scale": 0.024000000208616257,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Ancient_Olive_Tree_01.fbx",
+      "position": [
+        92.32402038574219,
+        14.183197021484375,
+        116.0762939453125
+      ],
+      "rotation": 330.097412109375,
+      "scale": 0.02800000086426735,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Light_Birch_Tree_01.fbx",
+      "position": [
+        147.87925720214844,
+        11.60821533203125,
+        -132.21597290039063
+      ],
+      "rotation": 0.0,
+      "scale": 0.0639999508857727,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Silver_Pine_Tree_02.fbx",
+      "position": [
+        121.11592102050781,
+        14.95928955078125,
+        -65.2799072265625
+      ],
+      "rotation": 0.0,
+      "scale": 0.04199998453259468,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Silver_Pine_Tree_02.fbx",
+      "position": [
+        145.07740783691406,
+        13.989173889160156,
+        -90.8232421875
+      ],
+      "rotation": 0.0,
+      "scale": 0.04099998623132706,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Silver_Birch_Tree.fbx",
+      "position": [
+        101.29161071777344,
+        14.636680603027344,
+        -109.33717346191406
+      ],
+      "rotation": 0.0,
+      "scale": 0.03599999472498894,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Light_Birch_Tree_01.fbx",
+      "position": [
+        88.01515197753906,
+        7.827510833740234,
+        -189.2574462890625
+      ],
+      "rotation": 0.0,
+      "scale": 0.0639999508857727,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Light_Birch_Tree_01.fbx",
+      "position": [
+        143.9934844970703,
+        5.064128875732422,
+        -218.17626953125
+      ],
+      "rotation": 0.0,
+      "scale": 0.07499997317790985,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Slender_Poplar_Tree_01.fbx",
+      "position": [
+        204.1065673828125,
+        6.4222869873046875,
+        -158.74649047851563
+      ],
+      "rotation": 0.0,
+      "scale": 0.07099996507167816,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Slender_Poplar_Tree_01.fbx",
+      "position": [
+        222.79409790039063,
+        4.676082611083984,
+        -220.46621704101563
+      ],
+      "rotation": 0.0,
+      "scale": 0.07099996507167816,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Slender_Poplar_Tree_01.fbx",
+      "position": [
+        177.83953857421875,
+        11.1666259765625,
+        -112.81490325927734
+      ],
+      "rotation": 0.0,
+      "scale": 0.07099996507167816,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Dark_Acacia_Tree.fbx",
+      "position": [
+        206.65782165527344,
+        10.078094482421875,
+        -75.2711181640625
+      ],
+      "rotation": 0.0,
+      "scale": 0.03999998793005943,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Dark_Acacia_Tree.fbx",
+      "position": [
+        165.52227783203125,
+        13.4071044921875,
+        -15.037598609924316
+      ],
+      "rotation": 0.0,
+      "scale": 0.045999977737665176,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Dark_Acacia_Tree.fbx",
+      "position": [
+        216.6586151123047,
+        9.49587631225586,
+        -36.371498107910156
+      ],
+      "rotation": 0.0,
+      "scale": 0.03999998793005943,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Dark_Acacia_Tree.fbx",
+      "position": [
+        234.0254364013672,
+        6.228263854980469,
+        -149.61097717285156
+      ],
+      "rotation": 0.0,
+      "scale": 0.03999998793005943,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Round_Bush_Tree_01.fbx",
+      "position": [
+        185.4884033203125,
+        10.988723754882813,
+        20.969867706298828
+      ],
+      "rotation": 0.0,
+      "scale": 0.03899998962879181,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Round_Bush_Tree_01.fbx",
+      "position": [
+        143.2506103515625,
+        14.765266418457031,
+        -41.46483612060547
+      ],
+      "rotation": 0.0,
+      "scale": 0.03899998962879181,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Dark_Pine_Tree_01.fbx",
+      "position": [
+        197.0254364013672,
+        10.200790405273438,
+        52.69590377807617
+      ],
+      "rotation": 0.0,
+      "scale": 0.05499996244907379,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Dark_Pine_Tree_01.fbx",
+      "position": [
+        100.9654541015625,
+        13.4071044921875,
+        28.69969940185547
+      ],
+      "rotation": 0.0,
+      "scale": 0.05499996244907379,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Dark_Pine_Tree_01.fbx",
+      "position": [
+        104.17951965332031,
+        14.571243286132813,
+        -2.6211097240448
+      ],
+      "rotation": 0.0,
+      "scale": 0.05499996244907379,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Dark_Pine_Tree_01.fbx",
+      "position": [
+        168.6758270263672,
+        6.040210723876953,
+        -181.46923828125
+      ],
+      "rotation": 0.0,
+      "scale": 0.06899996101856232,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Round_Broadleaf_Tree_01.fbx",
+      "position": [
+        132.16600036621094,
+        12.286273956298828,
+        57.16829299926758
+      ],
+      "rotation": 0.0,
+      "scale": 0.050999969244003296,
+      "type": "tree"
+    },
+    {
+      "model": "buildings/houses/japanese_pagoda_01.fbx",
+      "position": [
+        -2.081618309020996,
+        5.531120300292969,
+        16.800411224365234
+      ],
+      "rotation": 0.0,
+      "scale": 0.9430460929870605,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/houses/japanese_shop_02.fbx",
+      "position": [
+        18.502613067626953,
+        14.571243286132813,
+        -76.70767211914063
+      ],
+      "rotation": 272.0025939941406,
+      "scale": 0.2020002156496048,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/houses/japanese_wooden_shop_01.fbx",
+      "position": [
+        13.557991027832031,
+        14.765266418457031,
+        -104.3674087524414
+      ],
+      "rotation": 8.467255592346191,
+      "scale": 0.20000022649765015,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/houses/japanese_shop_02.fbx",
+      "position": [
+        9.231273651123047,
+        13.559486389160156,
+        -137.2986297607422
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.18800018727779388,
+      "type": "decoration"
+    },
+    {
+      "model": "trees/Dark_Acacia_Tree.fbx",
+      "position": [
+        41.851078033447266,
+        14.377220153808594,
+        -41.76253890991211
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.03999998793005943,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Autumn_Broadleaf_Tree01.fbx",
+      "position": [
+        27.401063919067383,
+        13.019062042236328,
+        -147.75376892089844
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.048999980092048645,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Autumn_Broadleaf_Tree01.fbx",
+      "position": [
+        14.555562019348145,
+        7.785984039306641,
+        -203.47146606445313
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.048999980092048645,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Soft_Pine_Tree_01.fbx",
+      "position": [
+        -151.744384765625,
+        6.576137542724609,
+        105.2259750366211
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.05999995395541191,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Soft_Pine_Tree_01.fbx",
+      "position": [
+        -137.0704345703125,
+        6.927032470703125,
+        16.898521423339844
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.05999995395541191,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Soft_Pine_Tree_01.fbx",
+      "position": [
+        -87.35950469970703,
+        12.048946380615234,
+        -61.71903991699219
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.05999995395541191,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Soft_Pine_Tree_01.fbx",
+      "position": [
+        -36.84281921386719,
+        8.095924377441406,
+        -3.1259918212890625
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.05999995395541191,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Soft_Pine_Tree_01.fbx",
+      "position": [
+        -64.72533416748047,
+        9.870975494384766,
+        147.54396057128906
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.05999995395541191,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Weeping_Willow_Tree_01.fbx",
+      "position": [
+        -22.85095977783203,
+        12.436992645263672,
+        -79.4770736694336
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.050999972969293594,
+      "type": "tree"
+    },
+    {
+      "model": "trees/sakura_tree.fbx",
+      "position": [
+        -60.23106384277344,
+        13.213085174560547,
+        -140.1568603515625
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.07399997115135193,
+      "type": "tree"
+    },
+    {
+      "model": "buildings/houses/japanese_wooden_shop_01.fbx",
+      "position": [
+        -18.709442138671875,
+        11.660900115966797,
+        -163.38978576660156
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.23100028932094574,
+      "type": "decoration"
+    },
+    {
+      "model": "trees/Young_Pine_Tree_01.fbx",
+      "position": [
+        -178.46148681640625,
+        8.750560760498047,
+        -197.59788513183594
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.03899998962879181,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Young_Pine_Tree_01.fbx",
+      "position": [
+        -101.04872131347656,
+        11.854923248291016,
+        -164.890625
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.03899998962879181,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Young_Pine_Tree_01.fbx",
+      "position": [
+        -141.82366943359375,
+        12.63101577758789,
+        -126.32037353515625
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.03899998962879181,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Light_Birch_Tree_01.fbx",
+      "position": [
+        -110.28176879882813,
+        13.213085174560547,
+        -138.4932403564453
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.07499997317790985,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Light_Birch_Tree_01.fbx",
+      "position": [
+        -191.7982940673828,
+        9.720672607421875,
+        -159.03750610351563
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.07499997317790985,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Light_Birch_Tree_01.fbx",
+      "position": [
+        -184.48765563964844,
+        10.884811401367188,
+        -82.85382080078125
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.07499997317790985,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Silver_Birch_Tree.fbx",
+      "position": [
+        -202.02740478515625,
+        10.323169708251953,
+        -119.2772216796875
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.03699999302625656,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Silver_Birch_Tree.fbx",
+      "position": [
+        -152.34762573242188,
+        12.63101577758789,
+        -107.31675720214844
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.03699999302625656,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Slender_Poplar_Tree_01.fbx",
+      "position": [
+        -173.0467987060547,
+        9.84335708618164,
+        -28.82758331298828
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.09099999815225601,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Slender_Poplar_Tree_01.fbx",
+      "position": [
+        -124.50419616699219,
+        11.854923248291016,
+        -65.97525024414063
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.09099999815225601,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Slender_Poplar_Tree_01.fbx",
+      "position": [
+        -209.54922485351563,
+        6.810333251953125,
+        97.04564666748047
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.09099999815225601,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Dense_Canopy_Tree_01.fbx",
+      "position": [
+        -93.72120666503906,
+        4.094017028808594,
+        61.207542419433594
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.072999969124794,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Round_Bush_Tree_01.fbx",
+      "position": [
+        -78.18452453613281,
+        7.58642578125,
+        11.307456970214844
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.06299994885921478,
+      "type": "tree"
+    },
+    {
+      "model": "trees/Dark_Pine_Tree_01.fbx",
+      "position": [
+        -24.74631690979004,
+        8.630729675292969,
+        95.00736236572266
+      ],
+      "rotation": 12.81913948059082,
+      "scale": 0.07899998128414154,
+      "type": "tree"
+    }
+  ]
+}

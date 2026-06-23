@@ -1,0 +1,60 @@
+#pragma once
+#include "Export.h"
+#include <Homec/UI/UILayoutConfig.h>
+#include <string>
+#include <functional>
+
+namespace Homec::Renderer { class DX11Renderer; }
+
+namespace Homec::Engine
+{
+    class UISystem;
+    class UIPanel;
+    class UIButton;
+    class UIMenuManager;
+
+    class HOMEC_ENGINE_API PauseMenu
+    {
+    public:
+        PauseMenu() = default;
+        ~PauseMenu();
+
+        void Initialize(Homec::Renderer::DX11Renderer* renderer, UISystem* ui,
+                        int viewportW, int viewportH);
+        void ReloadLayout();
+
+        void Show();
+        void Hide();
+        void Toggle();
+        bool IsVisible() const { return m_Visible; }
+
+        void Update(float mouseX, float mouseY, bool lButtonDown);
+        void Draw();
+
+        // Callbacks
+        void SetOnOptions(std::function<void()> cb)    { m_OnOptions = std::move(cb); }
+        void SetOnDisconnect(std::function<void()> cb) { m_OnDisconnect = std::move(cb); }
+        void SetOnBackToGame(std::function<void()> cb) { m_OnBackToGame = std::move(cb); }
+
+    private:
+        void BuildUI();
+
+        Homec::Renderer::DX11Renderer* m_Renderer = nullptr;
+        UISystem*       m_UI        = nullptr;
+        UIMenuManager*  m_Manager   = nullptr;
+        UIPanel*        m_Panel     = nullptr;
+        UIButton*       m_BtnOptions    = nullptr;
+        UIButton*       m_BtnDisconnect = nullptr;
+        UIButton*       m_BtnBack       = nullptr;
+
+        int  m_ViewportW = 1600;
+        int  m_ViewportH = 900;
+        bool m_Visible   = false;
+
+        std::function<void()> m_OnOptions;
+        std::function<void()> m_OnDisconnect;
+        std::function<void()> m_OnBackToGame;
+
+        Homec::UI::PauseMenuLayout m_Layout;
+    };
+}

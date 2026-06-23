@@ -1,0 +1,40 @@
+file(REMOVE_RECURSE
+  "CMakeFiles/HomecLauncher_autogen.dir/AutogenUsed.txt"
+  "CMakeFiles/HomecLauncher_autogen.dir/ParseCache.txt"
+  "HomecLauncher_autogen"
+  "CMakeFiles/HomecLauncher.dir/DownloadManager.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/DownloadManager.cpp.obj.d"
+  "CMakeFiles/HomecLauncher.dir/FantasyButton.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/FantasyButton.cpp.obj.d"
+  "CMakeFiles/HomecLauncher.dir/HashUtils.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/HashUtils.cpp.obj.d"
+  "CMakeFiles/HomecLauncher.dir/HomecLauncher_autogen/mocs_compilation.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/HomecLauncher_autogen/mocs_compilation.cpp.obj.d"
+  "CMakeFiles/HomecLauncher.dir/LauncherConfig.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/LauncherConfig.cpp.obj.d"
+  "CMakeFiles/HomecLauncher.dir/LauncherLog.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/LauncherLog.cpp.obj.d"
+  "CMakeFiles/HomecLauncher.dir/MainWindow.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/MainWindow.cpp.obj.d"
+  "CMakeFiles/HomecLauncher.dir/NewsPanel.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/NewsPanel.cpp.obj.d"
+  "CMakeFiles/HomecLauncher.dir/PatchManager.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/PatchManager.cpp.obj.d"
+  "CMakeFiles/HomecLauncher.dir/ServerStatus.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/ServerStatus.cpp.obj.d"
+  "CMakeFiles/HomecLauncher.dir/SettingsDialog.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/SettingsDialog.cpp.obj.d"
+  "CMakeFiles/HomecLauncher.dir/TrayManager.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/TrayManager.cpp.obj.d"
+  "CMakeFiles/HomecLauncher.dir/main.cpp.obj"
+  "CMakeFiles/HomecLauncher.dir/main.cpp.obj.d"
+  "HomecLauncher.exe"
+  "HomecLauncher.exe.manifest"
+  "HomecLauncher.lib"
+  "HomecLauncher.pdb"
+)
+
+# Per-language clean rules from dependency scanning.
+foreach(lang CXX)
+  include(CMakeFiles/HomecLauncher.dir/cmake_clean_${lang}.cmake OPTIONAL)
+endforeach()

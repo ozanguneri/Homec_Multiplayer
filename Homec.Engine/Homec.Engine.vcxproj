@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{4bd43454-aa36-48d3-a6de-4bf38a3fd1f0}</ProjectGuid>
+    <RootNamespace>HomecEngine</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;HOMECENGINE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;HOMECENGINE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;HOMECENGINE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions);HOMEC_ENGINE_EXPORTS;</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)include;$(SolutionDir)Homec.Renderer\include;$(SolutionDir)Homec.Engine\include;$(SolutionDir)Homec.Physics\include;$(SolutionDir)Homec.Math\include;$(SolutionDir)Homec.UI\include;</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;HOMECENGINE_EXPORTS;HOMEC_ENGINE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)include;$(SolutionDir)Homec.Renderer\include;$(SolutionDir)Homec.Engine\include;$(SolutionDir)Homec.Physics\include;$(SolutionDir)Homec.Math\include;$(SolutionDir)Homec.UI\include;</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="framework.h" />
+    <ClInclude Include="include\Homec\Engine\AnimationComponent.h" />
+    <ClInclude Include="include\Homec\Engine\AudioComponent.h" />
+    <ClInclude Include="include\Homec\Engine\AudioSystem.h" />
+    <ClInclude Include="include\Homec\Engine\CameraComponent.h" />
+    <ClInclude Include="include\Homec\Engine\ChampSelectScene.h" />
+    <ClInclude Include="include\Homec\Engine\CharSelectScene.h" />
+    <ClInclude Include="include\Homec\Engine\CharacterAnimatorComponent.h" />
+    <ClInclude Include="include\Homec\Engine\CharacterCreationScreen.h" />
+    <ClInclude Include="include\Homec\Engine\CharacterData.h" />
+    <ClInclude Include="include\Homec\Engine\CharacterSelectScreen.h" />
+    <ClInclude Include="include\Homec\Engine\ColliderComponent.h" />
+    <ClInclude Include="include\Homec\Engine\CollisionManager.h" />
+    <ClInclude Include="include\Homec\Engine\Component.h" />
+    <ClInclude Include="include\Homec\Engine\Entity.h" />
+    <ClInclude Include="include\Homec\Engine\Export.h" />
+    <ClInclude Include="include\Homec\Engine\GameConsole.h" />
+    <ClInclude Include="include\Homec\Engine\GameDataManager.h" />
+    <ClInclude Include="include\Homec\Engine\GameUILayoutRuntime.h" />
+    <ClInclude Include="include\Homec\Engine\GameUIManager.h" />
+    <ClInclude Include="include\Homec\Engine\GroundDecalSystem.h" />
+    <ClInclude Include="include\Homec\Engine\MonsterSystem.h" />
+    <ClInclude Include="include\Homec\Engine\AnimatorComponent.h" />
+    <ClInclude Include="include\Homec\Engine\MonsterAIController.h" />
+    <ClInclude Include="include\Homec\Engine\MonsterSpawner.h" />
+    <ClInclude Include="include\Homec\Engine\CombatLog.h" />
+    <ClInclude Include="include\Homec\Engine\SelectionCircle.h" />
+    <ClInclude Include="include\Homec\Engine\SkillSystem.h" />
+    <ClInclude Include="include\Homec\Engine\HomecEngine.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Engine\DisconnectDialog.h" />
+    <ClInclude Include="include\Homec\Engine\HttpClient.h" />
+    <ClInclude Include="include\Homec\Engine\IEngine.h" />
+    <ClInclude Include="include\Homec\Engine\Input.h" />
+    <ClInclude Include="include\Homec\Engine\InventoryPanel.h" />
+    <ClInclude Include="include\Homec\Engine\LightComponent.h" />
+    <ClInclude Include="include\Homec\Engine\LoginScreen.h" />
+    <ClInclude Include="include\Homec\Engine\ModularCharacterComponent.h" />
+    <ClInclude Include="include\Homec\Engine\NetworkClient.h" />
+    <ClInclude Include="include\Homec\Engine\PauseMenu.h" />
+    <ClInclude Include="include\Homec\Engine\PlayerController.h" />
+    <ClInclude Include="include\Homec\Engine\RemotePlayerManager.h" />
+    <ClInclude Include="include\Homec\Engine\RenderComponent.h" />
+    <ClInclude Include="include\Homec\Engine\RigidbodyComponent.h" />
+    <ClInclude Include="include\Homec\Engine\Scene.h" />
+    <ClInclude Include="include\Homec\Engine\ServerSelectScreen.h" />
+    <ClInclude Include="include\Homec\Engine\SettingsManager.h" />
+    <ClInclude Include="include\Homec\Engine\SettingsMenu.h" />
+    <ClInclude Include="include\Homec\Engine\StatsPanel.h" />
+    <ClInclude Include="include\Homec\Engine\UISlider.h" />
+    <ClInclude Include="include\Homec\Engine\UIToggle.h" />
+    <ClInclude Include="include\Homec\Engine\UIDropdown.h" />
+    <ClInclude Include="include\Homec\Engine\TransformComponent.h" />
+    <ClInclude Include="include\Homec\Engine\UIButton.h" />
+    <ClInclude Include="include\Homec\Engine\UIElement.h" />
+    <ClInclude Include="include\Homec\Engine\UIMenuManager.h" />
+    <ClInclude Include="include\Homec\Engine\UIPanel.h" />
+    <ClInclude Include="include\Homec\Engine\UISystem.h" />
+    <ClInclude Include="include\Homec\Engine\MapManager.h" />
+    <ClInclude Include="include\Homec\Engine\LoadingManager.h" />
+    <ClInclude Include="include\Homec\Engine\PortalComponent.h" />
+    <ClInclude Include="pch.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="LoginScreen.cpp" />
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\AnimationComponent.cpp" />
+    <ClCompile Include="src\AudioComponent.cpp" />
+    <ClCompile Include="src\AudioSystem.cpp" />
+    <ClCompile Include="src\CameraComponent.cpp" />
+    <ClCompile Include="src\CharSelectScene.cpp" />
+    <ClCompile Include="src\CharacterAnimatorComponent.cpp" />
+    <ClCompile Include="src\CharacterCreationScreen.cpp" />
+    <ClCompile Include="src\CharacterSelectScreen.cpp" />
+    <ClCompile Include="src\ColliderComponent.cpp" />
+    <ClCompile Include="src\CollisionManager.cpp" />
+    <ClCompile Include="src\Component.cpp" />
+    <ClCompile Include="src\DisconnectDialog.cpp" />
+    <ClCompile Include="src\Entity.cpp" />
+    <ClCompile Include="src\GameConsole.cpp" />
+    <ClCompile Include="src\GameDataManager.cpp" />
+    <ClCompile Include="src\GameUILayoutRuntime.cpp" />
+    <ClCompile Include="src\GameUIManager.cpp" />
+    <ClCompile Include="src\GroundDecalSystem.cpp" />
+    <ClCompile Include="src\MonsterSystem.cpp" />
+    <ClCompile Include="src\AnimatorComponent.cpp" />
+    <ClCompile Include="src\MonsterAIController.cpp" />
+    <ClCompile Include="src\MonsterSpawner.cpp" />
+    <ClCompile Include="src\CombatLog.cpp" />
+    <ClCompile Include="src\SelectionCircle.cpp" />
+    <ClCompile Include="src\SkillSystem.cpp" />
+    <ClCompile Include="src\HomecEngine.cpp" />
+    <ClCompile Include="src\HttpClient.cpp" />
+    <ClCompile Include="src\Input.cpp" />
+    <ClCompile Include="src\InventoryPanel.cpp" />
+    <ClCompile Include="src\LightComponent.cpp" />
+    <ClCompile Include="src\ModularCharacterComponent.cpp" />
+    <ClCompile Include="src\NetworkClient.cpp" />
+    <ClCompile Include="src\PauseMenu.cpp" />
+    <ClCompile Include="src\PlayerController.cpp" />
+    <ClCompile Include="src\RemotePlayerManager.cpp" />
+    <ClCompile Include="src\RenderComponent.cpp" />
+    <ClCompile Include="src\RigidbodyComponent.cpp" />
+    <ClCompile Include="src\Scene.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\ServerSelectScreen.cpp" />
+    <ClCompile Include="src\SettingsManager.cpp" />
+    <ClCompile Include="src\SettingsMenu.cpp" />
+    <ClCompile Include="src\StatsPanel.cpp" />
+    <ClCompile Include="src\UISlider.cpp" />
+    <ClCompile Include="src\UIToggle.cpp" />
+    <ClCompile Include="src\UIDropdown.cpp" />
+    <ClCompile Include="src\TransformComponent.cpp" />
+    <ClCompile Include="src\UIButton.cpp" />
+    <ClCompile Include="src\UIMenuManager.cpp" />
+    <ClCompile Include="src\UIPanel.cpp" />
+    <ClCompile Include="src\UISystem.cpp" />
+    <ClCompile Include="src\MapManager.cpp" />
+    <ClCompile Include="src\LoadingManager.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Homec.Renderer\Homec.Renderer.vcxproj">
+      <Project>{5e3f6789-b96c-4d6c-88f6-0e8f06445d8b}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Homec.UI\Homec.UI.vcxproj">
+      <Project>{b1c2d3e4-f5a6-7b8c-9d0e-f1a2b3c4d5e6}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="..\packages\directxtk_desktop_win10.2025.10.28.2\build\native\directxtk_desktop_win10.targets" Condition="Exists('..\packages\directxtk_desktop_win10.2025.10.28.2\build\native\directxtk_desktop_win10.targets')" />
+  </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\directxtk_desktop_win10.2025.10.28.2\build\native\directxtk_desktop_win10.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\directxtk_desktop_win10.2025.10.28.2\build\native\directxtk_desktop_win10.targets'))" />
+  </Target>
+</Project>

@@ -1,0 +1,206 @@
+﻿=== Homec DB Schema Inspector ===
+
+[OK] Connected to database.
+
+========== ALL TABLES ==========
+  - accounts
+  - channels
+  - char_combat_cache
+  - char_stats
+  - character_items
+  - character_passives
+  - characters
+  - chat_logs
+  - game_logs
+  - items
+  - passive_skills
+  - servers
+  - sessions
+  - skills
+
+========== TABLE: servers ==========
+  Column                    Type                 UDT          Nullable   Default
+  ------------------------- -------------------- ------------ ---------- ------------------------------
+  id                        bigint               int8         NO         
+  name                      character varying(100) varchar      YES        
+  ip_address                character varying(100) varchar      YES        
+  port                      integer              int4         YES        
+  status                    smallint             int2         YES        
+  max_players               integer              int4         YES        
+  current_players           integer              int4         YES        
+
+  Row count: 1
+
+  Sample data (first 3 rows):
+    | id | name | ip_address | port | status | max_players | current_players |
+    | 1 | ATLAS | 127.0.0.1 | 7777 | 1 | 1000 | 0 |
+
+========== TABLE: channels ==========
+  Column                    Type                 UDT          Nullable   Default
+  ------------------------- -------------------- ------------ ---------- ------------------------------
+  id                        bigint               int8         NO         
+  server_id                 bigint               int8         NO         
+  channel_no                integer              int4         NO         
+  name                      character varying(100) varchar      YES        
+  max_players               integer              int4         YES        500
+  current_players           integer              int4         YES        0
+  status                    smallint             int2         YES        1
+  ip_address                character varying(100) varchar      YES        
+  port                      integer              int4         YES        
+
+  Row count: 3
+
+  Sample data (first 3 rows):
+    | id | server_id | channel_no | name | max_players | current_players | status | ip_address | port |
+    | 1 | 1 | 1 | Channel-1 | 500 | 0 | 1 | 127.0.0.1 | 7777 |
+    | 2 | 1 | 2 | Channel-2 | 500 | 0 | 1 | 127.0.0.1 | 7777 |
+    | 3 | 1 | 3 | Channel-3 | 500 | 0 | 1 | 127.0.0.1 | 7777 |
+
+========== TABLE: accounts ==========
+  Column                    Type                 UDT          Nullable   Default
+  ------------------------- -------------------- ------------ ---------- ------------------------------
+  id                        integer              int4         NO         nextval('accounts_id_seq'::regclass)
+  username                  character varying(32) varchar      NO         
+  email                     character varying(128) varchar      NO         
+  password_hash             character varying(256) varchar      NO         
+  is_banned                 boolean              bool         YES        false
+  created_at                timestamp without time zone timestamp    YES        now()
+  last_login                timestamp without time zone timestamp    YES        
+
+  Row count: 2
+
+  Sample data (first 3 rows):
+    | id | username | email | password_hash | is_banned | created_at | last_login |
+    | 1 | admin | admin@homec.local | $2a$11$QQ4K1Zm8fOhvTHnHK1YdgupQqiDihfKkuupMGJBbdO/BUr7TmsD6S | False | 2.04.2026 20:51:45 | 10.04.2026 21:45:10 |
+    | 2 | testplayer | test@homec.local | $2a$11$BaOpcFzrmzmcrPSc6cGavunXmuJRsq78Ut7eJqUKYD2m9XTFE9K.a | False | 2.04.2026 20:51:45 | 8.04.2026 21:40:07 |
+
+========== TABLE: characters ==========
+  Column                    Type                 UDT          Nullable   Default
+  ------------------------- -------------------- ------------ ---------- ------------------------------
+  id                        bigint               int8         NO         nextval('characters_id_seq'::regclass)
+  account_id                bigint               int8         NO         
+  nickname                  character varying(50) varchar      NO         
+  class_type                smallint             int2         NO         
+  level                     integer              int4         YES        1
+  experience                bigint               int8         YES        0
+  pos_x                     double precision     float8       YES        0
+  pos_y                     double precision     float8       YES        0
+  pos_z                     double precision     float8       YES        0
+  map_name                  character varying(100) varchar      YES        'starter_zone'::character varying
+  is_online                 boolean              bool         YES        false
+  last_online_at            timestamp without time zone timestamp    YES        
+  created_at                timestamp without time zone timestamp    YES        now()
+  deleted_at                timestamp without time zone timestamp    YES        
+
+  Row count: 0
+
+========== TABLE: char_stats ==========
+  Column                    Type                 UDT          Nullable   Default
+  ------------------------- -------------------- ------------ ---------- ------------------------------
+  character_id              bigint               int8         NO         
+  stat_points               integer              int4         YES        0
+  hp_points                 integer              int4         YES        0
+  mp_points                 integer              int4         YES        0
+  str                       integer              int4         YES        0
+  dex                       integer              int4         YES        0
+  int_stat                  integer              int4         YES        0
+  base_hp                   integer              int4         NO         
+  base_mp                   integer              int4         NO         
+
+  Row count: 0
+
+========== TABLE: char_combat_cache ==========
+  Column                    Type                 UDT          Nullable   Default
+  ------------------------- -------------------- ------------ ---------- ------------------------------
+  character_id              bigint               int8         NO         
+  total_hp                  integer              int4         YES        
+  total_mp                  integer              int4         YES        
+  total_attack              integer              int4         YES        
+  total_defense             integer              int4         YES        
+  updated_at                timestamp without time zone timestamp    YES        
+
+  Row count: 0
+
+========== TABLE: items ==========
+  Column                    Type                 UDT          Nullable   Default
+  ------------------------- -------------------- ------------ ---------- ------------------------------
+  id                        bigint               int8         NO         nextval('items_id_seq'::regclass)
+  name                      character varying(100) varchar      NO         
+  item_type                 smallint             int2         NO         
+  weapon_damage             integer              int4         YES        0
+  defense                   integer              int4         YES        0
+  required_level            integer              int4         YES        1
+  created_at                timestamp without time zone timestamp    YES        now()
+
+  Row count: 0
+
+========== TABLE: character_items ==========
+  Column                    Type                 UDT          Nullable   Default
+  ------------------------- -------------------- ------------ ---------- ------------------------------
+  id                        bigint               int8         NO         nextval('character_items_id_seq'::regclass)
+  character_id              bigint               int8         NO         
+  item_id                   bigint               int8         NO         
+  is_equipped               boolean              bool         YES        false
+  slot_type                 smallint             int2         YES        
+  created_at                timestamp without time zone timestamp    YES        now()
+
+  Row count: 0
+
+========== TABLE: passive_skills ==========
+  Column                    Type                 UDT          Nullable   Default
+  ------------------------- -------------------- ------------ ---------- ------------------------------
+  id                        bigint               int8         NO         nextval('passive_skills_id_seq'::regclass)
+  name                      character varying(100) varchar      NO         
+  attack_percent            double precision     float8       YES        0
+  defense_percent           double precision     float8       YES        0
+  evasion_percent           double precision     float8       YES        0
+
+  Row count: 0
+
+========== TABLE: character_passives ==========
+  Column                    Type                 UDT          Nullable   Default
+  ------------------------- -------------------- ------------ ---------- ------------------------------
+  id                        bigint               int8         NO         nextval('character_passives_id_seq'::regclass)
+  character_id              bigint               int8         NO         
+  passive_skill_id          bigint               int8         NO         
+
+  Row count: 0
+
+========== TABLE: skills ==========
+  Column                    Type                 UDT          Nullable   Default
+  ------------------------- -------------------- ------------ ---------- ------------------------------
+  id                        bigint               int8         NO         nextval('skills_id_seq'::regclass)
+  name                      character varying(100) varchar      NO         
+  base_damage               integer              int4         NO         
+  damage_percent            double precision     float8       YES        100
+  cooldown                  double precision     float8       NO         
+  required_level            integer              int4         YES        1
+
+  Row count: 0
+
+========== TABLE: character_skills ==========
+  *** TABLE DOES NOT EXIST ***
+
+========== GAMESERVER AUTO-DETECT TEST ==========
+  Port 7777 -> channel id=1, name=Channel-1, server_id=1, ip=127.0.0.1, port=7777
+  Port 8001 -> NO CHANNEL FOUND
+  Port 8002 -> NO CHANNEL FOUND
+  Port 8003 -> NO CHANNEL FOUND
+
+========== APPLYING FIX ==========
+[FIX] Updating channel ports to 7777 (match GameServer default)...
+  Updated 0 channel(s).
+[FIX] Resetting current_players to 0...
+  Reset 3 channel(s).
+
+[VERIFY] Channels after fix:
+  Ch [1] Channel-1 -> 127.0.0.1:7777 online=0
+  Ch [2] Channel-2 -> 127.0.0.1:7777 online=0
+  Ch [3] Channel-3 -> 127.0.0.1:7777 online=0
+
+[VERIFY] Auto-detect for port 7777 after fix:
+  FOUND: id=1, name=Channel-1 -> Auto-detect WILL work!
+
+=== Done ===
+
+=== Done ===

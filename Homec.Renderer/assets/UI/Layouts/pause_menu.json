@@ -1,0 +1,53 @@
+﻿{
+  "panel": {
+    "width": 420,
+    "height": 360,
+    "title": "Menu",
+    "background": "Panels/menu_panel.png"
+  },
+  "overlay": { "r": 0.0, "g": 0.0, "b": 0.0, "a": 0.65 },
+  "debug": {
+    "showHitBoxes": false,
+    "normalColor":    { "r": 0.0, "g": 0.5, "b": 1.0, "a": 0.25 },
+    "hoverColor":     { "r": 0.0, "g": 1.0, "b": 0.4, "a": 0.40 },
+    "pressedColor":   { "r": 1.0, "g": 0.3, "b": 0.0, "a": 0.50 },
+    "borderColor":    { "r": 0.0, "g": 0.6, "b": 1.0, "a": 1.00 },
+    "showDrawBoxes": false,
+    "drawAreaColor":  { "r": 1.0, "g": 0.8, "b": 0.0, "a": 0.12 },
+    "drawAreaBorder": { "r": 1.0, "g": 0.8, "b": 0.0, "a": 0.80 }
+  },
+  "buttonSpacing": -100,
+  "buttonStartOffY": 60 ,
+  "buttons": [
+    {
+      "label": "Options",
+      "width": 260, "height": 140,
+      "hitInsetX": 26, "hitInsetY": 51,
+      "fontSize": 16,
+      "labelColor": { "r": 1.0, "g": 1.0, "b": 1.0, "a": 1.0 },
+      "texNormal": "Buttons/btn_green_normal.png",
+      "texHover": "Buttons/btn_green_hover.png",
+      "texPressed": "Buttons/btn_green_pressed.png"
+    },
+    {
+      "label": "Disconnect",
+      "width": 260, "height": 140,
+      "hitInsetX": 26, "hitInsetY": 51,
+      "fontSize": 18,
+      "labelColor": { "r": 1.0, "g": 0.55, "b": 0.55, "a": 1.0 },
+      "texNormal": "Buttons/btn_green_normal.png",
+      "texHover": "Buttons/btn_green_hover.png",
+      "texPressed": "Buttons/btn_green_pressed.png"
+    },
+    {
+      "label": "Back to Game",
+      "width": 260, "height": 140,
+      "hitInsetX": 26, "hitInsetY": 51,
+      "fontSize": 18,
+      "labelColor": { "r": 1.0, "g": 1.0, "b": 1.0, "a": 1.0 },
+      "texNormal": "Buttons/btn_green_normal.png",
+      "texHover": "Buttons/btn_green_hover.png",
+      "texPressed": "Buttons/btn_green_pressed.png"
+    }
+  ]
+}

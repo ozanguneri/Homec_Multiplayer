@@ -1,0 +1,94 @@
+{
+  "spawns": [
+    {
+      "exp_reward": 1000,
+      "idle_anim": "idle.fbx",
+      "max_hp": 100,
+      "model_dir": "Volcanic_Golem",
+      "model_file": "T-Pose.fbx",
+      "position": [
+        -20.164180755615234,
+        30.19607925415039,
+        2.5102005004882813
+      ],
+      "respawn_time": 5.0,
+      "run_anim": "walking.fbx",
+      "scale": 0.0950000062584877
+    },
+    {
+      "exp_reward": 1000,
+      "idle_anim": "idle.fbx",
+      "max_hp": 100,
+      "model_dir": "Volcanic_Golem",
+      "model_file": "T-Pose.fbx",
+      "position": [
+        -9.740517616271973,
+        29.803922653198242,
+        5.65352725982666
+      ],
+      "respawn_time": 5.0,
+      "run_anim": "walking.fbx",
+      "scale": 0.06999999284744263
+    },
+    {
+      "exp_reward": 1000,
+      "idle_anim": "idle.fbx",
+      "max_hp": 200,
+      "model_dir": "Volcanic_Golem",
+      "model_file": "T-Pose.fbx",
+      "position": [
+        81.45125579833984,
+        29.820280075073242,
+        55.81511306762695
+      ],
+      "respawn_time": 5.0,
+      "run_anim": "walking.fbx",
+      "scale": 0.12000001966953278
+    },
+    {
+      "exp_reward": 1000,
+      "idle_anim": "idle.fbx",
+      "max_hp": 200,
+      "model_dir": "Volcanic_Golem",
+      "model_file": "T-Pose.fbx",
+      "position": [
+        97.06182098388672,
+        28.823530197143555,
+        53.86198043823242
+      ],
+      "respawn_time": 5.0,
+      "run_anim": "walking.fbx",
+      "scale": 0.0950000062584877
+    },
+    {
+      "exp_reward": 1000,
+      "idle_anim": "idle.fbx",
+      "max_hp": 100,
+      "model_dir": "Volcanic_Golem",
+      "model_file": "T-Pose.fbx",
+      "position": [
+        52.54408645629883,
+        29.215686798095703,
+        81.52565002441406
+      ],
+      "respawn_time": 5.0,
+      "run_anim": "walking.fbx",
+      "scale": 0.019999999552965164
+    },
+    {
+      "exp_reward": 1000,
+      "idle_anim": "idle.fbx",
+      "max_hp": 100,
+      "model_dir": "Volcanic_Golem",
+      "model_file": "T-Pose.fbx",
+      "position": [
+        52.74213409423828,
+        29.215686798095703,
+        81.0877456665039
+      ],
+      "respawn_time": 5.0,
+      "run_anim": "walking.fbx",
+      "scale": 0.09000000357627869
+    }
+  ]
+}

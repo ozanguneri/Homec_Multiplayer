@@ -1,0 +1,54 @@
+{
+  "name": "ChampSelect",
+  "terrain": {
+    "heightmap": "champ_select Height Output 1025.png",
+    "texture": "../../Textures/ground_green.jpg",
+    "heightScale": 50.0,
+    "worldScale": 1,
+    "position": [ 0.0, 0.0, 0.0 ],
+    "waterLevel": 0.5
+  },
+  "spawnPoint": [0.0, 55.0, 0.0],
+  "lighting": {
+    "ambient": [0.25, 0.25, 0.30],
+    "directional": {
+      "direction": [-0.4, -1.0, 0.5],
+      "color": [1.0, 0.95, 0.88]
+    }
+  },
+  "groundCollider": {
+    "position": [0.0, -1.0, 0.0],
+    "halfExtents": [300.0, 1.0, 300.0]
+  },
+  "entities": [
+    {
+      "name": "Player",
+      "tag": "Player",
+      "model": "hunter/hunter.fbx",
+      "idleClip": "hunter/idle.fbx",
+      "runClip": "hunter/run.fbx",
+      "position": [0.0, 55.0, 0.0],
+      "scale": 0.02,
+      "collider": {
+        "halfExtents": [0.3, 0.9, 0.3]
+      },
+      "rigidbody": {
+        "mass": 1.0,
+        "useGravity": true,
+        "isStatic": false
+      }
+    }
+  ],
+  "portals": [],
+  "weather": {
+    "skyZenithColor": [0.12, 0.30, 0.75],
+    "skyHorizonColor": [0.55, 0.70, 0.90],
+    "sunColor": [1.0, 0.97, 0.88],
+    "sunIntensity": 1.5,
+    "sunSize": 0.05,
+    "cloudDensity": 0.25,
+    "cloudSpeed": 0.01,
+    "cloudScale": 3.0,
+    "cloudColor": [1.0, 1.0, 1.0]
+  }
+}

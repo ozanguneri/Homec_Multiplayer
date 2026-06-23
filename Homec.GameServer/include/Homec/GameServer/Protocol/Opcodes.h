@@ -1,0 +1,96 @@
+#pragma once
+#include <cstdint>
+
+namespace Homec::GameServer::Protocol
+{
+    // Packet header: [uint16 length][uint16 opcode][payload...]
+    static constexpr uint16_t PACKET_HEADER_SIZE = 4;
+    static constexpr uint16_t MAX_PACKET_SIZE = 8192;
+
+    enum class Opcode : uint16_t
+    {
+        // ---- Client -> Server (0x0001 - 0x00FF) ----
+        CMSG_AUTH_TOKEN         = 0x0001,
+        CMSG_PING               = 0x0002,
+        CMSG_DISCONNECT          = 0x0003,
+
+        // Movement
+        CMSG_MOVE               = 0x0010,
+        CMSG_STOP_MOVE           = 0x0011,
+        CMSG_JUMP               = 0x0012,
+
+        // Combat
+        CMSG_ATTACK             = 0x0020,
+        CMSG_USE_SKILL          = 0x0021,
+
+        // Chat
+        CMSG_CHAT_MESSAGE       = 0x0030,
+
+        // Inventory
+        CMSG_USE_ITEM           = 0x0040,
+        CMSG_DROP_ITEM          = 0x0041,
+        CMSG_EQUIP_ITEM         = 0x0042,
+
+        // Stats
+        CMSG_ALLOCATE_STAT      = 0x0050,
+
+        // ---- Server -> Client (0x0100 - 0x01FF) ----
+        SMSG_AUTH_RESULT        = 0x0100,
+        SMSG_PONG               = 0x0101,
+        SMSG_SERVER_MESSAGE     = 0x0102,
+
+        // Movement
+        SMSG_MOVE_UPDATE        = 0x0110,
+        SMSG_PLAYER_SPAWN       = 0x0111,
+        SMSG_PLAYER_DESPAWN     = 0x0112,
+
+        // Combat
+        SMSG_ATTACK_RESULT      = 0x0120,
+        SMSG_DAMAGE_TAKEN       = 0x0121,
+        SMSG_PLAYER_DEAD        = 0x0122,
+
+        // Chat
+        SMSG_CHAT_MESSAGE       = 0x0130,
+
+        // Inventory
+        SMSG_INVENTORY_UPDATE   = 0x0140,
+
+        // Session control
+        SMSG_FORCE_LOGOUT       = 0x0103,   // Account logged in from another location
+        SMSG_DISCONNECT_NOTIFY  = 0x0104,   // Server-initiated graceful disconnect
+
+        // Game Data (full character state)
+        SMSG_INITIAL_DATA       = 0x0150,   // Full character data sent after auth
+        SMSG_STAT_UPDATE        = 0x0151,   // Stat allocation changed
+        SMSG_COMBAT_UPDATE      = 0x0152,   // HP/MP/Attack/Defense updated
+
+        // Error
+        SMSG_ERROR              = 0x01FF,
+    };
+
+    inline const char* OpcodeToString(Opcode op)
+    {
+        switch (op)
+        {
+        case Opcode::CMSG_AUTH_TOKEN:      return "CMSG_AUTH_TOKEN";
+        case Opcode::CMSG_PING:            return "CMSG_PING";
+        case Opcode::CMSG_MOVE:            return "CMSG_MOVE";
+        case Opcode::CMSG_ATTACK:          return "CMSG_ATTACK";
+        case Opcode::CMSG_USE_SKILL:       return "CMSG_USE_SKILL";
+        case Opcode::CMSG_CHAT_MESSAGE:    return "CMSG_CHAT_MESSAGE";
+        case Opcode::SMSG_AUTH_RESULT:     return "SMSG_AUTH_RESULT";
+        case Opcode::SMSG_PONG:            return "SMSG_PONG";
+        case Opcode::SMSG_MOVE_UPDATE:     return "SMSG_MOVE_UPDATE";
+        case Opcode::SMSG_ATTACK_RESULT:   return "SMSG_ATTACK_RESULT";
+        case Opcode::SMSG_CHAT_MESSAGE:    return "SMSG_CHAT_MESSAGE";
+        case Opcode::SMSG_FORCE_LOGOUT:     return "SMSG_FORCE_LOGOUT";
+        case Opcode::SMSG_DISCONNECT_NOTIFY: return "SMSG_DISCONNECT_NOTIFY";
+        case Opcode::SMSG_INITIAL_DATA:     return "SMSG_INITIAL_DATA";
+        case Opcode::SMSG_STAT_UPDATE:      return "SMSG_STAT_UPDATE";
+        case Opcode::SMSG_COMBAT_UPDATE:    return "SMSG_COMBAT_UPDATE";
+        case Opcode::CMSG_ALLOCATE_STAT:   return "CMSG_ALLOCATE_STAT";
+        case Opcode::SMSG_ERROR:           return "SMSG_ERROR";
+        default:                           return "UNKNOWN";
+        }
+    }
+}

@@ -1,0 +1,157 @@
+#pragma once
+#include <d3d11.h>
+#include <DirectXMath.h>
+#include <wrl/client.h>
+#include <string>
+#include <vector>
+#include "Mesh.h"
+
+#ifdef HOMEC_RENDERER_EXPORTS
+#define HOMEC_RENDERER_API __declspec(dllexport)
+#else
+#define HOMEC_RENDERER_API __declspec(dllimport)
+#endif
+
+namespace Homec::Renderer
+{
+    class HOMEC_RENDERER_API Terrain
+    {
+    public:
+        Terrain() = default;
+
+        // Heightmap PNG'den arazi mesh'i oluştur
+        // heightScale : beyaz pikselin max yüksekliği
+        // worldScale  : grid hücresi başına dünya birimi
+        bool LoadFromHeightmap(const std::wstring& filepath,
+                               ID3D11Device* device,
+                               float heightScale = 10.0f,
+                               float worldScale = 1.0f);
+
+        void Draw(ID3D11DeviceContext* context) const;
+
+        int   GetWidth()  const { return m_Width; }
+        int   GetHeight() const { return m_Height; }
+        float GetWorldScale() const { return m_WorldScale; }
+        float GetHeightAt(int x, int z) const;
+
+        // Dunya koordinatlarindan (worldX, worldZ) arazinin yuksekligini dondur
+        float GetHeightAtWorld(float worldX, float worldZ) const;
+
+        // Dunya koordinatlarindan (worldX, worldZ) arazinin normalini dondur
+        DirectX::XMFLOAT3 GetNormalAtWorld(float worldX, float worldZ) const;
+
+        // Walkmask: 8-bit grayscale PNG aligned with the heightmap. 0 = blocked
+        // (water or too-steep), 255 = walkable. Returns false if file cannot be read.
+        bool LoadWalkMask(const std::wstring& filepath);
+
+        // True if the terrain has no walkmask, or the sampled pixel is non-zero.
+        bool IsWalkableAtWorld(float worldX, float worldZ) const;
+
+        bool  HasWalkMask()    const { return !m_WalkMask.empty(); }
+        float GetWaterLevel()  const { return m_WaterLevel; }
+        float GetMaxSlopeDeg() const { return m_MaxSlopeDeg; }
+
+        void  SetWaterLevel(float v)  { m_WaterLevel = v; }
+        void  SetMaxSlopeDeg(float v) { m_MaxSlopeDeg = v; }
+
+        // ---- Live splat painting (admin /gamemode 1 paint tool) ----
+        // Splat layout mirrors TerrainEditor: a single RGBA8 texture, one
+        // weight channel per layer (4 layers max for now). The renderer can
+        // pull GetSplatSRV() to bind it as a shader resource.
+        enum class BrushShape { Circle, Square, Diamond, Ellipse, Trapezoid };
+        static constexpr int kSplatLayers = 4;
+
+        // Lazily allocates the splat texture (W*H*4 bytes, all zero) on first call.
+        void EnsureSplat(ID3D11Device* device);
+
+        // Paint into 'layer' (0..kSplatLayers-1) at terrain pixel (px, py) with
+        // the given shape mask. When 'spray' is true the binary stochastic dot
+        // pattern from TerrainEditor is used; otherwise a solid additive splat.
+        // 'seed' controls the per-stroke randomness so successive presses look
+        // different. Marks a dirty rect; call UploadSplatDirty() to push.
+        void PaintSplat(int px, int py, int radius, int layer,
+                        BrushShape shape, float strength, bool spray, int seed);
+
+        // Push pending dirty rect to the GPU texture. Cheap if nothing dirty.
+        void UploadSplatDirty(ID3D11DeviceContext* context);
+
+        ID3D11ShaderResourceView* GetSplatSRV() const { return m_SplatSRV.Get(); }
+        bool HasSplat() const { return !m_SplatData.empty(); }
+
+        // ---- Per-layer ground textures (sampled by PS, weighted by splat) ----
+        // Engine pushes the user-selected pattern SRV here for the matching
+        // splat channel so painted areas immediately show the actual pattern.
+        // Caller retains ownership of the SRV (no AddRef).
+        void SetLayerTexture(int layer, ID3D11ShaderResourceView* srv)
+        {
+            if (layer >= 0 && layer < kSplatLayers) m_LayerSRVs[layer] = srv;
+        }
+        ID3D11ShaderResourceView* GetLayerSRV(int layer) const
+        {
+            if (layer < 0 || layer >= kSplatLayers) return nullptr;
+            return m_LayerSRVs[layer];
+        }
+        bool HasAnyLayerTexture() const
+        {
+            for (int i = 0; i < kSplatLayers; i++) if (m_LayerSRVs[i]) return true;
+            return false;
+        }
+
+        // ---- Persistence helpers for splat painting ----
+        // Engine-side filename associated with each layer (e.g. "stone_path.png").
+        // Used so SaveDecals/LoadDecals can re-bind the same SRV after a map reload.
+        void SetLayerTextureName(int layer, const std::string& name)
+        {
+            if (layer >= 0 && layer < kSplatLayers) m_LayerTexNames[layer] = name;
+        }
+        const std::string& GetLayerTextureName(int layer) const
+        {
+            static const std::string empty;
+            if (layer < 0 || layer >= kSplatLayers) return empty;
+            return m_LayerTexNames[layer];
+        }
+
+        // Raw splat bytes (W*H*4, RGBA8). Empty when nothing has been painted.
+        const std::vector<unsigned char>& GetSplatData() const { return m_SplatData; }
+
+        // Replace splat contents from saved data and (re)create the GPU texture.
+        // Width/height must match the terrain dimensions.
+        void LoadSplat(int width, int height, const unsigned char* rgba,
+                       ID3D11Device* device);
+
+    private:
+        void CalculateNormals(std::vector<Vertex>& vertices,
+                              const std::vector<UINT>& indices);
+
+        Microsoft::WRL::ComPtr<ID3D11Buffer> m_VertexBuffer;
+        Microsoft::WRL::ComPtr<ID3D11Buffer> m_IndexBuffer;
+        UINT m_IndexCount = 0;
+
+        int m_Width  = 0;
+        int m_Height = 0;
+        float m_HeightScale = 10.0f;
+        float m_WorldScale  = 1.0f;
+        std::vector<float> m_HeightData;
+
+        // MMO-style walkability authored in the terrain editor.
+        std::vector<unsigned char> m_WalkMask;
+        int   m_WalkW = 0;
+        int   m_WalkH = 0;
+        // Sentinel: water disabled. Set explicitly via SetWaterLevel() when map.json has "waterLevel".
+        float m_WaterLevel  = -1.0e9f;
+        float m_MaxSlopeDeg = 45.0f;
+
+        // Splat (live painting). One byte per layer per pixel, kSplatLayers in RGBA8.
+        std::vector<unsigned char> m_SplatData;
+        Microsoft::WRL::ComPtr<ID3D11Texture2D>          m_SplatTex;
+        Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_SplatSRV;
+        int  m_SplatDirtyL = 0, m_SplatDirtyT = 0, m_SplatDirtyR = 0, m_SplatDirtyB = 0;
+        bool m_SplatHasDirty = false;
+
+        // Non-owning per-layer ground texture SRVs (engine pushes them in).
+        ID3D11ShaderResourceView* m_LayerSRVs[kSplatLayers] = { nullptr, nullptr, nullptr, nullptr };
+
+        // Per-layer texture filenames (set by engine; used for save/load).
+        std::string m_LayerTexNames[kSplatLayers];
+    };
+}

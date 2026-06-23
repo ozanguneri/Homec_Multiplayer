@@ -1,0 +1,96 @@
+"table_schema","table_name","column_name","data_type","character_maximum_length","numeric_precision","numeric_scale","is_nullable","column_default"
+"public","accounts","id","integer",NULL,32,0,"NO","nextval('accounts_id_seq'::regclass)"
+"public","accounts","username","character varying",32,NULL,NULL,"NO",NULL
+"public","accounts","email","character varying",128,NULL,NULL,"NO",NULL
+"public","accounts","password_hash","character varying",256,NULL,NULL,"NO",NULL
+"public","accounts","is_banned","boolean",NULL,NULL,NULL,"YES","false"
+"public","accounts","created_at","timestamp without time zone",NULL,NULL,NULL,"YES","now()"
+"public","accounts","last_login","timestamp without time zone",NULL,NULL,NULL,"YES",NULL
+"public","channels","id","bigint",NULL,64,0,"NO",NULL
+"public","channels","server_id","bigint",NULL,64,0,"NO",NULL
+"public","channels","channel_no","integer",NULL,32,0,"NO",NULL
+"public","channels","name","character varying",100,NULL,NULL,"YES",NULL
+"public","channels","max_players","integer",NULL,32,0,"YES","500"
+"public","channels","current_players","integer",NULL,32,0,"YES","0"
+"public","channels","status","smallint",NULL,16,0,"YES","1"
+"public","channels","ip_address","character varying",100,NULL,NULL,"YES",NULL
+"public","channels","port","integer",NULL,32,0,"YES",NULL
+"public","char_combat_cache","character_id","bigint",NULL,64,0,"NO",NULL
+"public","char_combat_cache","total_hp","integer",NULL,32,0,"YES",NULL
+"public","char_combat_cache","total_mp","integer",NULL,32,0,"YES",NULL
+"public","char_combat_cache","total_attack","integer",NULL,32,0,"YES",NULL
+"public","char_combat_cache","total_defense","integer",NULL,32,0,"YES",NULL
+"public","char_combat_cache","updated_at","timestamp without time zone",NULL,NULL,NULL,"YES",NULL
+"public","char_stats","character_id","bigint",NULL,64,0,"NO",NULL
+"public","char_stats","stat_points","integer",NULL,32,0,"YES","0"
+"public","char_stats","hp_points","integer",NULL,32,0,"YES","0"
+"public","char_stats","mp_points","integer",NULL,32,0,"YES","0"
+"public","char_stats","str","integer",NULL,32,0,"YES","0"
+"public","char_stats","dex","integer",NULL,32,0,"YES","0"
+"public","char_stats","int_stat","integer",NULL,32,0,"YES","0"
+"public","char_stats","base_hp","integer",NULL,32,0,"NO",NULL
+"public","char_stats","base_mp","integer",NULL,32,0,"NO",NULL
+"public","character_items","id","bigint",NULL,64,0,"NO","nextval('character_items_id_seq'::regclass)"
+"public","character_items","character_id","bigint",NULL,64,0,"NO",NULL
+"public","character_items","item_id","bigint",NULL,64,0,"NO",NULL
+"public","character_items","is_equipped","boolean",NULL,NULL,NULL,"YES","false"
+"public","character_items","slot_type","smallint",NULL,16,0,"YES",NULL
+"public","character_items","created_at","timestamp without time zone",NULL,NULL,NULL,"YES","now()"
+"public","character_passives","id","bigint",NULL,64,0,"NO","nextval('character_passives_id_seq'::regclass)"
+"public","character_passives","character_id","bigint",NULL,64,0,"NO",NULL
+"public","character_passives","passive_skill_id","bigint",NULL,64,0,"NO",NULL
+"public","characters","id","bigint",NULL,64,0,"NO","nextval('characters_id_seq'::regclass)"
+"public","characters","account_id","bigint",NULL,64,0,"NO",NULL
+"public","characters","nickname","character varying",50,NULL,NULL,"NO",NULL
+"public","characters","class_type","smallint",NULL,16,0,"NO",NULL
+"public","characters","level","integer",NULL,32,0,"YES","1"
+"public","characters","experience","bigint",NULL,64,0,"YES","0"
+"public","characters","pos_x","double precision",NULL,53,NULL,"YES","0"
+"public","characters","pos_y","double precision",NULL,53,NULL,"YES","0"
+"public","characters","pos_z","double precision",NULL,53,NULL,"YES","0"
+"public","characters","map_name","character varying",100,NULL,NULL,"YES","'starter_zone'::character varying"
+"public","characters","is_online","boolean",NULL,NULL,NULL,"YES","false"
+"public","characters","last_online_at","timestamp without time zone",NULL,NULL,NULL,"YES",NULL
+"public","characters","created_at","timestamp without time zone",NULL,NULL,NULL,"YES","now()"
+"public","characters","deleted_at","timestamp without time zone",NULL,NULL,NULL,"YES",NULL
+"public","chat_logs","id","bigint",NULL,64,0,"NO","nextval('chat_logs_id_seq'::regclass)"
+"public","chat_logs","player_id","integer",NULL,32,0,"NO",NULL
+"public","chat_logs","channel","smallint",NULL,16,0,"NO",NULL
+"public","chat_logs","message","text",NULL,NULL,NULL,"NO",NULL
+"public","chat_logs","created_at","timestamp without time zone",NULL,NULL,NULL,"YES","now()"
+"public","game_logs","id","bigint",NULL,64,0,"NO","nextval('game_logs_id_seq'::regclass)"
+"public","game_logs","log_level","smallint",NULL,16,0,"NO",NULL
+"public","game_logs","category","character varying",64,NULL,NULL,"NO",NULL
+"public","game_logs","message","text",NULL,NULL,NULL,"NO",NULL
+"public","game_logs","created_at","timestamp without time zone",NULL,NULL,NULL,"YES","now()"
+"public","items","id","bigint",NULL,64,0,"NO","nextval('items_id_seq'::regclass)"
+"public","items","name","character varying",100,NULL,NULL,"NO",NULL
+"public","items","item_type","smallint",NULL,16,0,"NO",NULL
+"public","items","weapon_damage","integer",NULL,32,0,"YES","0"
+"public","items","defense","integer",NULL,32,0,"YES","0"
+"public","items","required_level","integer",NULL,32,0,"YES","1"
+"public","items","created_at","timestamp without time zone",NULL,NULL,NULL,"YES","now()"
+"public","passive_skills","id","bigint",NULL,64,0,"NO","nextval('passive_skills_id_seq'::regclass)"
+"public","passive_skills","name","character varying",100,NULL,NULL,"NO",NULL
+"public","passive_skills","attack_percent","double precision",NULL,53,NULL,"YES","0"
+"public","passive_skills","defense_percent","double precision",NULL,53,NULL,"YES","0"
+"public","passive_skills","evasion_percent","double precision",NULL,53,NULL,"YES","0"
+"public","servers","id","bigint",NULL,64,0,"NO",NULL
+"public","servers","name","character varying",100,NULL,NULL,"YES",NULL
+"public","servers","ip_address","character varying",100,NULL,NULL,"YES",NULL
+"public","servers","port","integer",NULL,32,0,"YES",NULL
+"public","servers","status","smallint",NULL,16,0,"YES",NULL
+"public","servers","max_players","integer",NULL,32,0,"YES",NULL
+"public","servers","current_players","integer",NULL,32,0,"YES",NULL
+"public","sessions","id","integer",NULL,32,0,"NO","nextval('sessions_id_seq'::regclass)"
+"public","sessions","account_id","integer",NULL,32,0,"NO",NULL
+"public","sessions","token_hash","character varying",256,NULL,NULL,"NO",NULL
+"public","sessions","ip_address","character varying",45,NULL,NULL,"YES",NULL
+"public","sessions","expires_at","timestamp without time zone",NULL,NULL,NULL,"NO",NULL
+"public","sessions","created_at","timestamp without time zone",NULL,NULL,NULL,"YES","now()"
+"public","skills","id","bigint",NULL,64,0,"NO","nextval('skills_id_seq'::regclass)"
+"public","skills","name","character varying",100,NULL,NULL,"NO",NULL
+"public","skills","base_damage","integer",NULL,32,0,"NO",NULL
+"public","skills","damage_percent","double precision",NULL,53,NULL,"YES","100"
+"public","skills","cooldown","double precision",NULL,53,NULL,"NO",NULL
+"public","skills","required_level","integer",NULL,32,0,"YES","1"

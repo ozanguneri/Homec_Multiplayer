@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="include">
+      <UniqueIdentifier>{12659a7f-ec1a-4f9d-a004-476099a11335}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="include\Homec">
+      <UniqueIdentifier>{3181458a-897e-4fe9-9910-285bc0a3cd35}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="include\Homec\renderer">
+      <UniqueIdentifier>{de4e3077-99e0-470a-b362-53b7fe77f772}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="assets">
+      <UniqueIdentifier>{5ec9cbfd-5e7a-4bb5-945a-e74373ed0106}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="assets\Textures">
+      <UniqueIdentifier>{002c23f9-215a-49b4-b221-a0d818998906}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="assets\Models">
+      <UniqueIdentifier>{ece32626-253a-4c84-a75a-b56633f5ff05}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="framework.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Camera.h">
+      <Filter>include\Homec\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\DX11Renderer.h">
+      <Filter>include\Homec\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Renderer.h">
+      <Filter>include\Homec\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Mesh.h">
+      <Filter>include\Homec\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Model.h">
+      <Filter>include\Homec\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Material.h">
+      <Filter>include\Homec\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Terrain.h">
+      <Filter>include\Homec\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Light.h">
+      <Filter>include\Homec\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Material.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Terrain.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Light.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\AssetKey.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\AssetCrypto.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\GrassRenderer.h">
+      <Filter>include\Homec\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\PakFile.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\GrassRenderer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\ObjModelLoader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Water\WaterShaderParams.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Water\LakeComponent.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\Renderer\Water\WaterRenderer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+          <ClInclude Include="include\Homec\Renderer\UI\UIRenderer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+<ClInclude Include="include\Homec\Renderer\Sky\SkyRenderer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+</ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="DX11Renderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="pch.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Material.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Mesh.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Model.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Terrain.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Material.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Terrain.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GrassRenderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ObjModelLoader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Water\WaterRenderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+          <ClCompile Include="UI\UIRenderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+<ClCompile Include="Sky\SkyRenderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+</ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+    <None Include="assets\Maps\moradon\map.json" />
+    <None Include="assets\Maps\HomeTown\map.json" />
+    <None Include="assets\Maps\HomeTown\Castle\Castle.mtl" />
+    <None Include="assets\UI\Layouts\pause_menu.json" />
+    <None Include="assets\UI\Layouts\settings_menu.json" />
+    <None Include="assets\Maps\CharSelect\map.json" />
+    <None Include="assets\Maps\CharSelect\charSlots.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\..\..\Users\oguneri\Desktop\test.png">
+      <Filter>assets\Textures</Filter>
+    </Image>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\Ozan\source\repos\homecPhysc\Homec.Launcher\build\CMakeFiles\072e57150ec53a480b9e2d2a8611b247\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{66E0C4CB-5907-305E-B94A-50511741045C}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
