@@ -1,0 +1,15 @@
+{
+  "placements": [
+    {
+      "model": "decorations/stall.fbx",
+      "position": [
+        -36.80146789550781,
+        28.823530197143555,
+        -103.61973571777344
+      ],
+      "rotation": 318.0,
+      "scale": 0.07799998670816422,
+      "type": "decoration"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+Oluþturma baþlatýldý: 31.05.2026 02:14:20.
+Günlük kaydý ayrýntý düzeyi Normal olarak ayarlandý.
+     1>1 düðümünde "C:\Projects\Homec\Homec.Animation\Homec.Animation.vcxproj" projesi (varsayýlan hedefler).
+     1>"C:\Projects\Homec\Homec.Animation\Homec.Animation.vcxproj" projesi (1) 1 düðümünde "C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj" (2) oluþturuyor (varsayýlan hedefler).
+     2>PrepareForBuild:
+         Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+       InitializeBuildStatus:
+         "AlwaysCreate" belirtildiði için "x64\Debug\Homec.Renderer.tlog\unsuccessfulbuild" oluþturuluyor.
+         "x64\Debug\Homec.Renderer.tlog\unsuccessfulbuild" öðesine eriþiliyor.
+       VcpkgTripletSelection:
+         Using triplet "x64-windows" from "C:\Projects\Homec\vcpkg_installed\x64-windows\"
+         Using normalized configuration "Debug"
+       VcpkgInstallManifestDependencies:
+       Tüm çýkýþ dosyalarý, giriþ dosyalarýna göre güncel durumda olduðundan "VcpkgInstallManifestDependencies" hedefi atlanýyor.
+       ClCompile:
+         Tüm çýkýþlar güncel.
+         C:\Program Files\Microsoft Visual Studio\18\Insiders\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64\CL.exe /c /IC:\Projects\Homec\packages\directxtk_desktop_win10.2025.10.28.2\build\native\..\..\include /IC:\Projects\Homec\Homec.Renderer\include /IC:\Projects\Homec\Homec.Renderer\..\Homec.Engine\include /I"C:\Projects\Homec\vcpkg_installed\x64-windows\include" /I"C:\Projects\Homec\vcpkg_installed\x64-windows\include" /ZI /JMC /nologo /W3 /WX- /diagnostics:column /sdl /Od /D HAS_DIRECTXTK /D _WIN32_WINNT=0x0A00 /D _DEBUG /D _LIB /D _WINDLL /D _UNICODE /D UNICODE /D HOMEC_RENDERER_EXPORTS /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /permissive- /Fo"x64\Debug\\" /Fd"x64\Debug\vc143.pdb" /external:W3 /Gd /TP /FC /errorReport:queue WeaponFlameRenderer.cpp
+         WeaponFlameRenderer.cpp
+     2>C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(25,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::Base': 'DirectX::XMFLOAT3' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         (compiling source file 'WeaponFlameRenderer.cpp')
+             C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\DirectXMath.h(659,12):
+             see declaration of 'DirectX::XMFLOAT3'
+         
+     2>C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(26,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::Tip': 'DirectX::XMFLOAT3' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         (compiling source file 'WeaponFlameRenderer.cpp')
+             C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\DirectXMath.h(659,12):
+             see declaration of 'DirectX::XMFLOAT3'
+         
+     2>C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(27,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::EffectUp': 'DirectX::XMFLOAT3' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         (compiling source file 'WeaponFlameRenderer.cpp')
+             C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\DirectXMath.h(659,12):
+             see declaration of 'DirectX::XMFLOAT3'
+         
+     2>C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(28,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::EffectForward': 'DirectX::XMFLOAT3' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         (compiling source file 'WeaponFlameRenderer.cpp')
+             C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\DirectXMath.h(659,12):
+             see declaration of 'DirectX::XMFLOAT3'
+         
+     2>C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(29,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::EffectSide': 'DirectX::XMFLOAT3' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         (compiling source file 'WeaponFlameRenderer.cpp')
+             C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\DirectXMath.h(659,12):
+             see declaration of 'DirectX::XMFLOAT3'
+         
+     2>C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(31,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::ColorHot': 'DirectX::XMFLOAT4' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         (compiling source file 'WeaponFlameRenderer.cpp')
+             C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\DirectXMath.h(734,12):
+             see declaration of 'DirectX::XMFLOAT4'
+         
+     2>C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(32,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::ColorMid': 'DirectX::XMFLOAT4' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         (compiling source file 'WeaponFlameRenderer.cpp')
+             C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\DirectXMath.h(734,12):
+             see declaration of 'DirectX::XMFLOAT4'
+         
+     2>C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(33,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::ColorSmokeDark': 'DirectX::XMFLOAT4' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         (compiling source file 'WeaponFlameRenderer.cpp')
+             C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\DirectXMath.h(734,12):
+             see declaration of 'DirectX::XMFLOAT4'
+         
+       Link:
+         C:\Program Files\Microsoft Visual Studio\18\Insiders\VC\Tools\MSVC\14.44.35207\bin\HostX64\x64\link.exe /ERRORREPORT:QUEUE /OUT:"C:\Projects\Homec\x64\Debug\Homec.Renderer.dll" /INCREMENTAL /ILK:"x64\Debug\Homec.Renderer.ilk" /NOLOGO /LIBPATH:C:\Projects\Homec\packages\directxtk_desktop_win10.2025.10.28.2\build\native\..\..\native\lib\x64\Debug /LIBPATH:"C:\Projects\Homec\vcpkg_installed\x64-windows\debug\lib" /LIBPATH:"C:\Projects\Homec\vcpkg_installed\x64-windows\x64-windows\debug\lib" /LIBPATH:"C:\Projects\Homec\vcpkg_installed\x64-windows\debug\lib" /LIBPATH:"C:\Projects\Homec\vcpkg_installed\x64-windows\debug\lib\manual-link" DirectXTK.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib d3d11.lib dxgi.lib d3dcompiler.lib d2d1.lib dwrite.lib "assimp-vc145-mtd.lib" pugixml.lib zlibd.lib "C:\Projects\Homec\vcpkg_installed\x64-windows\debug\lib\*.lib" /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"C:\Projects\Homec\x64\Debug\Homec.Renderer.pdb" /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"C:\Projects\Homec\x64\Debug\Homec.Renderer.lib" /MACHINE:X64 /DLL x64\Debug\DX11Renderer.obj
+         x64\Debug\GrassRenderer.obj
+         x64\Debug\Material.obj
+         x64\Debug\Mesh.obj
+         x64\Debug\Model.obj
+         x64\Debug\ObjModelLoader.obj
+         x64\Debug\pch.obj
+         x64\Debug\Terrain.obj
+         x64\Debug\WeaponFlameRenderer.obj
+         x64\Debug\SkyRenderer.obj
+         x64\Debug\MSDFTextRenderer.obj
+         x64\Debug\UIRenderer.obj
+         x64\Debug\WaterRenderer.obj
+         Homec.Renderer.vcxproj -> C:\Projects\Homec\x64\Debug\Homec.Renderer.dll
+       AppLocalFromInstalled:
+         "C:\Projects\Homec\external\vcpkg\vcpkg.exe" z-applocal --target-binary="C:\Projects\Homec\x64\Debug\Homec.Renderer.dll" --installed-bin-dir="C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin" --tlog-file="x64\Debug\Homec.Renderer.tlog\Homec.Renderer.write.1u.tlog" --copied-files-log="x64\Debug\vcpkg.applocal.log"
+         C:\Projects\Homec\x64\Debug\Homec.Renderer.dll: message: deploying dependencies
+         C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin\assimp-vc145-mtd.dll -> C:\Projects\Homec\x64\Debug\assimp-vc145-mtd.dll skipped, up to date
+         C:\Projects\Homec\x64\Debug\assimp-vc145-mtd.dll: message: deploying dependencies
+         C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin\poly2tri.dll -> C:\Projects\Homec\x64\Debug\poly2tri.dll skipped, up to date
+         C:\Projects\Homec\x64\Debug\poly2tri.dll: message: deploying dependencies
+         C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin\minizip.dll -> C:\Projects\Homec\x64\Debug\minizip.dll skipped, up to date
+         C:\Projects\Homec\x64\Debug\minizip.dll: message: deploying dependencies
+         C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin\zlibd1.dll -> C:\Projects\Homec\x64\Debug\zlibd1.dll skipped, up to date
+         C:\Projects\Homec\x64\Debug\zlibd1.dll: message: deploying dependencies
+         C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin\kubazip.dll -> C:\Projects\Homec\x64\Debug\kubazip.dll skipped, up to date
+         C:\Projects\Homec\x64\Debug\kubazip.dll: message: deploying dependencies
+         C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin\pugixml.dll -> C:\Projects\Homec\x64\Debug\pugixml.dll skipped, up to date
+         C:\Projects\Homec\x64\Debug\pugixml.dll: message: deploying dependencies
+         C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin\assimp-vc145-mtd.dll
+         C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin\poly2tri.dll
+         C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin\minizip.dll
+         C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin\zlibd1.dll
+         C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin\kubazip.dll
+         C:\Projects\Homec\vcpkg_installed\x64-windows\debug\bin\pugixml.dll
+       FinalizeBuildStatus:
+         "x64\Debug\Homec.Renderer.tlog\unsuccessfulbuild" dosyasý siliniyor.
+         "x64\Debug\Homec.Renderer.tlog\Homec.Renderer.lastbuildstate" öðesine eriþiliyor.
+     2>"C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj" Projesini Oluþturma Ýþlemi Tamamlandý (varsayýlan hedefler).
+     1>PrepareForBuild:
+         Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+       InitializeBuildStatus:
+         "AlwaysCreate" belirtildiði için "x64\Debug\Homec.Animation.tlog\unsuccessfulbuild" oluþturuluyor.
+         "x64\Debug\Homec.Animation.tlog\unsuccessfulbuild" öðesine eriþiliyor.
+       VcpkgTripletSelection:
+         Using triplet "x64-windows" from "C:\Projects\Homec\vcpkg_installed\x64-windows\"
+         Using normalized configuration "Debug"
+       VcpkgInstallManifestDependencies:
+       Tüm çýkýþ dosyalarý, giriþ dosyalarýna göre güncel durumda olduðundan "VcpkgInstallManifestDependencies" hedefi atlanýyor.
+       ClCompile:
+         Tüm çýkýþlar güncel.
+       Link:
+         Tüm çýkýþlar güncel.
+         Homec.Animation.vcxproj -> C:\Projects\Homec\x64\Debug\Homec.Animation.exe
+       FinalizeBuildStatus:
+         "x64\Debug\Homec.Animation.tlog\unsuccessfulbuild" dosyasý siliniyor.
+         "x64\Debug\Homec.Animation.tlog\Homec.Animation.lastbuildstate" öðesine eriþiliyor.
+     1>"C:\Projects\Homec\Homec.Animation\Homec.Animation.vcxproj" Projesini Oluþturma Ýþlemi Tamamlandý (varsayýlan hedefler).
+
+Oluþturma baþarýlý oldu.
+
+       "C:\Projects\Homec\Homec.Animation\Homec.Animation.vcxproj" (varsayýlan hedef) (1) ->
+       "C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj" (varsayýlan hedef) (2) ->
+       (ClCompile hedefi) -> 
+         C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(25,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::Base': 'DirectX::XMFLOAT3' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(26,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::Tip': 'DirectX::XMFLOAT3' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(27,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::EffectUp': 'DirectX::XMFLOAT3' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(28,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::EffectForward': 'DirectX::XMFLOAT3' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(29,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::EffectSide': 'DirectX::XMFLOAT3' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(31,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::ColorHot': 'DirectX::XMFLOAT4' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(32,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::ColorMid': 'DirectX::XMFLOAT4' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+         C:\Projects\Homec\Homec.Renderer\include\Homec\Renderer\WeaponFlameRenderer.h(33,27): warning C4251: 'Homec::Renderer::WeaponFlameRenderInstance::ColorSmokeDark': 'DirectX::XMFLOAT4' needs to have dll-interface to be used by clients of 'Homec::Renderer::WeaponFlameRenderInstance' [C:\Projects\Homec\Homec.Renderer\Homec.Renderer.vcxproj]
+
+    8 Uyarý
+    0 Hata
+
+Geçen Süre 00:00:01.13

@@ -1,0 +1,146 @@
+import bpy
+import os
+
+WALKING_FBX_PATH = r"C:\Projects\homecPhysc\Homec.Renderer\assets\Monsters\Fire Monster\walking.fbx"
+
+TARGET_ARMATURE_NAME = "Armature"
+
+
+def object_mode():
+    try:
+        if bpy.context.object and bpy.context.object.mode != "OBJECT":
+            bpy.ops.object.mode_set(mode="OBJECT")
+    except Exception:
+        pass
+
+
+def get_target_armature():
+    arm = bpy.data.objects.get(TARGET_ARMATURE_NAME)
+
+    if arm is None:
+        raise Exception("Mevcut Armature bulunamadı: " + TARGET_ARMATURE_NAME)
+
+    if arm.type != "ARMATURE":
+        raise Exception("Armature objesi ARMATURE değil.")
+
+    return arm
+
+
+def find_imported_armature(imported_objects):
+    arms = [o for o in imported_objects if o.type == "ARMATURE"]
+
+    if not arms:
+        raise Exception("walking.fbx içinden Armature bulunamadı.")
+
+    for arm in arms:
+        if arm.animation_data and arm.animation_data.action:
+            return arm
+
+    return arms[0]
+
+
+def assign_action_with_slot(target_armature, source_armature):
+    if source_armature.animation_data is None:
+        raise Exception("Import edilen armature üzerinde animation_data yok.")
+
+    source_action = source_armature.animation_data.action
+
+    if source_action is None:
+        raise Exception("Import edilen armature üzerinde action yok.")
+
+    print("Source Action:", source_action.name)
+
+    if target_armature.animation_data is None:
+        target_armature.animation_data_create()
+
+    # Action'ı kopyalamadan direkt veriyoruz.
+    # Blender 5.x slot sisteminde kopyalamak slot bağlantısını bozabiliyor.
+    target_armature.animation_data.action = source_action
+
+    # Blender 4.4+/5.x Action Slot aktarımı
+    src_ad = source_armature.animation_data
+    dst_ad = target_armature.animation_data
+
+    # 1) action_slot varsa direkt kopyala
+    if hasattr(src_ad, "action_slot") and hasattr(dst_ad, "action_slot"):
+        try:
+            dst_ad.action_slot = src_ad.action_slot
+            print("Action slot kopyalandı:", src_ad.action_slot)
+        except Exception as e:
+            print("action_slot kopyalanamadı:", e)
+
+    # 2) action_slot_handle varsa handle kopyala
+    if hasattr(src_ad, "action_slot_handle") and hasattr(dst_ad, "action_slot_handle"):
+        try:
+            dst_ad.action_slot_handle = src_ad.action_slot_handle
+            print("Action slot handle kopyalandı:", src_ad.action_slot_handle)
+        except Exception as e:
+            print("action_slot_handle kopyalanamadı:", e)
+
+    # Frame range
+    try:
+        start, end = source_action.frame_range
+        bpy.context.scene.frame_start = int(start)
+        bpy.context.scene.frame_end = int(end)
+        bpy.context.scene.frame_set(int(start))
+        print("Frame range:", int(start), "-", int(end))
+    except Exception as e:
+        print("Frame range okunamadı:", e)
+
+    return source_action
+
+
+def main():
+    object_mode()
+
+    if not os.path.exists(WALKING_FBX_PATH):
+        raise Exception("walking.fbx bulunamadı: " + WALKING_FBX_PATH)
+
+    target_armature = get_target_armature()
+
+    before_objects = set(bpy.data.objects)
+
+    bpy.ops.import_scene.fbx(
+        filepath=WALKING_FBX_PATH,
+        use_anim=True,
+        ignore_leaf_bones=True,
+        automatic_bone_orientation=False
+    )
+
+    imported_objects = list(set(bpy.data.objects) - before_objects)
+
+    print("Import edilen objeler:")
+    for obj in imported_objects:
+        print(" -", obj.name, obj.type)
+
+    source_armature = find_imported_armature(imported_objects)
+
+    print("Source Armature:", source_armature.name)
+    print("Target Armature:", target_armature.name)
+
+    action = assign_action_with_slot(target_armature, source_armature)
+
+    # Import edilen walking armature'yi silme, sadece gizle.
+    # Slot bağlantısı bozulmasın diye silmiyoruz.
+    for obj in imported_objects:
+        obj.hide_set(True)
+        obj.hide_viewport = True
+        obj.hide_render = True
+
+    # Target görünür kalsın
+    target_armature.hide_set(False)
+    target_armature.hide_viewport = False
+
+    bpy.ops.object.select_all(action="DESELECT")
+    target_armature.select_set(True)
+    bpy.context.view_layer.objects.active = target_armature
+
+    print("====================================")
+    print("BİTTİ")
+    print("walking.fbx action mevcut Armature üzerine slot ile atandı.")
+    print("Şimdi Play'e bas.")
+    print("Action:", action.name)
+    print("====================================")
+
+
+main()

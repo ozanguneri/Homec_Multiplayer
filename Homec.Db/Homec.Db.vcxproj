@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{7F82C3D1-9A44-47C1-90CB-1D79F0F9B9D3}</ProjectGuid>
+    <RootNamespace>HomecDb</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <VcpkgEnabled>true</VcpkgEnabled>
+    <VcpkgEnableManifest>true</VcpkgEnableManifest>
+    <VcpkgManifestInstall>true</VcpkgManifestInstall>
+    <VcpkgManifestRoot>$(ProjectDir)</VcpkgManifestRoot>
+    <VcpkgInstalledDir>$(ProjectDir)vcpkg_installed\</VcpkgInstalledDir>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Label="HomecDbOverrides">
+    <VcpkgEnabled>true</VcpkgEnabled>
+    <VcpkgEnableManifest>true</VcpkgEnableManifest>
+    <VcpkgManifestInstall>true</VcpkgManifestInstall>
+    <VcpkgManifestRoot>$(ProjectDir)</VcpkgManifestRoot>
+    <VcpkgInstalledDir>$(ProjectDir)vcpkg_installed\</VcpkgInstalledDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(SolutionDir)Homec.TerrainEditor\ThirdParty\imgui;$(SolutionDir)Homec.TerrainEditor\ThirdParty\imgui\backends;$(SolutionDir)Homec.Engine\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(SolutionDir)Homec.TerrainEditor\ThirdParty\imgui;$(SolutionDir)Homec.TerrainEditor\ThirdParty\imgui\backends;$(SolutionDir)Homec.Engine\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\Database\PostgreSqlClient.cpp" />
+    <ClCompile Include="src\Database\PostgreSqlConnection.cpp" />
+    <ClCompile Include="src\Database\DatabaseSchemaReader.cpp" />
+    <ClCompile Include="src\Database\SqlScriptRunner.cpp" />
+    <ClCompile Include="src\Database\TableDataService.cpp" />
+    <ClCompile Include="src\Diagnostics\DbLog.cpp" />
+    <ClCompile Include="src\UI\MainWindow.cpp" />
+    <ClCompile Include="src\UI\TableBrowserPanel.cpp" />
+    <ClCompile Include="src\UI\ScriptRunnerPanel.cpp" />
+    <ClCompile Include="..\Homec.TerrainEditor\ThirdParty\imgui\imgui.cpp" />
+    <ClCompile Include="..\Homec.TerrainEditor\ThirdParty\imgui\imgui_draw.cpp" />
+    <ClCompile Include="..\Homec.TerrainEditor\ThirdParty\imgui\imgui_tables.cpp" />
+    <ClCompile Include="..\Homec.TerrainEditor\ThirdParty\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="..\Homec.TerrainEditor\ThirdParty\imgui\backends\imgui_impl_win32.cpp" />
+    <ClCompile Include="..\Homec.TerrainEditor\ThirdParty\imgui\backends\imgui_impl_dx11.cpp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClInclude Include="src\Database\PostgreSqlConnection.h" />
+    <ClInclude Include="src\Database\PostgreSqlClient.h" />
+    <ClInclude Include="src\Database\DatabaseSchemaReader.h" />
+    <ClInclude Include="src\Database\SqlScriptRunner.h" />
+    <ClInclude Include="src\Database\TableDataService.h" />
+    <ClInclude Include="src\Diagnostics\DbLog.h" />
+    <ClInclude Include="src\Models\DbCellValue.h" />
+    <ClInclude Include="src\Models\DbColumnInfo.h" />
+    <ClInclude Include="src\Models\DbTableInfo.h" />
+    <ClInclude Include="src\Models\DbTableRows.h" />
+    <ClInclude Include="src\Models\SqlScriptInfo.h" />
+    <ClInclude Include="src\UI\MainWindow.h" />
+    <ClInclude Include="src\UI\TableBrowserPanel.h" />
+    <ClInclude Include="src\UI\ScriptRunnerPanel.h" />
+    <ClInclude Include="..\Homec.TerrainEditor\ThirdParty\imgui\imgui.h" />
+    <ClInclude Include="..\Homec.TerrainEditor\ThirdParty\imgui\imgui_internal.h" />
+    <ClInclude Include="..\Homec.TerrainEditor\ThirdParty\imgui\imconfig.h" />
+    <ClInclude Include="..\Homec.TerrainEditor\ThirdParty\imgui\backends\imgui_impl_win32.h" />
+    <ClInclude Include="..\Homec.TerrainEditor\ThirdParty\imgui\backends\imgui_impl_dx11.h" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="appsettings.json" />
+    <None Include="config.json" />
+    <None Include="CMakeLists.txt" />
+    <None Include="vcpkg.json" />
+    <None Include="Scripts\Inventory\001_create_item_templates.sql" />
+    <None Include="Scripts\Inventory\002_create_item_instances.sql" />
+    <None Include="Scripts\Inventory\003_create_inventory_tables.sql" />
+    <None Include="Scripts\Inventory\004_create_bank_tables.sql" />
+    <None Include="Scripts\Logs\.gitkeep" />
+    <None Include="Scripts\Monsters\001_create_monster_tables.sql" />
+    <None Include="Scripts\Monsters\002_reset_monster_tables.sql" />
+    <None Include="Scripts\Seeds\001_seed_item_templates.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <RuntimeConfig Include="appsettings.json" />
+    <RuntimeConfig Include="config.json" />
+    <RuntimeScripts Include="Scripts\**\*.*" />
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+  <PropertyGroup>
+    <HomecCopyNativeRuntimeDeps>true</HomecCopyNativeRuntimeDeps>
+  </PropertyGroup>
+
+  <Target Name="CopyHomecDbRuntimeFiles" AfterTargets="Build">
+    <MakeDir Directories="$(TargetDir)Scripts" />
+    <Copy SourceFiles="@(RuntimeConfig)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+    <Copy
+      SourceFiles="@(RuntimeScripts)"
+      DestinationFiles="@(RuntimeScripts->'$(TargetDir)Scripts\%(RecursiveDir)%(Filename)%(Extension)')"
+      SkipUnchangedFiles="true" />
+  </Target>
+</Project>

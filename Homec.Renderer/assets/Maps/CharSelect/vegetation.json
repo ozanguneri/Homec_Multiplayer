@@ -1,0 +1,2908 @@
+{
+  "placements": [
+    {
+      "model": "decorations/wooden_house_3.fbx",
+      "position": [
+        -3.4056777954101563,
+        24.705883026123047,
+        -92.15495300292969
+      ],
+      "rotation": 267.0,
+      "scale": 0.15500012040138245,
+      "type": "decoration"
+    },
+    {
+      "model": "decorations/stable_1.fbx",
+      "position": [
+        -12.612060546875,
+        24.705883026123047,
+        -110.024169921875
+      ],
+      "rotation": 302.0,
+      "scale": 0.12100005894899368,
+      "type": "decoration"
+    },
+    {
+      "model": "decorations/windmil_1.fbx",
+      "position": [
+        41.24418640136719,
+        24.901960372924805,
+        -74.96383666992188
+      ],
+      "rotation": 284.0,
+      "scale": 0.2030002325773239,
+      "type": "decoration"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -25.259870529174805,
+        24.901960372924805,
+        -49.86174011230469
+      ],
+      "rotation": 163.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -25.088193893432617,
+        24.901960372924805,
+        -51.53794860839844
+      ],
+      "rotation": 137.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -25.002866744995117,
+        24.901960372924805,
+        -52.57081985473633
+      ],
+      "rotation": 298.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -23.42340087890625,
+        24.901960372924805,
+        -54.279327392578125
+      ],
+      "rotation": 278.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -25.02606201171875,
+        24.901960372924805,
+        -55.85096740722656
+      ],
+      "rotation": 282.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -25.226049423217773,
+        24.901960372924805,
+        -58.14568328857422
+      ],
+      "rotation": 249.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -24.01797866821289,
+        24.901960372924805,
+        -60.287269592285156
+      ],
+      "rotation": 341.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -24.636455535888672,
+        24.901960372924805,
+        -62.96984100341797
+      ],
+      "rotation": 153.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -23.710918426513672,
+        24.901960372924805,
+        -65.27214050292969
+      ],
+      "rotation": 155.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -25.77223014831543,
+        24.901960372924805,
+        -60.98921203613281
+      ],
+      "rotation": 319.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -24.206544876098633,
+        24.901960372924805,
+        -46.84088134765625
+      ],
+      "rotation": 138.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -23.551025390625,
+        24.901960372924805,
+        -43.21522903442383
+      ],
+      "rotation": 24.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -23.381732940673828,
+        24.901960372924805,
+        -43.79436111450195
+      ],
+      "rotation": 210.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -24.20831298828125,
+        24.901960372924805,
+        -46.953468322753906
+      ],
+      "rotation": 297.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -16.954757690429688,
+        24.901960372924805,
+        -43.11558151245117
+      ],
+      "rotation": 146.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -18.653675079345703,
+        24.901960372924805,
+        -42.920433044433594
+      ],
+      "rotation": 353.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -19.250164031982422,
+        24.901960372924805,
+        -41.10523223876953
+      ],
+      "rotation": 66.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -21.827289581298828,
+        24.901960372924805,
+        -38.99207305908203
+      ],
+      "rotation": 341.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -24.494558334350586,
+        24.901960372924805,
+        -37.178184509277344
+      ],
+      "rotation": 305.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "bushes/BushCone/BushCone1.fbx",
+      "position": [
+        -8.250507354736328,
+        24.901960372924805,
+        -42.782012939453125
+      ],
+      "rotation": 352.0,
+      "scale": 0.009999999776482582,
+      "type": "bush"
+    },
+    {
+      "model": "decorations/wooden_box_1.fbx",
+      "position": [
+        -4.538313865661621,
+        24.705883026123047,
+        -118.18172454833984
+      ],
+      "rotation": 241.0,
+      "scale": 0.037999775260686874,
+      "type": "decoration"
+    },
+    {
+      "model": "decorations/wooden_box_1.fbx",
+      "position": [
+        -10.888151168823242,
+        24.705883026123047,
+        -119.88319396972656
+      ],
+      "rotation": 115.0,
+      "scale": 0.037999775260686874,
+      "type": "decoration"
+    },
+    {
+      "model": "decorations/wooden_box_1.fbx",
+      "position": [
+        -16.258426666259766,
+        24.705883026123047,
+        -118.46751403808594
+      ],
+      "rotation": 62.0,
+      "scale": 0.037999775260686874,
+      "type": "decoration"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -22.189960479736328,
+        24.901960372924805,
+        -69.42366027832031
+      ],
+      "rotation": 356.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -24.70539093017578,
+        24.901960372924805,
+        -71.64578247070313
+      ],
+      "rotation": 278.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -27.76439666748047,
+        24.705883026123047,
+        -76.351318359375
+      ],
+      "rotation": 95.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -23.151260375976563,
+        24.705883026123047,
+        -78.37906646728516
+      ],
+      "rotation": 47.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -1.9993515014648438,
+        24.901960372924805,
+        -74.70662689208984
+      ],
+      "rotation": 69.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -20.897022247314453,
+        24.705883026123047,
+        -80.20060729980469
+      ],
+      "rotation": 107.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -21.870506286621094,
+        24.705883026123047,
+        -85.43948364257813
+      ],
+      "rotation": 19.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -5.681491851806641,
+        24.705883026123047,
+        -80.86277770996094
+      ],
+      "rotation": 115.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        8.290573120117188,
+        24.901960372924805,
+        -77.14955139160156
+      ],
+      "rotation": 174.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        9.158103942871094,
+        24.901960372924805,
+        -73.33602905273438
+      ],
+      "rotation": 263.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        9.435596466064453,
+        24.901960372924805,
+        -68.45404052734375
+      ],
+      "rotation": 51.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -10.430164337158203,
+        24.705883026123047,
+        -82.26715087890625
+      ],
+      "rotation": 93.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -16.956804275512695,
+        24.705883026123047,
+        -83.52281188964844
+      ],
+      "rotation": 33.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -27.44896697998047,
+        24.705883026123047,
+        -82.47099304199219
+      ],
+      "rotation": 344.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -27.15390968322754,
+        24.705883026123047,
+        -87.05914306640625
+      ],
+      "rotation": 21.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -22.175437927246094,
+        24.705883026123047,
+        -83.2055892944336
+      ],
+      "rotation": 151.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -28.066537857055664,
+        24.705883026123047,
+        -79.77681732177734
+      ],
+      "rotation": 173.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -24.219533920288086,
+        24.705883026123047,
+        -75.93720245361328
+      ],
+      "rotation": 28.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -28.04557991027832,
+        24.901960372924805,
+        -72.62615966796875
+      ],
+      "rotation": 347.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -29.727514266967773,
+        24.901960372924805,
+        -68.41383361816406
+      ],
+      "rotation": 284.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -24.32114601135254,
+        24.901960372924805,
+        -66.85209655761719
+      ],
+      "rotation": 262.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -26.334083557128906,
+        24.901960372924805,
+        -69.53421783447266
+      ],
+      "rotation": 357.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -20.83869171142578,
+        24.901960372924805,
+        -71.38584899902344
+      ],
+      "rotation": 237.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -15.33787727355957,
+        24.901960372924805,
+        -71.16667938232422
+      ],
+      "rotation": 259.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -9.949920654296875,
+        24.901960372924805,
+        -71.09243774414063
+      ],
+      "rotation": 83.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -20.41793441772461,
+        24.705883026123047,
+        -91.19908905029297
+      ],
+      "rotation": 58.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -16.29249382019043,
+        24.705883026123047,
+        -89.28082275390625
+      ],
+      "rotation": 76.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -14.888204574584961,
+        24.705883026123047,
+        -94.92567443847656
+      ],
+      "rotation": 155.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -16.42737579345703,
+        24.705883026123047,
+        -98.0364990234375
+      ],
+      "rotation": 230.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -21.967111587524414,
+        24.705883026123047,
+        -94.3870849609375
+      ],
+      "rotation": 42.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -25.254119873046875,
+        24.705883026123047,
+        -92.82017517089844
+      ],
+      "rotation": 288.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -23.486909866333008,
+        24.705883026123047,
+        -89.20153045654297
+      ],
+      "rotation": 226.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -24.346982955932617,
+        24.705883026123047,
+        -86.34994506835938
+      ],
+      "rotation": 40.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -25.93023109436035,
+        24.705883026123047,
+        -84.54997253417969
+      ],
+      "rotation": 302.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -30.05360984802246,
+        24.705883026123047,
+        -85.74724578857422
+      ],
+      "rotation": 184.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -29.689178466796875,
+        24.705883026123047,
+        -89.8964614868164
+      ],
+      "rotation": 328.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -30.697128295898438,
+        24.705883026123047,
+        -94.5609359741211
+      ],
+      "rotation": 86.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -24.364604949951172,
+        24.705883026123047,
+        -97.7671890258789
+      ],
+      "rotation": 45.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -26.794038772583008,
+        24.705883026123047,
+        -95.03024291992188
+      ],
+      "rotation": 50.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -26.00786781311035,
+        24.705883026123047,
+        -90.69168090820313
+      ],
+      "rotation": 249.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -20.684865951538086,
+        24.705883026123047,
+        -101.11253356933594
+      ],
+      "rotation": 250.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -20.465003967285156,
+        24.705883026123047,
+        -98.14756774902344
+      ],
+      "rotation": 230.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -26.605796813964844,
+        24.705883026123047,
+        -100.01417541503906
+      ],
+      "rotation": 246.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -29.48361587524414,
+        24.705883026123047,
+        -98.01764678955078
+      ],
+      "rotation": 141.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -23.64238166809082,
+        24.705883026123047,
+        -101.90948486328125
+      ],
+      "rotation": 273.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -18.913537979125977,
+        24.705883026123047,
+        -106.4520263671875
+      ],
+      "rotation": 308.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -24.454057693481445,
+        24.705883026123047,
+        -104.92034912109375
+      ],
+      "rotation": 189.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -28.591936111450195,
+        24.705883026123047,
+        -101.66889953613281
+      ],
+      "rotation": 23.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -32.84736633300781,
+        24.705883026123047,
+        -98.41692352294922
+      ],
+      "rotation": 324.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -33.06809616088867,
+        24.705883026123047,
+        -94.03620147705078
+      ],
+      "rotation": 154.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -32.77793884277344,
+        24.705883026123047,
+        -90.81212615966797
+      ],
+      "rotation": 36.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -32.79557800292969,
+        24.705883026123047,
+        -87.41184997558594
+      ],
+      "rotation": 320.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -30.535236358642578,
+        24.705883026123047,
+        -91.62516021728516
+      ],
+      "rotation": 286.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -28.804386138916016,
+        24.705883026123047,
+        -87.93185424804688
+      ],
+      "rotation": 176.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -29.553869247436523,
+        24.901960372924805,
+        -57.041236877441406
+      ],
+      "rotation": 251.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -29.483407974243164,
+        24.901960372924805,
+        -53.91606903076172
+      ],
+      "rotation": 28.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -29.970596313476563,
+        24.901960372924805,
+        -49.6688232421875
+      ],
+      "rotation": 24.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -29.20476722717285,
+        24.901960372924805,
+        -45.858524322509766
+      ],
+      "rotation": 39.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -25.985008239746094,
+        24.901960372924805,
+        -40.587398529052734
+      ],
+      "rotation": 146.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -30.2874755859375,
+        24.901960372924805,
+        -38.977455139160156
+      ],
+      "rotation": 163.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -31.36441993713379,
+        24.901960372924805,
+        -37.21268081665039
+      ],
+      "rotation": 137.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -30.14882469177246,
+        24.901960372924805,
+        -43.00799560546875
+      ],
+      "rotation": 298.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -29.651325225830078,
+        24.901960372924805,
+        -58.87206268310547
+      ],
+      "rotation": 278.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -28.83134651184082,
+        24.901960372924805,
+        -62.99977493286133
+      ],
+      "rotation": 282.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -28.54629135131836,
+        24.901960372924805,
+        -67.43630981445313
+      ],
+      "rotation": 249.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -27.706392288208008,
+        24.901960372924805,
+        -65.34834289550781
+      ],
+      "rotation": 341.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -30.94048500061035,
+        24.901960372924805,
+        -64.41952514648438
+      ],
+      "rotation": 153.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -29.893028259277344,
+        24.901960372924805,
+        -60.285667419433594
+      ],
+      "rotation": 155.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -32.70806884765625,
+        24.901960372924805,
+        -55.72691345214844
+      ],
+      "rotation": 319.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -31.235620498657227,
+        24.901960372924805,
+        -52.482460021972656
+      ],
+      "rotation": 138.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -27.937530517578125,
+        24.901960372924805,
+        -51.57700729370117
+      ],
+      "rotation": 24.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -28.673202514648438,
+        24.901960372924805,
+        -48.020790100097656
+      ],
+      "rotation": 210.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -33.81774139404297,
+        24.901960372924805,
+        -47.63254165649414
+      ],
+      "rotation": 297.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -33.830780029296875,
+        24.901960372924805,
+        -42.809139251708984
+      ],
+      "rotation": 146.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -31.96044921875,
+        24.901960372924805,
+        -39.517860412597656
+      ],
+      "rotation": 353.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -28.580385208129883,
+        24.901960372924805,
+        -42.574241638183594
+      ],
+      "rotation": 66.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -26.206436157226563,
+        24.901960372924805,
+        -44.24586868286133
+      ],
+      "rotation": 341.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -32.777618408203125,
+        24.901960372924805,
+        -45.28868865966797
+      ],
+      "rotation": 305.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -31.721113204956055,
+        24.901960372924805,
+        -49.597206115722656
+      ],
+      "rotation": 284.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -20.230243682861328,
+        24.901960372924805,
+        -48.57505416870117
+      ],
+      "rotation": 352.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -19.206981658935547,
+        24.901960372924805,
+        -45.58776092529297
+      ],
+      "rotation": 150.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -24.230499267578125,
+        24.901960372924805,
+        -33.494117736816406
+      ],
+      "rotation": 69.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -16.715015411376953,
+        24.901960372924805,
+        -33.782020568847656
+      ],
+      "rotation": 137.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -16.27862548828125,
+        24.901960372924805,
+        -38.61026382446289
+      ],
+      "rotation": 93.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -9.461902618408203,
+        24.901960372924805,
+        -38.907894134521484
+      ],
+      "rotation": 57.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -12.510272979736328,
+        24.901960372924805,
+        -35.282936096191406
+      ],
+      "rotation": 312.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -18.853443145751953,
+        24.901960372924805,
+        -36.693603515625
+      ],
+      "rotation": 226.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -30.819786071777344,
+        24.901960372924805,
+        -35.07921600341797
+      ],
+      "rotation": 330.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -27.680206298828125,
+        24.901960372924805,
+        -34.026878356933594
+      ],
+      "rotation": 161.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -22.11328125,
+        24.901960372924805,
+        -33.834930419921875
+      ],
+      "rotation": 276.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -18.792877197265625,
+        24.901960372924805,
+        -33.260643005371094
+      ],
+      "rotation": 35.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -34.30621337890625,
+        24.901960372924805,
+        -38.868263244628906
+      ],
+      "rotation": 287.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -33.12828826904297,
+        24.901960372924805,
+        -59.76805114746094
+      ],
+      "rotation": 255.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -34.06599807739258,
+        24.901960372924805,
+        -63.076473236083984
+      ],
+      "rotation": 94.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -34.41835021972656,
+        24.901960372924805,
+        -57.03965759277344
+      ],
+      "rotation": 71.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -30.480775833129883,
+        24.901960372924805,
+        -62.79813003540039
+      ],
+      "rotation": 172.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -33.937252044677734,
+        24.901960372924805,
+        -67.57908630371094
+      ],
+      "rotation": 350.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -32.98333740234375,
+        24.901960372924805,
+        -65.47576141357422
+      ],
+      "rotation": 70.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -33.57752227783203,
+        24.901960372924805,
+        -70.48023986816406
+      ],
+      "rotation": 21.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -30.21942710876465,
+        24.901960372924805,
+        -70.86975860595703
+      ],
+      "rotation": 124.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -32.320716857910156,
+        24.901960372924805,
+        -73.17670440673828
+      ],
+      "rotation": 286.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -31.714841842651367,
+        24.705883026123047,
+        -76.48344421386719
+      ],
+      "rotation": 190.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -33.17763137817383,
+        24.705883026123047,
+        -80.01252746582031
+      ],
+      "rotation": 147.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -29.655006408691406,
+        24.705883026123047,
+        -83.89707946777344
+      ],
+      "rotation": 311.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -35.02540969848633,
+        24.705883026123047,
+        -76.28282165527344
+      ],
+      "rotation": 7.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -34.445152282714844,
+        24.901960372924805,
+        -74.18156433105469
+      ],
+      "rotation": 177.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -34.643409729003906,
+        24.705883026123047,
+        -82.67704772949219
+      ],
+      "rotation": 337.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -32.45516586303711,
+        24.705883026123047,
+        -85.30296325683594
+      ],
+      "rotation": 47.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -37.29670333862305,
+        24.705883026123047,
+        -83.78903198242188
+      ],
+      "rotation": 33.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -35.98886489868164,
+        24.705883026123047,
+        -78.21294403076172
+      ],
+      "rotation": 303.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -25.472761154174805,
+        24.705883026123047,
+        -108.02266693115234
+      ],
+      "rotation": 185.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -29.323322296142578,
+        24.705883026123047,
+        -104.95806884765625
+      ],
+      "rotation": 269.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -32.910343170166016,
+        24.705883026123047,
+        -104.33500671386719
+      ],
+      "rotation": 169.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -33.47285461425781,
+        24.705883026123047,
+        -107.45172882080078
+      ],
+      "rotation": 38.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -38.48858642578125,
+        24.705883026123047,
+        -105.64356231689453
+      ],
+      "rotation": 101.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -37.47431945800781,
+        24.705883026123047,
+        -102.02723693847656
+      ],
+      "rotation": 228.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -34.453617095947266,
+        24.705883026123047,
+        -100.71664428710938
+      ],
+      "rotation": 302.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -36.26979446411133,
+        24.705883026123047,
+        -96.87970733642578
+      ],
+      "rotation": 106.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -36.37391662597656,
+        24.705883026123047,
+        -93.0421142578125
+      ],
+      "rotation": 146.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -37.10442352294922,
+        24.705883026123047,
+        -89.6721420288086
+      ],
+      "rotation": 70.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -36.95716857910156,
+        24.705883026123047,
+        -86.65198516845703
+      ],
+      "rotation": 213.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -35.22844696044922,
+        24.705883026123047,
+        -111.5147933959961
+      ],
+      "rotation": 8.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -38.468318939208984,
+        24.705883026123047,
+        -110.0204086303711
+      ],
+      "rotation": 180.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -34.56495666503906,
+        24.705883026123047,
+        -114.80488586425781
+      ],
+      "rotation": 191.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -26.722293853759766,
+        24.705883026123047,
+        -117.63978576660156
+      ],
+      "rotation": 42.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -21.7706356048584,
+        24.705883026123047,
+        -118.819091796875
+      ],
+      "rotation": 215.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -20.75798797607422,
+        24.705883026123047,
+        -116.1524887084961
+      ],
+      "rotation": 130.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -21.61721420288086,
+        24.705883026123047,
+        -122.19184112548828
+      ],
+      "rotation": 239.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -15.285224914550781,
+        24.705883026123047,
+        -123.86703491210938
+      ],
+      "rotation": 264.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -8.924510955810547,
+        24.705883026123047,
+        -129.0148162841797
+      ],
+      "rotation": 17.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        0.8710441589355469,
+        24.705883026123047,
+        -134.33163452148438
+      ],
+      "rotation": 308.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -22.617538452148438,
+        24.705883026123047,
+        -123.9305419921875
+      ],
+      "rotation": 3.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -30.96674919128418,
+        24.705883026123047,
+        -118.68367767333984
+      ],
+      "rotation": 235.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -35.55144119262695,
+        24.705883026123047,
+        -116.22976684570313
+      ],
+      "rotation": 81.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -26.887815475463867,
+        24.705883026123047,
+        -121.53683471679688
+      ],
+      "rotation": 2.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -38.34414291381836,
+        24.901960372924805,
+        -69.973876953125
+      ],
+      "rotation": 230.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -39.762672424316406,
+        24.901960372924805,
+        -65.1118392944336
+      ],
+      "rotation": 211.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -40.39250946044922,
+        24.901960372924805,
+        -61.06946563720703
+      ],
+      "rotation": 236.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -40.40782165527344,
+        24.901960372924805,
+        -56.882904052734375
+      ],
+      "rotation": 14.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -42.272804260253906,
+        24.901960372924805,
+        -71.36544036865234
+      ],
+      "rotation": 220.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -45.0657844543457,
+        24.901960372924805,
+        -67.99639129638672
+      ],
+      "rotation": 276.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -46.880027770996094,
+        24.901960372924805,
+        -63.27922821044922
+      ],
+      "rotation": 261.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -45.76913833618164,
+        24.901960372924805,
+        -59.69417190551758
+      ],
+      "rotation": 348.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -45.13302230834961,
+        24.901960372924805,
+        -55.984458923339844
+      ],
+      "rotation": 159.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -45.97814178466797,
+        24.901960372924805,
+        -53.542930603027344
+      ],
+      "rotation": 228.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -38.182342529296875,
+        24.901960372924805,
+        -51.03790283203125
+      ],
+      "rotation": 4.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -34.14600372314453,
+        24.901960372924805,
+        -52.66990280151367
+      ],
+      "rotation": 1.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -39.043636322021484,
+        24.901960372924805,
+        -53.165767669677734
+      ],
+      "rotation": 54.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -42.56016540527344,
+        24.901960372924805,
+        -49.647525787353516
+      ],
+      "rotation": 53.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -38.025634765625,
+        24.901960372924805,
+        -44.55851745605469
+      ],
+      "rotation": 199.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -40.78432083129883,
+        24.901960372924805,
+        -43.32910919189453
+      ],
+      "rotation": 138.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -45.284423828125,
+        24.901960372924805,
+        -45.445091247558594
+      ],
+      "rotation": 218.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -50.715675354003906,
+        24.901960372924805,
+        -49.22991180419922
+      ],
+      "rotation": 60.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -50.623016357421875,
+        24.901960372924805,
+        -52.09174728393555
+      ],
+      "rotation": 188.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -46.29187774658203,
+        24.901960372924805,
+        -49.56037521362305
+      ],
+      "rotation": 127.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -36.67481231689453,
+        24.901960372924805,
+        -46.89513397216797
+      ],
+      "rotation": 107.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -46.657859802246094,
+        24.901960372924805,
+        -52.29903030395508
+      ],
+      "rotation": 128.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -50.71935272216797,
+        24.901960372924805,
+        -55.87560272216797
+      ],
+      "rotation": 133.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -42.53685760498047,
+        24.901960372924805,
+        -53.2410774230957
+      ],
+      "rotation": 168.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -42.40494918823242,
+        24.901960372924805,
+        -76.59210205078125
+      ],
+      "rotation": 167.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -42.25105667114258,
+        24.901960372924805,
+        -77.62220764160156
+      ],
+      "rotation": 261.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -42.339988708496094,
+        24.705883026123047,
+        -82.04444885253906
+      ],
+      "rotation": 270.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -43.75840759277344,
+        24.705883026123047,
+        -89.30006408691406
+      ],
+      "rotation": 137.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -45.064022064208984,
+        24.705883026123047,
+        -93.12258911132813
+      ],
+      "rotation": 133.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -45.895172119140625,
+        24.705883026123047,
+        -94.81858825683594
+      ],
+      "rotation": 154.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -51.22606658935547,
+        24.705883026123047,
+        -90.32972717285156
+      ],
+      "rotation": 269.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -52.60771942138672,
+        24.817399978637695,
+        -84.06416320800781
+      ],
+      "rotation": 56.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -44.319862365722656,
+        24.705883026123047,
+        -84.82042694091797
+      ],
+      "rotation": 215.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -51.84192657470703,
+        24.705883026123047,
+        -87.26242065429688
+      ],
+      "rotation": 171.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -50.17420196533203,
+        24.705883026123047,
+        -88.0296630859375
+      ],
+      "rotation": 80.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -47.734596252441406,
+        24.705883026123047,
+        -84.60907745361328
+      ],
+      "rotation": 209.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -49.01160430908203,
+        24.70743179321289,
+        -82.31842803955078
+      ],
+      "rotation": 319.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -48.93773651123047,
+        24.901960372924805,
+        -78.72012329101563
+      ],
+      "rotation": 236.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -54.22079086303711,
+        24.901960372924805,
+        -76.15959930419922
+      ],
+      "rotation": 118.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -53.41493225097656,
+        24.901960372924805,
+        -72.20699310302734
+      ],
+      "rotation": 63.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -48.49584197998047,
+        24.901960372924805,
+        -71.30057525634766
+      ],
+      "rotation": 104.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -49.61158752441406,
+        24.901960372924805,
+        -73.28437042236328
+      ],
+      "rotation": 208.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -39.499267578125,
+        24.901960372924805,
+        -73.80225372314453
+      ],
+      "rotation": 84.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -37.384864807128906,
+        24.705883026123047,
+        -80.65120697021484
+      ],
+      "rotation": 209.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -48.63677215576172,
+        24.901960372924805,
+        -66.6689224243164
+      ],
+      "rotation": 229.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -42.56856918334961,
+        24.901960372924805,
+        -64.10540008544922
+      ],
+      "rotation": 302.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -40.83706283569336,
+        24.901960372924805,
+        -68.2183609008789
+      ],
+      "rotation": 315.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -51.3055534362793,
+        24.901960372924805,
+        -68.59500122070313
+      ],
+      "rotation": 325.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -53.20733642578125,
+        24.901960372924805,
+        -65.17720794677734
+      ],
+      "rotation": 213.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -49.80860137939453,
+        24.901960372924805,
+        -61.438507080078125
+      ],
+      "rotation": 303.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -53.911067962646484,
+        24.901960372924805,
+        -79.09225463867188
+      ],
+      "rotation": 283.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -54.0228271484375,
+        24.901960372924805,
+        -82.11669158935547
+      ],
+      "rotation": 147.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -40.04207992553711,
+        24.705883026123047,
+        -88.15062713623047
+      ],
+      "rotation": 154.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -46.614173889160156,
+        24.705883026123047,
+        -87.18572998046875
+      ],
+      "rotation": 143.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -46.17540740966797,
+        24.705883026123047,
+        -91.61534881591797
+      ],
+      "rotation": 248.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -39.875335693359375,
+        24.705883026123047,
+        -93.12545776367188
+      ],
+      "rotation": 0.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -49.3038444519043,
+        24.705883026123047,
+        -94.00968170166016
+      ],
+      "rotation": 138.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -55.600990295410156,
+        24.705883026123047,
+        -91.82486724853516
+      ],
+      "rotation": 138.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -54.209922790527344,
+        24.705883026123047,
+        -88.88289642333984
+      ],
+      "rotation": 60.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -55.018218994140625,
+        24.708629608154297,
+        -86.23119354248047
+      ],
+      "rotation": 356.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -36.940956115722656,
+        24.901960372924805,
+        -60.16011047363281
+      ],
+      "rotation": 38.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -36.64797592163086,
+        24.901960372924805,
+        -64.23275756835938
+      ],
+      "rotation": 161.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -36.804683685302734,
+        24.901960372924805,
+        -68.28087615966797
+      ],
+      "rotation": 149.0,
+      "scale": 7.5,
+      "type": "grass"
+    },
+    {
+      "model": "buildings/houses/wooden_house_2.fbx",
+      "position": [
+        -13.715469360351563,
+        24.901960372924805,
+        -57.69549560546875
+      ],
+      "rotation": 265.4471130371094,
+      "scale": 0.3519990146160126,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/houses/wooden_house_3.fbx",
+      "position": [
+        -4.828941345214844,
+        24.705883026123047,
+        -89.98667907714844
+      ],
+      "rotation": 264.00445556640625,
+      "scale": 0.189000204205513,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/shelters/stable_1.fbx",
+      "position": [
+        -11.33120346069336,
+        24.705883026123047,
+        -110.66740417480469
+      ],
+      "rotation": 302.62646484375,
+      "scale": 0.1840001940727234,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/animals/horse_1.fbx",
+      "position": [
+        -17.642505645751953,
+        24.705883026123047,
+        -104.59742736816406
+      ],
+      "rotation": 250.28053283691406,
+      "scale": 0.07499997317790985,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/utility/wooden_box_1.fbx",
+      "position": [
+        -5.494365692138672,
+        24.705883026123047,
+        -121.05523681640625
+      ],
+      "rotation": 141.75579833984375,
+      "scale": 0.038999997079372406,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/utility/wooden_box_1.fbx",
+      "position": [
+        -1.0542945861816406,
+        24.705883026123047,
+        -113.99162292480469
+      ],
+      "rotation": 141.75579833984375,
+      "scale": 0.038999997079372406,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/utility/wooden_box_1.fbx",
+      "position": [
+        1.3175582885742188,
+        24.705883026123047,
+        -119.4295654296875
+      ],
+      "rotation": 141.75579833984375,
+      "scale": 0.038999997079372406,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/utility/wooden_box_1.fbx",
+      "position": [
+        4.54052734375,
+        24.705883026123047,
+        -113.61629486083984
+      ],
+      "rotation": 141.75579833984375,
+      "scale": 0.038999997079372406,
+      "type": "decoration"
+    },
+    {
+      "model": "trees/dead_tree_1.fbx",
+      "position": [
+        4.295642852783203,
+        24.901960372924805,
+        -73.8819351196289
+      ],
+      "rotation": 0.0,
+      "scale": 0.14500011503696442,
+      "type": "tree"
+    },
+    {
+      "model": "trees/dead_tree_3.fbx",
+      "position": [
+        11.492622375488281,
+        24.901960372924805,
+        -80.41017150878906
+      ],
+      "rotation": 0.0,
+      "scale": 0.17200016975402832,
+      "type": "tree"
+    },
+    {
+      "model": "trees/dead_tree_3.fbx",
+      "position": [
+        10.282278060913086,
+        24.705883026123047,
+        -108.82897186279297
+      ],
+      "rotation": 0.0,
+      "scale": 0.202000230550766,
+      "type": "tree"
+    },
+    {
+      "model": "bushes/BushMedium/BushMed2.fbx",
+      "position": [
+        15.911657333374023,
+        24.901960372924805,
+        -79.71377563476563
+      ],
+      "rotation": 0.0,
+      "scale": 0.019999999552965164,
+      "type": "bush"
+    },
+    {
+      "model": "bushes/BushMedium/BushMed2.fbx",
+      "position": [
+        12.699302673339844,
+        24.705883026123047,
+        -104.91268920898438
+      ],
+      "rotation": 0.0,
+      "scale": 0.019999999552965164,
+      "type": "bush"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -8.80875015258789,
+        24.776653289794922,
+        -75.63907623291016
+      ],
+      "rotation": 0.0,
+      "scale": 0.019999999552965164,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -12.17355728149414,
+        24.705883026123047,
+        -75.30907440185547
+      ],
+      "rotation": 0.0,
+      "scale": 0.019999999552965164,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -15.651161193847656,
+        24.71912956237793,
+        -74.80632019042969
+      ],
+      "rotation": 0.0,
+      "scale": 0.019999999552965164,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -15.626251220703125,
+        24.707347869873047,
+        -74.98001861572266
+      ],
+      "rotation": 0.0,
+      "scale": 0.019999999552965164,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -8.85781478881836,
+        24.705883026123047,
+        -76.15515899658203
+      ],
+      "rotation": 0.0,
+      "scale": 0.019999999552965164,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -8.810779571533203,
+        24.705883026123047,
+        -76.24075317382813
+      ],
+      "rotation": 0.0,
+      "scale": 0.019999999552965164,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -17.084430694580078,
+        24.705883026123047,
+        -75.01111602783203
+      ],
+      "rotation": 0.0,
+      "scale": 0.06799996644258499,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -8.825565338134766,
+        24.837371826171875,
+        -75.32939147949219
+      ],
+      "rotation": 0.0,
+      "scale": 0.23200029134750366,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -13.797622680664063,
+        24.83135223388672,
+        -74.36012268066406
+      ],
+      "rotation": 0.0,
+      "scale": 0.41399824619293213,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -13.901893615722656,
+        24.705883026123047,
+        -75.89920806884766
+      ],
+      "rotation": 0.0,
+      "scale": 0.42799806594848633,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -18.82360076904297,
+        24.705883026123047,
+        -74.20466613769531
+      ],
+      "rotation": 0.0,
+      "scale": 0.6479952931404114,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -17.441852569580078,
+        24.705883026123047,
+        -78.47152709960938
+      ],
+      "rotation": 0.0,
+      "scale": 1.1919995546340942,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -15.591453552246094,
+        24.78349494934082,
+        -74.03114318847656
+      ],
+      "rotation": 0.0,
+      "scale": 1.4390110969543457,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -20.661701202392578,
+        24.705883026123047,
+        -74.45367431640625
+      ],
+      "rotation": 0.0,
+      "scale": 1.5850179195404053,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -12.06039047241211,
+        24.887460708618164,
+        -74.0739517211914
+      ],
+      "rotation": 0.0,
+      "scale": 1.7410252094268799,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -13.780876159667969,
+        24.705883026123047,
+        -75.29740905761719
+      ],
+      "rotation": 0.0,
+      "scale": 1.771026611328125,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -14.23311996459961,
+        24.705883026123047,
+        -78.79833984375
+      ],
+      "rotation": 0.0,
+      "scale": 1.7920275926589966,
+      "type": "grass"
+    },
+    {
+      "model": "grasses/grass.fbx",
+      "position": [
+        -17.107521057128906,
+        24.705883026123047,
+        -75.4737319946289
+      ],
+      "rotation": 0.0,
+      "scale": 1.9910368919372559,
+      "type": "grass"
+    },
+    {
+      "model": "bushes/BushBig/BushBig2.fbx",
+      "position": [
+        -10.552059173583984,
+        24.817073822021484,
+        -74.78419494628906
+      ],
+      "rotation": 0.0,
+      "scale": 0.00899999774992466,
+      "type": "bush"
+    },
+    {
+      "model": "bushes/BushBig/BushBig2.fbx",
+      "position": [
+        -10.809917449951172,
+        24.705883026123047,
+        -79.00984954833984
+      ],
+      "rotation": 0.0,
+      "scale": 0.00899999774992466,
+      "type": "bush"
+    },
+    {
+      "model": "buildings/utility/windmil_1.fbx",
+      "position": [
+        14.161481857299805,
+        24.705883026123047,
+        -93.99613189697266
+      ],
+      "rotation": 270.4862976074219,
+      "scale": 0.2160002440214157,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/utility/wooden_box_2.fbx",
+      "position": [
+        -43.132225036621094,
+        24.705883026123047,
+        -99.08674621582031
+      ],
+      "rotation": 210.8114776611328,
+      "scale": 0.06199995428323746,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/utility/wooden_box_2.fbx",
+      "position": [
+        -50.08454132080078,
+        24.705883026123047,
+        -98.3960189819336
+      ],
+      "rotation": 159.1587677001953,
+      "scale": 0.06199995428323746,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/utility/wooden_barrel_2.fbx",
+      "position": [
+        -51.52299499511719,
+        24.705883026123047,
+        -101.6159896850586
+      ],
+      "rotation": 205.72630310058594,
+      "scale": 0.022999992594122887,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/utility/wooden_barrel_2.fbx",
+      "position": [
+        -46.29578399658203,
+        24.705883026123047,
+        -103.79290771484375
+      ],
+      "rotation": 205.72630310058594,
+      "scale": 0.022999992594122887,
+      "type": "decoration"
+    },
+    {
+      "model": "buildings/utility/wooden_barrel_2.fbx",
+      "position": [
+        -47.80973815917969,
+        24.705883026123047,
+        -101.70730590820313
+      ],
+      "rotation": 195.5356903076172,
+      "scale": 0.022999992594122887,
+      "type": "decoration"
+    },
+    {
+      "model": "trees/twisted_tree_1.fbx",
+      "position": [
+        15.672016143798828,
+        24.901960372924805,
+        -73.73004913330078
+      ],
+      "rotation": 195.5356903076172,
+      "scale": 0.11700005829334259,
+      "type": "tree"
+    }
+  ]
+}

@@ -1,0 +1,384 @@
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineSystem.cmake:205 (message)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      The system is: Windows - 10.0.26200 - AMD64
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: cl 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      0
+      Microsoft (R) C/C++ Optimizing Compiler Version 19.43.34810 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      CMakeCXXCompilerId.cpp
+      Microsoft (R) Incremental Linker Version 14.43.34810.0
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      /out:CMakeCXXCompilerId.exe 
+      CMakeCXXCompilerId.obj 
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CMakeCXXCompilerId.exe"
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CMakeCXXCompilerId.obj"
+      
+      The CXX compiler identification is MSVC, found in:
+        C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/3.30.5/CompilerIdCXX/CMakeCXXCompilerId.exe
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:1243 (message)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:250 (CMAKE_DETERMINE_MSVC_SHOWINCLUDES_PREFIX)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Detecting CXX compiler /showIncludes prefix:
+        main.c
+        Note: including file: C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\ShowIncludes\\foo.h
+        
+      Found prefix "Note: including file: "
+...
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/cl.exe 
+      Build flags: /DWIN32;/D_WINDOWS;/EHsc
+      Id flags:  
+      
+      The output was:
+      0
+      Microsoft (R) C/C++ Optimizing Compiler Version 19.43.34810 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      CMakeCXXCompilerId.cpp
+      Microsoft (R) Incremental Linker Version 14.43.34810.0
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      /out:CMakeCXXCompilerId.exe 
+      CMakeCXXCompilerId.obj 
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CMakeCXXCompilerId.exe"
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CMakeCXXCompilerId.obj"
+      
+      The CXX compiler identification is MSVC, found in:
+        C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/3.30.5/CompilerIdCXX/CMakeCXXCompilerId.exe
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:1243 (message)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerId.cmake:250 (CMAKE_DETERMINE_MSVC_SHOWINCLUDES_PREFIX)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Detecting CXX compiler /showIncludes prefix:
+        main.c
+        Note: including file: C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\ShowIncludes\\foo.h
+        
+      Found prefix "Note: including file: "
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:74 (try_compile)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-f96z26"
+      binary: "C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-f96z26"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-f96z26'
+        
+        Run Build Command(s): C:/Qt/Tools/CMake_64/bin/cmake.exe -E env VERBOSE=1 jom -f Makefile /nologo cmTC_1e17f\\fast
+        jom: parallel job execution disabled for Makefile
+        	C:\\Qt\\Tools\\QtCreator\\bin\\jom\\jom.exe  -f CMakeFiles\\cmTC_1e17f.dir\\build.make /nologo -L CMakeFiles\\cmTC_1e17f.dir\\build
+        Building CXX object CMakeFiles/cmTC_1e17f.dir/CMakeCXXCompilerABI.cpp.obj
+        	C:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E cmake_cl_compile_depends --dep-file=CMakeFiles\\cmTC_1e17f.dir\\CMakeCXXCompilerABI.cpp.obj.d --working-dir=C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-f96z26 --filter-prefix="Note: including file: " -- C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\cl.exe @C:\\Users\\Ozan\\AppData\\Local\\Temp\\CMakeCXXCompilerABI.cpp.obj.9956.0.jom
+        CMakeCXXCompilerABI.cpp
+        Linking CXX executable cmTC_1e17f.exe
+        	C:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E vs_link_exe --intdir=CMakeFiles\\cmTC_1e17f.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests -- C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_1e17f.dir\\objects1.rsp @C:\\Users\\Ozan\\AppData\\Local\\Temp\\cmTC_1e17f.exe.9956.359.jom
+        Visual Studio Incremental Link with embedded manifests
+        Create CMakeFiles\\cmTC_1e17f.dir/manifest.rc
+        Create empty: CMakeFiles\\cmTC_1e17f.dir/embed.manifest
+        RC Pass 1:
+        C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe /fo CMakeFiles\\cmTC_1e17f.dir/manifest.res CMakeFiles\\cmTC_1e17f.dir/manifest.rc
+        LINK Pass 1:
+        C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_1e17f.dir\\objects1.rsp /out:cmTC_1e17f.exe /implib:cmTC_1e17f.lib /pdb:C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-f96z26\\cmTC_1e17f.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_1e17f.dir/intermediate.manifest CMakeFiles\\cmTC_1e17f.dir/manifest.res
+        MT:
+        C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe /nologo /manifest CMakeFiles\\cmTC_1e17f.dir/intermediate.manifest /out:CMakeFiles\\cmTC_1e17f.dir/embed.manifest /notify_update
+        RC Pass 2:
+        C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe /fo CMakeFiles\\cmTC_1e17f.dir/manifest.res CMakeFiles\\cmTC_1e17f.dir/manifest.rc
+        FINAL LINK:
+        C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_1e17f.dir\\objects1.rsp /out:cmTC_1e17f.exe /implib:cmTC_1e17f.lib /pdb:C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-f96z26\\cmTC_1e17f.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_1e17f.dir/intermediate.manifest CMakeFiles\\cmTC_1e17f.dir/manifest.res
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:218 (message)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|link\\.exe|lld-link(\\.exe)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(\\.[a-z]+)?|link\\.exe|lld-link(\\.exe)?))("|,| |$)]
+        linker tool for 'CXX': C:/PROGRA~1/MIB055~1/2022/COMMUN~1/VC/Tools/MSVC/1443~1.348/bin/Hostx64/x64/link.exe
+        implicit libs: []
+        implicit objs: []
+        implicit dirs: []
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Internal/CMakeDetermineLinkerId.cmake:40 (message)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeDetermineCompilerABI.cmake:255 (cmake_determine_linker_id)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Running the CXX compiler's linker: "C:/PROGRA~1/MIB055~1/2022/COMMUN~1/VC/Tools/MSVC/1443~1.348/bin/Hostx64/x64/link.exe" "-v"
+      Microsoft (R) Incremental Linker Version 14.43.34810.0
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Internal/CheckSourceCompiles.cmake:101 (try_compile)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CheckCXXSourceCompiles.cmake:52 (cmake_check_source_compiles)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake:99 (CHECK_CXX_SOURCE_COMPILES)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake:163 (_threads_check_libc)"
+      - "build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:259 (find_package)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:36 (find_dependency)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/Qt6Dependencies.cmake:38 (_qt_internal_find_third_party_dependencies)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/Qt6Config.cmake:185 (include)"
+      - "build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:252 (find_package)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6Widgets/Qt6WidgetsDependencies.cmake:20 (find_dependency)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake:40 (include)"
+      - "build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:234 (find_package)"
+      - "CMakeLists.txt:8 (find_package)"
+    directories:
+      source: "C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-5scrhh"
+      binary: "C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-5scrhh"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6;C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "CMAKE_HAVE_LIBC_PTHREAD"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-5scrhh'
+        
+        Run Build Command(s): C:/Qt/Tools/CMake_64/bin/cmake.exe -E env VERBOSE=1 jom -f Makefile /nologo cmTC_478c0\\fast
+        jom: parallel job execution disabled for Makefile
+        	C:\\Qt\\Tools\\QtCreator\\bin\\jom\\jom.exe  -f CMakeFiles\\cmTC_478c0.dir\\build.make /nologo -L CMakeFiles\\cmTC_478c0.dir\\build
+        Building CXX object CMakeFiles/cmTC_478c0.dir/src.cxx.obj
+        	C:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E cmake_cl_compile_depends --dep-file=CMakeFiles\\cmTC_478c0.dir\\src.cxx.obj.d --working-dir=C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-5scrhh --filter-prefix="Note: including file: " -- C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\cl.exe @C:\\Users\\Ozan\\AppData\\Local\\Temp\\src.cxx.obj.6600.0.jom
+        src.cxx
+        C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-5scrhh\\src.cxx(1): fatal error C1083: Cannot open include file: 'pthread.h': No such file or directory
+        jom: C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-5scrhh\\CMakeFiles\\cmTC_478c0.dir\\build.make [CMakeFiles\\cmTC_478c0.dir\\src.cxx.obj] Error 2
+        jom: C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-5scrhh\\Makefile [cmTC_478c0\\fast] Error 2
+        
+      exitCode: 2
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CheckLibraryExists.cmake:69 (try_compile)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake:112 (CHECK_LIBRARY_EXISTS)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake:175 (_threads_check_lib)"
+      - "build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:259 (find_package)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:36 (find_dependency)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/Qt6Dependencies.cmake:38 (_qt_internal_find_third_party_dependencies)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/Qt6Config.cmake:185 (include)"
+      - "build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:252 (find_package)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6Widgets/Qt6WidgetsDependencies.cmake:20 (find_dependency)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake:40 (include)"
+      - "build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:234 (find_package)"
+      - "CMakeLists.txt:8 (find_package)"
+    directories:
+      source: "C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-aobivp"
+      binary: "C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-aobivp"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6;C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREADS_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-aobivp'
+        
+        Run Build Command(s): C:/Qt/Tools/CMake_64/bin/cmake.exe -E env VERBOSE=1 jom -f Makefile /nologo cmTC_5194a\\fast
+        jom: parallel job execution disabled for Makefile
+        	C:\\Qt\\Tools\\QtCreator\\bin\\jom\\jom.exe  -f CMakeFiles\\cmTC_5194a.dir\\build.make /nologo -L CMakeFiles\\cmTC_5194a.dir\\build
+        Building CXX object CMakeFiles/cmTC_5194a.dir/CheckFunctionExists.cxx.obj
+        	C:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E cmake_cl_compile_depends --dep-file=CMakeFiles\\cmTC_5194a.dir\\CheckFunctionExists.cxx.obj.d --working-dir=C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-aobivp --filter-prefix="Note: including file: " -- C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\cl.exe @C:\\Users\\Ozan\\AppData\\Local\\Temp\\CheckFunctionExists.cxx.obj.9088.16.jom
+        CheckFunctionExists.cxx
+        Linking CXX executable cmTC_5194a.exe
+        	C:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E vs_link_exe --intdir=CMakeFiles\\cmTC_5194a.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests -- C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_5194a.dir\\objects1.rsp @C:\\Users\\Ozan\\AppData\\Local\\Temp\\cmTC_5194a.exe.9088.78.jom
+        Visual Studio Incremental Link with embedded manifests
+        Create CMakeFiles\\cmTC_5194a.dir/manifest.rc
+        Create empty: CMakeFiles\\cmTC_5194a.dir/embed.manifest
+        RC Pass 1:
+        C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe /fo CMakeFiles\\cmTC_5194a.dir/manifest.res CMakeFiles\\cmTC_5194a.dir/manifest.rc
+        LINK Pass 1:
+        C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_5194a.dir\\objects1.rsp /out:cmTC_5194a.exe /implib:cmTC_5194a.lib /pdb:C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-aobivp\\cmTC_5194a.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console pthreads.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_5194a.dir/intermediate.manifest CMakeFiles\\cmTC_5194a.dir/manifest.res
+        LINK Pass 1: command "C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_5194a.dir\\objects1.rsp /out:cmTC_5194a.exe /implib:cmTC_5194a.lib /pdb:C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-aobivp\\cmTC_5194a.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console pthreads.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_5194a.dir/intermediate.manifest CMakeFiles\\cmTC_5194a.dir/manifest.res" failed (exit code 1104) with the following output:
+        LINK : fatal error LNK1104: cannot open file 'pthreads.lib'
+        jom: C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-aobivp\\CMakeFiles\\cmTC_5194a.dir\\build.make [cmTC_5194a.exe] Error 2
+        jom: C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-aobivp\\Makefile [cmTC_5194a\\fast] Error 2
+        
+      exitCode: 2
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CheckLibraryExists.cmake:69 (try_compile)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake:112 (CHECK_LIBRARY_EXISTS)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/FindThreads.cmake:176 (_threads_check_lib)"
+      - "build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:259 (find_package)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:36 (find_dependency)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/Qt6Dependencies.cmake:38 (_qt_internal_find_third_party_dependencies)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/Qt6Config.cmake:185 (include)"
+      - "build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:252 (find_package)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6Widgets/Qt6WidgetsDependencies.cmake:20 (find_dependency)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake:40 (include)"
+      - "build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:234 (find_package)"
+      - "CMakeLists.txt:8 (find_package)"
+    directories:
+      source: "C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-ghv2k0"
+      binary: "C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-ghv2k0"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6;C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREAD_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-ghv2k0'
+        
+        Run Build Command(s): C:/Qt/Tools/CMake_64/bin/cmake.exe -E env VERBOSE=1 jom -f Makefile /nologo cmTC_44bae\\fast
+        jom: parallel job execution disabled for Makefile
+        	C:\\Qt\\Tools\\QtCreator\\bin\\jom\\jom.exe  -f CMakeFiles\\cmTC_44bae.dir\\build.make /nologo -L CMakeFiles\\cmTC_44bae.dir\\build
+        Building CXX object CMakeFiles/cmTC_44bae.dir/CheckFunctionExists.cxx.obj
+        	C:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E cmake_cl_compile_depends --dep-file=CMakeFiles\\cmTC_44bae.dir\\CheckFunctionExists.cxx.obj.d --working-dir=C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-ghv2k0 --filter-prefix="Note: including file: " -- C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\cl.exe @C:\\Users\\Ozan\\AppData\\Local\\Temp\\CheckFunctionExists.cxx.obj.3544.16.jom
+        CheckFunctionExists.cxx
+        Linking CXX executable cmTC_44bae.exe
+        	C:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E vs_link_exe --intdir=CMakeFiles\\cmTC_44bae.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests -- C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_44bae.dir\\objects1.rsp @C:\\Users\\Ozan\\AppData\\Local\\Temp\\cmTC_44bae.exe.3544.78.jom
+        Visual Studio Incremental Link with embedded manifests
+        Create CMakeFiles\\cmTC_44bae.dir/manifest.rc
+        Create empty: CMakeFiles\\cmTC_44bae.dir/embed.manifest
+        RC Pass 1:
+        C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe /fo CMakeFiles\\cmTC_44bae.dir/manifest.res CMakeFiles\\cmTC_44bae.dir/manifest.rc
+        LINK Pass 1:
+        C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_44bae.dir\\objects1.rsp /out:cmTC_44bae.exe /implib:cmTC_44bae.lib /pdb:C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-ghv2k0\\cmTC_44bae.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console pthread.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_44bae.dir/intermediate.manifest CMakeFiles\\cmTC_44bae.dir/manifest.res
+        LINK Pass 1: command "C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_44bae.dir\\objects1.rsp /out:cmTC_44bae.exe /implib:cmTC_44bae.lib /pdb:C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-ghv2k0\\cmTC_44bae.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console pthread.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_44bae.dir/intermediate.manifest CMakeFiles\\cmTC_44bae.dir/manifest.res" failed (exit code 1104) with the following output:
+        LINK : fatal error LNK1104: cannot open file 'pthread.lib'
+        jom: C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-ghv2k0\\CMakeFiles\\cmTC_44bae.dir\\build.make [cmTC_44bae.exe] Error 2
+        jom: C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-ghv2k0\\Makefile [cmTC_44bae\\fast] Error 2
+        
+      exitCode: 2
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/Internal/CheckSourceCompiles.cmake:101 (try_compile)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CheckCXXSourceCompiles.cmake:52 (cmake_check_source_compiles)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/FindWrapAtomic.cmake:36 (check_cxx_source_compiles)"
+      - "build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:259 (find_package)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:36 (find_dependency)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6Core/Qt6CoreDependencies.cmake:36 (_qt_internal_find_third_party_dependencies)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6Core/Qt6CoreConfig.cmake:42 (include)"
+      - "build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:252 (find_package)"
+      - "C:/Qt/Tools/CMake_64/share/cmake-3.30/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:142 (find_dependency)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6Widgets/Qt6WidgetsDependencies.cmake:50 (_qt_internal_find_qt_dependencies)"
+      - "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake:40 (include)"
+      - "build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/.qtcreator/cmake-helper/maintenance_tool_provider.cmake:234 (find_package)"
+      - "CMakeLists.txt:8 (find_package)"
+    checks:
+      - "Performing Test HAVE_STDATOMIC"
+    directories:
+      source: "C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-915ii3"
+      binary: "C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-915ii3"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6;C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.11.0/msvc2022_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "HAVE_STDATOMIC"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/Desktop_Qt_6_11_0_MSVC2022_64bit-Debug/CMakeFiles/CMakeScratch/TryCompile-915ii3'
+        
+        Run Build Command(s): C:/Qt/Tools/CMake_64/bin/cmake.exe -E env VERBOSE=1 jom -f Makefile /nologo cmTC_9b50f\\fast
+        jom: parallel job execution disabled for Makefile
+        	C:\\Qt\\Tools\\QtCreator\\bin\\jom\\jom.exe  -f CMakeFiles\\cmTC_9b50f.dir\\build.make /nologo -L CMakeFiles\\cmTC_9b50f.dir\\build
+        Building CXX object CMakeFiles/cmTC_9b50f.dir/src.cxx.obj
+        	C:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E cmake_cl_compile_depends --dep-file=CMakeFiles\\cmTC_9b50f.dir\\src.cxx.obj.d --working-dir=C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-915ii3 --filter-prefix="Note: including file: " -- C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\cl.exe @C:\\Users\\Ozan\\AppData\\Local\\Temp\\src.cxx.obj.15332.16.jom
+        src.cxx
+        Linking CXX executable cmTC_9b50f.exe
+        	C:\\Qt\\Tools\\CMake_64\\bin\\cmake.exe -E vs_link_exe --intdir=CMakeFiles\\cmTC_9b50f.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests -- C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_9b50f.dir\\objects1.rsp @C:\\Users\\Ozan\\AppData\\Local\\Temp\\cmTC_9b50f.exe.15332.125.jom
+        Visual Studio Incremental Link with embedded manifests
+        Create CMakeFiles\\cmTC_9b50f.dir/manifest.rc
+        Create empty: CMakeFiles\\cmTC_9b50f.dir/embed.manifest
+        RC Pass 1:
+        C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe /fo CMakeFiles\\cmTC_9b50f.dir/manifest.res CMakeFiles\\cmTC_9b50f.dir/manifest.rc
+        LINK Pass 1:
+        C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_9b50f.dir\\objects1.rsp /out:cmTC_9b50f.exe /implib:cmTC_9b50f.lib /pdb:C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-915ii3\\cmTC_9b50f.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_9b50f.dir/intermediate.manifest CMakeFiles\\cmTC_9b50f.dir/manifest.res
+        MT:
+        C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe /nologo /manifest CMakeFiles\\cmTC_9b50f.dir/intermediate.manifest /out:CMakeFiles\\cmTC_9b50f.dir/embed.manifest /notify_update
+        RC Pass 2:
+        C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe /fo CMakeFiles\\cmTC_9b50f.dir/manifest.res CMakeFiles\\cmTC_9b50f.dir/manifest.rc
+        FINAL LINK:
+        C:\\PROGRA~1\\MIB055~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1443~1.348\\bin\\Hostx64\\x64\\link.exe /nologo @CMakeFiles\\cmTC_9b50f.dir\\objects1.rsp /out:cmTC_9b50f.exe /implib:cmTC_9b50f.lib /pdb:C:\\Users\\Ozan\\source\\repos\\homecPhysc\\Homec.Launcher\\build\\Desktop_Qt_6_11_0_MSVC2022_64bit-Debug\\CMakeFiles\\CMakeScratch\\TryCompile-915ii3\\cmTC_9b50f.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_9b50f.dir/intermediate.manifest CMakeFiles\\cmTC_9b50f.dir/manifest.res
+        
+      exitCode: 0
+...

@@ -1,0 +1,1808 @@
+#include "Homec/GameServer/Game/WorldManager.h"
+#include "Chat/ChatProtocol.h"
+#include "Homec/GameServer/Game/BuffSystem.h"
+#include "Homec/GameServer/Game/StatSystem.h"
+#include "Homec/GameServer/Network/NetworkServer.h"
+#include "Homec/GameServer/Database/DatabasePool.h"
+#include "Homec/GameServer/Database/AsyncDBQueue.h"
+#include "Homec/GameServer/Cache/RedisCache.h"
+#include "Homec/GameServer/Protocol/Packets.h"
+#include "Homec/GameServer/Log/Logger.h"
+#include <algorithm>
+#include <iostream>
+#include <mutex>
+#include <utility>
+#include <vector>
+
+namespace Homec::GameServer::Game
+{
+    namespace
+    {
+        constexpr int32_t SkillTreeCount = 5;
+        constexpr uint32_t SkillTreePointRequestBase = 0xFFFFFF00u;
+
+        bool IsSkillTreePointRequestId(int64_t skillId)
+        {
+            return skillId >= static_cast<int64_t>(SkillTreePointRequestBase) &&
+                skillId < static_cast<int64_t>(SkillTreePointRequestBase + SkillTreeCount);
+        }
+
+        int32_t SkillTreeFromPointRequestId(int64_t skillId)
+        {
+            return IsSkillTreePointRequestId(skillId)
+                ? static_cast<int32_t>(skillId - static_cast<int64_t>(SkillTreePointRequestBase))
+                : -1;
+        }
+
+        const char* SkillTreeName(int32_t skillTreeType)
+        {
+            switch (skillTreeType)
+            {
+            case 0: return "Sword";
+            case 1: return "Spear";
+            case 2: return "Axe";
+            case 3: return "Attack";
+            case 4: return "Defence";
+            default: return "Skill Tree";
+            }
+        }
+
+        ActiveSkill MakeSkillTreePointHolder(int32_t skillTreeType, int32_t allocatedPoints)
+        {
+            ActiveSkill holder;
+            holder.SkillId = static_cast<int64_t>(SkillTreePointRequestBase + static_cast<uint32_t>(skillTreeType));
+            holder.Code = std::string("__skill_tree_") + std::to_string(skillTreeType);
+            holder.Name = SkillTreeName(skillTreeType);
+            holder.ClassType = -1;
+            holder.SkillTreeType = skillTreeType;
+            holder.RequiredLevel = 1;
+            holder.SkillPointsRequired = 0;
+            holder.AllocatedPoints = allocatedPoints;
+            holder.HotbarPage = -1;
+            holder.HotbarSlot = -1;
+            return holder;
+        }
+
+        void SetSkillTreeAllocatedPoints(PlayerState& state, int32_t skillTreeType, int32_t allocatedPoints)
+        {
+            const int64_t holderId = static_cast<int64_t>(SkillTreePointRequestBase + static_cast<uint32_t>(skillTreeType));
+            auto it = std::find_if(state.Skills.begin(), state.Skills.end(),
+                [holderId](const ActiveSkill& skill) { return skill.SkillId == holderId; });
+            if (it != state.Skills.end())
+            {
+                it->AllocatedPoints = allocatedPoints;
+                return;
+            }
+            state.Skills.push_back(MakeSkillTreePointHolder(skillTreeType, allocatedPoints));
+        }
+
+        uint64_t ParseUInt64(const std::string& value, uint64_t fallback = 0)
+        {
+            if (value.empty()) return fallback;
+            try { return static_cast<uint64_t>(std::stoull(value)); }
+            catch (...) { return fallback; }
+        }
+
+        uint32_t ParseUInt32(const std::string& value, uint32_t fallback = 0)
+        {
+            const uint64_t parsed = ParseUInt64(value, fallback);
+            return parsed > 0xFFFFFFFFull ? fallback : static_cast<uint32_t>(parsed);
+        }
+
+        int32_t ParseInt32(const std::string& value, int32_t fallback = 0)
+        {
+            if (value.empty()) return fallback;
+            try { return static_cast<int32_t>(std::stol(value)); }
+            catch (...) { return fallback; }
+        }
+
+        float ParseFloat(const std::string& value, float fallback = 0.0f)
+        {
+            if (value.empty()) return fallback;
+            try { return std::stof(value); }
+            catch (...) { return fallback; }
+        }
+
+        int32_t GetSkillTreeAllocatedPoints(const PlayerState& state, int32_t skillTreeType)
+        {
+            int32_t points = 0;
+            for (const auto& skill : state.Skills)
+            {
+                if (skill.SkillTreeType == skillTreeType)
+                    points = (std::max)(points, skill.AllocatedPoints);
+            }
+            return points;
+        }
+
+        bool IsSkillUnlockedForPlayer(const PlayerState& state, const ActiveSkill& skill)
+        {
+            const int32_t requiredLevel = (std::max)(1, skill.RequiredLevel);
+            const int32_t requiredPoints = (std::max)(0, skill.SkillPointsRequired);
+            return skill.ClassType == static_cast<int32_t>(state.Class) &&
+                state.Level >= static_cast<uint16_t>(requiredLevel) &&
+                GetSkillTreeAllocatedPoints(state, skill.SkillTreeType) >= requiredPoints;
+        }
+
+        uint32_t MonsterEntityIdFromSpawnId(uint64_t spawnId)
+        {
+            return 0x80000000u | static_cast<uint32_t>(spawnId & 0x7FFFFFFFull);
+        }
+
+        void WriteUInt64Parts(Network::PacketBuffer& pkt, uint64_t value)
+        {
+            pkt.WriteUInt32(static_cast<uint32_t>(value & 0xFFFFFFFFull));
+            pkt.WriteUInt32(static_cast<uint32_t>((value >> 32) & 0xFFFFFFFFull));
+        }
+    }
+
+    WorldManager::WorldManager()
+    {
+        m_LootBoxService.SetLootTableService(&m_LootTableService);
+        m_LootBoxService.SetDropModifierService(&m_DropModifierService);
+        m_LootBoxService.SetFarmStateService(&m_PlayerFarmStateService);
+        m_LootBoxService.SetSendToPlayer([this](uint32_t playerId, Network::PacketBuffer& packet)
+        {
+            SendToPlayer(playerId, packet);
+        });
+        m_LootBoxService.SetBroadcastToNearby(
+            [this](uint32_t mapId, float x, float z, float radius,
+                   Network::PacketBuffer& packet, uint32_t excludePlayerId, uint32_t channelId)
+            {
+                BroadcastToNearby(mapId, x, z, radius, packet, excludePlayerId, channelId);
+            });
+    }
+    WorldManager::~WorldManager() = default;
+
+    void WorldManager::SetDBQueue(Database::AsyncDBQueue* queue)
+    {
+        m_DBQueue = queue;
+        m_PlayerFarmStateService.SetDBQueue(queue);
+    }
+
+    void WorldManager::SetDBPool(Database::DatabasePool* pool)
+    {
+        m_DBPool = pool;
+        m_LootTableService.SetDBPool(pool);
+        m_DropModifierService.SetDBPool(pool);
+        m_LootBoxService.SetDBPool(pool);
+        ReloadLootTables();
+        ReloadDropModifiers();
+        RefreshMonsterSpawnsFromDB(false);
+    }
+
+    bool WorldManager::AddPlayer(uint32_t playerId, uint32_t connectionId,
+                                  const std::string& username, uint32_t channelId)
+    {
+        RefreshMonsterSpawnsFromDB(false);
+
+        std::unique_lock lock(m_PlayersMutex);
+
+        if (m_Players.find(playerId) != m_Players.end())
+        {
+            LOG_WARN("World", "Player " + std::to_string(playerId) + " already in world");
+            return false;
+        }
+
+        auto session = std::make_unique<PlayerSession>(playerId, connectionId, username);
+        session->SetChannelId(channelId);
+
+        // Load full player state from DB (stats, equipment, passives, skills)
+        LoadPlayerStateFromDB(*session);
+
+        // Send full character data to client
+        SendInitialData(*session);
+
+        // Set position from loaded state
+        session->SetPosition(session->GetState().PosX, session->GetState().PosY, session->GetState().PosZ);
+        session->SetLastMovePosition(session->GetState().PosX, session->GetState().PosY, session->GetState().PosZ);
+
+        m_ConnToPlayer[connectionId] = playerId;
+        m_Players[playerId] = std::move(session);
+
+        std::cout << "[WORLD] === AddPlayer ==="
+                  << " id=" << playerId
+                  << " conn=" << connectionId
+                  << " user=" << username
+                  << " ch=" << channelId
+                  << " totalPlayers=" << m_Players.size() << std::endl;
+
+        // Dump all current players for diagnostics
+        for (auto& [eid, es] : m_Players)
+        {
+            std::cout << "[WORLD]   Player id=" << eid
+                      << " conn=" << es->GetConnectionId()
+                      << " ch=" << es->GetChannelId()
+                      << " map=" << es->GetMapId()
+                      << " pos=(" << es->GetPosition().X
+                      << "," << es->GetPosition().Y
+                      << "," << es->GetPosition().Z << ")" << std::endl;
+        }
+
+        LOG_INFO("World", "Player " + username + " (id=" +
+            std::to_string(playerId) + ") entered channel " + std::to_string(channelId));
+
+        // Mark online in Redis
+        if (m_Redis)
+            m_Redis->SetPlayerOnline(playerId, connectionId);
+
+        // Update channel player count in DB
+        if (m_DBQueue)
+        {
+            m_DBQueue->Enqueue([channelId](Database::DatabasePool& pool)
+            {
+                pool.Execute(
+                    "UPDATE channels SET current_players = current_players + 1 WHERE id = $1",
+                    { std::to_string(channelId) });
+            });
+            std::cout << "[WORLD]   DB: current_players++ for channelId=" << channelId << std::endl;
+        }
+
+        auto* player = m_Players[playerId].get();
+
+        // 1) Collect existing same-channel nearby players' spawn packets while lock is held
+        std::vector<Network::PacketBuffer> existSpawnPkts;
+        for (auto& [existId, existSession] : m_Players)
+        {
+            if (existId == playerId)
+            {
+                std::cout << "[WORLD]   Step1: skip self id=" << existId << std::endl;
+                continue;
+            }
+            if (existSession->GetChannelId() != channelId)
+            {
+                std::cout << "[WORLD]   Step1: skip id=" << existId
+                          << " ch=" << existSession->GetChannelId()
+                          << " (want ch=" << channelId << ")" << std::endl;
+                continue;
+            }
+
+            auto& pos = existSession->GetPosition();
+            float dx = pos.X - player->GetPosition().X;
+            float dz = pos.Z - player->GetPosition().Z;
+            float distSq = dx * dx + dz * dz;
+            if (distSq > NEARBY_RANGE * NEARBY_RANGE)
+            {
+                std::cout << "[WORLD]   Step1: skip id=" << existId
+                          << " too far dist2=" << distSq << std::endl;
+                continue;
+            }
+
+            std::cout << "[WORLD]   Step1: COLLECT id=" << existId
+                      << " " << existSession->GetUsername()
+                      << " dist2=" << distSq << std::endl;
+
+            Network::PacketBuffer existPkt(Protocol::Opcode::SMSG_PLAYER_SPAWN);
+            Protocol::SMsgPlayerSpawn existSpawn;
+            existSpawn.EntityId  = existId;
+            existSpawn.PosX      = pos.X;
+            existSpawn.PosY      = pos.Y;
+            existSpawn.PosZ      = pos.Z;
+            existSpawn.Level     = existSession->GetStats().Level;
+            existSpawn.CurrentHP = static_cast<uint32_t>(existSession->GetStats().CurrentHP);
+            existSpawn.MaxHP     = static_cast<uint32_t>(existSession->GetStats().MaxHP);
+            existPkt.WriteStruct(existSpawn);
+            existPkt.WriteString(existSession->GetUsername());
+            existSpawnPkts.push_back(std::move(existPkt));
+        }
+        std::cout << "[WORLD]   Step1 result: " << existSpawnPkts.size()
+                  << " existing spawns collected" << std::endl;
+
+        // 2) Prepare new player's spawn packet (still under lock)
+        Network::PacketBuffer spawnPkt(Protocol::Opcode::SMSG_PLAYER_SPAWN);
+        Protocol::SMsgPlayerSpawn spawn;
+        spawn.EntityId = playerId;
+        spawn.PosX = player->GetPosition().X;
+        spawn.PosY = player->GetPosition().Y;
+        spawn.PosZ = player->GetPosition().Z;
+        spawn.Level = player->GetStats().Level;
+        spawn.CurrentHP = static_cast<uint32_t>(player->GetStats().CurrentHP);
+        spawn.MaxHP = static_cast<uint32_t>(player->GetStats().MaxHP);
+        spawnPkt.WriteStruct(spawn);
+        spawnPkt.WriteString(username);
+
+        lock.unlock();
+
+        // 3) Send existing players to the new player (outside lock)
+        std::cout << "[WORLD]   Step3: sending " << existSpawnPkts.size()
+                  << " spawn pkts to new player conn=" << connectionId << std::endl;
+        for (auto& pkt : existSpawnPkts)
+        {
+            if (m_SendPacket)
+                m_SendPacket(connectionId, pkt);
+            else
+                std::cout << "[WORLD]   Step3: ERROR m_SendPacket is null!" << std::endl;
+        }
+
+        // 4) Broadcast new player to all nearby same-channel players
+        const uint32_t playerMapId = player->GetMapId();
+
+        std::cout << "[WORLD]   Step4: BroadcastToNearby mapId=" << playerMapId
+                  << " pos=(" << spawn.PosX << "," << spawn.PosZ << ")"
+                  << " exclude=" << playerId
+                  << " ch=" << channelId << std::endl;
+        BroadcastToNearby(playerMapId, spawn.PosX, spawn.PosZ, NEARBY_RANGE, spawnPkt, playerId, channelId);
+        m_LootBoxService.SendActiveLootBoxesToPlayer(*player);
+        SendMonsterSpawnsToPlayer(*player);
+
+        return true;
+    }
+
+    void WorldManager::RemovePlayer(uint32_t playerId)
+    {
+        std::unique_lock lock(m_PlayersMutex);
+
+        auto it = m_Players.find(playerId);
+        if (it == m_Players.end()) return;
+
+        auto& player = it->second;
+        uint32_t connId = player->GetConnectionId();
+        uint32_t mapId = player->GetMapId();
+        uint32_t channelId = player->GetChannelId();
+        float px = player->GetPosition().X;
+        float pz = player->GetPosition().Z;
+
+        // Save position to DB async
+        if (m_DBQueue)
+        {
+            float x = player->GetPosition().X;
+            float y = player->GetPosition().Y;
+            float z = player->GetPosition().Z;
+            uint32_t pid = playerId;
+
+            // Full save on logout (position + stats + combat cache)
+            auto& state = player->GetState();
+            int32_t hp = state.CurrentHP;
+            int32_t mp = state.CurrentMP;
+            uint16_t level = state.Level;
+            uint64_t exp = state.Experience;
+
+            m_DBQueue->Enqueue([pid, x, y, z, hp, mp, level, exp](Database::DatabasePool& pool)
+            {
+                pool.Execute(
+                    "UPDATE characters SET pos_x=$1, pos_y=$2, pos_z=$3, "
+                    "hp=$4, mp=$5, level=$6, experience=$7, "
+                    "last_online_at=NOW() WHERE id=$8",
+                    { std::to_string(x), std::to_string(y), std::to_string(z),
+                      std::to_string(hp), std::to_string(mp),
+                      std::to_string(level), std::to_string(exp),
+                      std::to_string(pid) });
+            });
+        }
+
+        // Mark offline in Redis
+        if (m_Redis)
+            m_Redis->SetPlayerOffline(playerId);
+
+        // Update channel player count in DB
+        if (m_DBQueue)
+        {
+            m_DBQueue->Enqueue([channelId](Database::DatabasePool& pool)
+            {
+                pool.Execute(
+                    "UPDATE channels SET current_players = GREATEST(0, current_players - 1) WHERE id = $1",
+                    { std::to_string(channelId) });
+            });
+        }
+
+        m_ConnToPlayer.erase(connId);
+        m_Players.erase(it);
+
+        lock.unlock();
+
+        // Notify same-channel players
+        Network::PacketBuffer despawnPkt(Protocol::Opcode::SMSG_PLAYER_DESPAWN);
+        Protocol::SMsgPlayerDespawn despawn;
+        despawn.EntityId = playerId;
+        despawnPkt.WriteStruct(despawn);
+
+        BroadcastToNearby(mapId, px, pz, NEARBY_RANGE, despawnPkt, playerId, channelId);
+
+        LOG_INFO("World", "Player " + std::to_string(playerId) + " removed from world");
+    }
+
+    PlayerSession* WorldManager::GetPlayer(uint32_t playerId)
+    {
+        std::shared_lock lock(m_PlayersMutex);
+        auto it = m_Players.find(playerId);
+        return (it != m_Players.end()) ? it->second.get() : nullptr;
+    }
+
+    PlayerSession* WorldManager::GetPlayerByConnection(uint32_t connectionId)
+    {
+        std::shared_lock lock(m_PlayersMutex);
+        auto it = m_ConnToPlayer.find(connectionId);
+        if (it == m_ConnToPlayer.end()) return nullptr;
+        auto pit = m_Players.find(it->second);
+        return (pit != m_Players.end()) ? pit->second.get() : nullptr;
+    }
+
+    size_t WorldManager::GetOnlineCount() const
+    {
+        std::shared_lock lock(m_PlayersMutex);
+        return m_Players.size();
+    }
+
+    void WorldManager::Update(float deltaTime)
+    {
+        struct PendingDotDamage
+        {
+            uint32_t TargetPlayerId = 0;
+            uint32_t TargetConnectionId = 0;
+            uint32_t SourcePlayerId = 0;
+            uint32_t MapId = 0;
+            uint32_t ChannelId = 0;
+            float PosX = 0.0f;
+            float PosZ = 0.0f;
+            int32_t Damage = 0;
+            int32_t CurrentHP = 0;
+            bool TargetDead = false;
+        };
+
+        std::vector<PendingDotDamage> dotDamageEvents;
+
+        // Tick buffs, cooldowns, and regen for all online players
+        {
+            std::shared_lock lock(m_PlayersMutex);
+            for (auto& [pid, session] : m_Players)
+            {
+                auto events = UpdatePlayerTimers(session->GetState(), deltaTime);
+                if (!events.empty())
+                {
+                    session->SyncStatsFromState();
+                    const auto& pos = session->GetPosition();
+                    for (const auto& event : events)
+                    {
+                        dotDamageEvents.push_back(PendingDotDamage{
+                            pid,
+                            session->GetConnectionId(),
+                            event.SourcePlayerId,
+                            session->GetMapId(),
+                            session->GetChannelId(),
+                            pos.X,
+                            pos.Z,
+                            event.Damage,
+                            event.CurrentHP,
+                            event.TargetDead
+                        });
+                    }
+                }
+            }
+        }
+
+        for (const auto& event : dotDamageEvents)
+        {
+            if (m_SendPacket)
+            {
+                Network::PacketBuffer dmgPkt(Protocol::Opcode::SMSG_DAMAGE_TAKEN);
+                Protocol::SMsgDamageTaken dmg;
+                dmg.AttackerId = event.SourcePlayerId;
+                dmg.Damage = event.Damage;
+                dmg.CurrentHP = static_cast<uint32_t>(event.CurrentHP);
+                dmgPkt.WriteStruct(dmg);
+                m_SendPacket(event.TargetConnectionId, dmgPkt);
+            }
+
+            if (event.TargetDead)
+            {
+                Network::PacketBuffer deadPkt(Protocol::Opcode::SMSG_PLAYER_DEAD);
+                Protocol::SMsgPlayerDespawn dead;
+                dead.EntityId = event.TargetPlayerId;
+                deadPkt.WriteStruct(dead);
+
+                BroadcastToNearby(event.MapId, event.PosX, event.PosZ,
+                                  NEARBY_RANGE, deadPkt, 0, event.ChannelId);
+            }
+        }
+
+        // Periodic save of all player positions
+        m_SaveTimer += deltaTime;
+        if (m_SaveTimer >= SAVE_INTERVAL)
+        {
+            m_SaveTimer = 0.0f;
+
+            std::shared_lock lock(m_PlayersMutex);
+            for (auto& [pid, session] : m_Players)
+            {
+                SavePlayerPosition(pid);
+
+                // Also save full state if dirty
+                if (session->GetState().NeedsSave)
+                {
+                    SavePlayerFull(pid);
+                    session->GetState().NeedsSave = false;
+                }
+            }
+        }
+
+        m_MonsterRefreshTimer += deltaTime;
+        if (m_MonsterRefreshTimer >= MONSTER_REFRESH_INTERVAL)
+        {
+            m_MonsterRefreshTimer = 0.0f;
+            RefreshMonsterSpawnsFromDB(true);
+        }
+
+        m_LootBoxService.Update(deltaTime);
+        m_PlayerFarmStateService.UpdateFlush(deltaTime);
+    }
+
+    void WorldManager::HandleMove(uint32_t playerId, float x, float y, float z,
+                                    float dirX, float dirZ, float speed,
+                                    uint32_t timestamp)
+    {
+        auto* player = GetPlayer(playerId);
+        if (!player || !player->IsAlive()) return;
+
+        auto result = m_MoveValidator.Validate(*player, x, y, z, timestamp);
+
+        float finalX = result.CorrectedX;
+        float finalY = result.CorrectedY;
+        float finalZ = result.CorrectedZ;
+
+        player->SetPosition(finalX, finalY, finalZ);
+        player->SetDirection(dirX, dirZ);
+        player->SetLastMovePosition(finalX, finalY, finalZ);
+        player->SetLastMoveTime(timestamp);
+
+        // Broadcast movement to nearby players
+        Network::PacketBuffer pkt(Protocol::Opcode::SMSG_MOVE_UPDATE);
+        Protocol::SMsgMoveUpdate update;
+        update.EntityId = playerId;
+        update.PosX = finalX;
+        update.PosY = finalY;
+        update.PosZ = finalZ;
+        update.DirX = dirX;
+        update.DirZ = dirZ;
+        update.Speed = speed;
+        pkt.WriteStruct(update);
+
+        BroadcastToNearby(player->GetMapId(), finalX, finalZ,
+                          NEARBY_RANGE, pkt, playerId, player->GetChannelId());
+
+        // If corrected, also send correction to the player
+        if (!result.Valid)
+        {
+            Network::PacketBuffer corrPkt(Protocol::Opcode::SMSG_MOVE_UPDATE);
+            Protocol::SMsgMoveUpdate corr;
+            corr.EntityId = playerId;
+            corr.PosX = finalX;
+            corr.PosY = finalY;
+            corr.PosZ = finalZ;
+            corr.DirX = dirX;
+            corr.DirZ = dirZ;
+            corr.Speed = 0.0f;
+            corrPkt.WriteStruct(corr);
+            SendToPlayer(playerId, corrPkt);
+        }
+    }
+
+    void WorldManager::HandleAttack(uint32_t playerId, uint32_t targetId, uint32_t skillId)
+    {
+        auto* attacker = GetPlayer(playerId);
+        auto* target = GetPlayer(targetId);
+
+        if (!attacker || !target) return;
+        if (!attacker->IsAlive() || !target->IsAlive()) return;
+
+        // Use CombatService for the full pipeline (RAM only, no DB)
+        auto combatResult = m_CombatService.ProcessAttack(
+            attacker->GetState(), target->GetState(), skillId);
+
+        // Sync legacy stats for packet compat
+        attacker->SyncStatsFromState();
+        target->SyncStatsFromState();
+
+        if (combatResult.FinalDamage == 0 && skillId != 0)
+        {
+            // Skill on cooldown � silently ignore
+            return;
+        }
+
+        // Send attack result to attacker
+        Network::PacketBuffer resultPkt(Protocol::Opcode::SMSG_ATTACK_RESULT);
+        Protocol::SMsgAttackResult atk;
+        atk.AttackerId = playerId;
+        atk.TargetId = targetId;
+        atk.SkillId = skillId;
+        atk.Damage = combatResult.FinalDamage;
+        atk.TargetRemainingHP = static_cast<uint32_t>(combatResult.TargetRemainingHP);
+        resultPkt.WriteStruct(atk);
+        SendToPlayer(playerId, resultPkt);
+
+        // Send damage notification to target
+        Network::PacketBuffer dmgPkt(Protocol::Opcode::SMSG_DAMAGE_TAKEN);
+        Protocol::SMsgDamageTaken dmg;
+        dmg.AttackerId = playerId;
+        dmg.Damage = combatResult.FinalDamage;
+        dmg.CurrentHP = static_cast<uint32_t>(combatResult.TargetRemainingHP);
+        dmgPkt.WriteStruct(dmg);
+        SendToPlayer(targetId, dmgPkt);
+
+        // Check death
+        if (combatResult.TargetDead)
+        {
+            Network::PacketBuffer deadPkt(Protocol::Opcode::SMSG_PLAYER_DEAD);
+            Protocol::SMsgPlayerDespawn dead;
+            dead.EntityId = targetId;
+            deadPkt.WriteStruct(dead);
+
+            BroadcastToNearby(target->GetMapId(),
+                              target->GetPosition().X, target->GetPosition().Z,
+                              NEARBY_RANGE, deadPkt, 0, target->GetChannelId());
+
+            LOG_INFO("Combat", "Player " + std::to_string(targetId) +
+                " killed by " + std::to_string(playerId) +
+                " dmg=" + std::to_string(combatResult.FinalDamage) +
+                (combatResult.Evaded ? " [EVADED]" : ""));
+        }
+    }
+
+    void WorldManager::HandleAllocateSkillPoint(uint32_t playerId, uint32_t skillId)
+    {
+        auto* player = GetPlayer(playerId);
+        if (!player || skillId == 0) return;
+
+        auto& state = player->GetState();
+        if (state.Stats.SkillPoints <= 0) return;
+
+        int32_t skillTreeType = SkillTreeFromPointRequestId(skillId);
+        if (skillTreeType < 0)
+        {
+            auto it = std::find_if(state.Skills.begin(), state.Skills.end(),
+                [skillId](const ActiveSkill& skill)
+                {
+                    return static_cast<uint32_t>(skill.SkillId) == skillId;
+                });
+            if (it == state.Skills.end()) return;
+            skillTreeType = it->SkillTreeType;
+        }
+
+        if (skillTreeType < 0 || skillTreeType >= SkillTreeCount) return;
+
+        const int32_t maxPoints = (std::max)(1, static_cast<int32_t>(state.Level));
+        const int32_t currentTreePoints = GetSkillTreeAllocatedPoints(state, skillTreeType);
+        if (currentTreePoints >= maxPoints) return;
+
+        int32_t dbSkillPoints = state.Stats.SkillPoints - 1;
+        int32_t dbAllocatedPoints = currentTreePoints + 1;
+
+        if (m_DBPool)
+        {
+            const auto ensureStats = m_DBPool->Execute(
+                "INSERT INTO char_stats (character_id, skill_points) VALUES ($1, 0) "
+                "ON CONFLICT (character_id) DO NOTHING",
+                { std::to_string(playerId) });
+            if (!ensureStats.Success)
+            {
+                LOG_WARN("Skills", "Could not ensure char_stats for player " +
+                    std::to_string(playerId) + ": " + ensureStats.Error);
+                return;
+            }
+
+            const auto result = m_DBPool->Execute(
+                "WITH current_points AS ("
+                "  SELECT COALESCE(("
+                "    SELECT allocated_points FROM character_skill_tree_points "
+                "    WHERE character_id=$1 AND skill_tree_type=$2"
+                "  ), 0) AS points"
+                "), eligible AS ("
+                "  SELECT 1 FROM current_points WHERE points < $3"
+                "), updated_stats AS ("
+                "  UPDATE char_stats SET skill_points = skill_points - 1 "
+                "  WHERE character_id=$1 AND skill_points > 0 AND EXISTS (SELECT 1 FROM eligible) "
+                "  RETURNING skill_points"
+                "), upserted AS ("
+                "  INSERT INTO character_skill_tree_points (character_id, skill_tree_type, allocated_points) "
+                "  SELECT $1, $2, 1 WHERE EXISTS (SELECT 1 FROM updated_stats) "
+                "  ON CONFLICT (character_id, skill_tree_type) DO UPDATE SET "
+                "    allocated_points = LEAST($3, character_skill_tree_points.allocated_points + 1) "
+                "  RETURNING allocated_points"
+                ") "
+                "SELECT COALESCE((SELECT skill_points FROM updated_stats), -1), "
+                "       COALESCE((SELECT allocated_points FROM upserted), -1)",
+                {
+                    std::to_string(playerId),
+                    std::to_string(skillTreeType),
+                    std::to_string(maxPoints)
+                });
+
+            if (!result.Success || result.RowCount == 0)
+            {
+                LOG_WARN("Skills", "Skill point allocation failed for player " +
+                    std::to_string(playerId) + ": " + result.Error);
+                return;
+            }
+
+            dbSkillPoints = std::stoi(result.Rows[0][0]);
+            dbAllocatedPoints = std::stoi(result.Rows[0][1]);
+            if (dbSkillPoints < 0 || dbAllocatedPoints < 0)
+                return;
+        }
+
+        state.Stats.SkillPoints = dbSkillPoints;
+        SetSkillTreeAllocatedPoints(state, skillTreeType, dbAllocatedPoints);
+        state.NeedsSave = true;
+
+        SendInitialData(*player);
+        LOG_INFO("Skills", "Player " + std::to_string(playerId) +
+            " allocated skill point to tree " + std::to_string(skillTreeType) +
+            " remaining=" + std::to_string(state.Stats.SkillPoints) +
+            " allocated=" + std::to_string(dbAllocatedPoints));
+    }
+
+    void WorldManager::HandleAssignSkillSlot(uint32_t playerId, uint32_t skillId, uint8_t pageIndex, uint8_t slotIndex)
+    {
+        auto* player = GetPlayer(playerId);
+        if (!player || skillId == 0) return;
+
+        const int32_t page = (std::clamp)(static_cast<int32_t>(pageIndex), 0, 7);
+        const int32_t slot = (std::clamp)(static_cast<int32_t>(slotIndex), 0, 9);
+        auto& state = player->GetState();
+        auto it = std::find_if(state.Skills.begin(), state.Skills.end(),
+            [skillId](const ActiveSkill& skill)
+            {
+                return static_cast<uint32_t>(skill.SkillId) == skillId;
+            });
+        if (it == state.Skills.end()) return;
+        if (!IsSkillUnlockedForPlayer(state, *it)) return;
+
+        if (m_DBPool)
+        {
+            const auto result = m_DBPool->Execute(
+                "INSERT INTO character_skill_slots (character_id, page_index, slot_index, skill_id, updated_at) "
+                "SELECT $1, $2, $3, s.id, NOW() "
+                "FROM skills s "
+                "WHERE s.id=$4 AND COALESCE(s.enabled, TRUE)=TRUE AND COALESCE(s.class_type, 0)=$5 "
+                "ON CONFLICT (character_id, page_index, slot_index) DO UPDATE SET "
+                "  skill_id = EXCLUDED.skill_id, updated_at = NOW()",
+                {
+                    std::to_string(playerId),
+                    std::to_string(page),
+                    std::to_string(slot),
+                    std::to_string(skillId),
+                    std::to_string(static_cast<int32_t>(state.Class))
+                });
+            if (!result.Success)
+            {
+                LOG_WARN("Skills", "Skill slot assign failed for player " +
+                    std::to_string(playerId) + ": " + result.Error);
+                return;
+            }
+
+            m_DBPool->Execute(
+                "DELETE FROM character_skill_slots "
+                "WHERE character_id=$1 AND skill_id=$2 AND NOT (page_index=$3 AND slot_index=$4)",
+                {
+                    std::to_string(playerId),
+                    std::to_string(skillId),
+                    std::to_string(page),
+                    std::to_string(slot)
+                });
+        }
+
+        for (auto& skill : state.Skills)
+        {
+            const bool sameBinding = skill.HotbarPage == page && skill.HotbarSlot == slot;
+            const bool sameSkill = skill.SkillId == it->SkillId;
+            if (sameBinding || sameSkill)
+            {
+                skill.HotbarPage = -1;
+                skill.HotbarSlot = -1;
+            }
+        }
+
+        it->HotbarPage = page;
+        it->HotbarSlot = slot;
+        state.NeedsSave = true;
+
+        SendInitialData(*player);
+        LOG_INFO("Skills", "Player " + std::to_string(playerId) +
+            " assigned skill " + std::to_string(skillId) +
+            " to page=" + std::to_string(page) + " slot=" + std::to_string(slot));
+    }
+
+    void WorldManager::HandleChat(uint32_t playerId, uint8_t channel,
+                                    const std::string& message)
+    {
+        auto* player = GetPlayer(playerId);
+        if (!player) return;
+
+#ifdef _DEBUG
+        if (message == "/reload_loot_tables")
+        {
+            const bool ok = ReloadLootTables();
+            LOG_INFO("LootTable", std::string("Debug reload_loot_tables ") + (ok ? "ok" : "failed"));
+            return;
+        }
+        if (message == "/reload_drop_modifiers")
+        {
+            const bool ok = ReloadDropModifiers();
+            LOG_INFO("DropModifier", std::string("Debug reload_drop_modifiers ") + (ok ? "ok" : "failed"));
+            return;
+        }
+        if (message.rfind("/debug_spawn_lootbox", 0) == 0)
+        {
+            uint32_t monsterTypeId = 1;
+            const size_t sep = message.find(' ');
+            if (sep != std::string::npos)
+            {
+                try { monsterTypeId = static_cast<uint32_t>(std::stoul(message.substr(sep + 1))); }
+                catch (...) { monsterTypeId = 1; }
+            }
+
+            MonsterDeathLootContext lootContext;
+            lootContext.SourceMonsterEntityId = 0xDEAD0000u | (playerId & 0xFFFFu);
+            lootContext.SourceMonsterTypeId = monsterTypeId;
+            lootContext.OwnerPlayerId = playerId;
+            lootContext.OwnerAccountId = player->GetAccountId();
+            lootContext.KillerPlayerId = playerId;
+            lootContext.MapId = player->GetMapId();
+            lootContext.ChannelId = player->GetChannelId();
+            lootContext.DeathPosition = { player->GetPosition().X + 1.0f,
+                                          player->GetPosition().Y,
+                                          player->GetPosition().Z + 1.0f };
+            const uint32_t lootBoxId = SpawnLootBoxForMonsterDeath(lootContext);
+            LOG_INFO("LootBox", "Debug spawn_lootbox monsterType=" +
+                std::to_string(monsterTypeId) + " lootBox=" + std::to_string(lootBoxId));
+            return;
+        }
+#endif
+
+        // Input validation
+        if (message.empty() || message.size() > 256)
+            return;
+
+        Network::PacketBuffer chatPkt(Protocol::Opcode::SMSG_CHAT_MESSAGE);
+        chatPkt.WriteUInt8(channel);
+        chatPkt.WriteUInt32(playerId);
+        chatPkt.WriteString(player->GetUsername());
+        chatPkt.WriteString(message);
+
+        if (channel == 0) // Say � broadcast to nearby same-channel players
+        {
+            BroadcastToNearby(player->GetMapId(),
+                              player->GetPosition().X, player->GetPosition().Z,
+                              NEARBY_RANGE, chatPkt, 0, player->GetChannelId());
+        }
+
+        // Log chat for moderation
+        if (m_DBQueue)
+        {
+            uint32_t pid = playerId;
+            uint8_t ch = channel;
+            std::string msg = message;
+
+            m_DBQueue->Enqueue([pid, ch, msg](Database::DatabasePool& pool)
+            {
+                pool.Execute(
+                    "INSERT INTO chat_logs (player_id, channel, message, created_at) "
+                    "VALUES ($1, $2, $3, NOW())",
+                    { std::to_string(pid), std::to_string(ch), msg });
+            });
+        }
+    }
+
+
+    void WorldManager::HandleBinaryChat(uint32_t playerId, uint8_t channel, uint32_t targetId, const std::string& message)
+    {
+        auto* player = GetPlayer(playerId);
+        if (!player || message.empty() || message.size() > Homec::Chat::CHAT_MAX_MESSAGE_LENGTH)
+            return;
+
+        Homec::Chat::ChatMessage outgoing;
+        outgoing.Channel = static_cast<Homec::Chat::ChatChannel>(channel);
+        outgoing.SenderId = playerId;
+        outgoing.TargetId = targetId;
+        outgoing.Message = message;
+
+        std::string error;
+        if (!Homec::Chat::ValidateChatMessage(outgoing, false, &error))
+        {
+            LOG_WARN("Chat", error);
+            return;
+        }
+
+        const std::vector<uint8_t> chatPacket = Homec::Chat::SerializeChatMessage(outgoing, true);
+        if (chatPacket.empty())
+            return;
+
+        switch (outgoing.Channel)
+        {
+        case Homec::Chat::ChatChannel::Local:
+            BroadcastRawToNearby(player->GetMapId(), player->GetPosition().X, player->GetPosition().Z,
+                                 30.0f, chatPacket, player->GetChannelId());
+            break;
+        case Homec::Chat::ChatChannel::Whisper:
+        {
+            auto* target = GetPlayer(targetId);
+            if (!target)
+            {
+                LOG_WARN("Chat", "whisper target not found");
+                break;
+            }
+            if (m_SendRawPacket)
+            {
+                m_SendRawPacket(player->GetConnectionId(), chatPacket);
+                if (target->GetPlayerId() != playerId)
+                    m_SendRawPacket(target->GetConnectionId(), chatPacket);
+            }
+            break;
+        }
+        case Homec::Chat::ChatChannel::Global:
+        {
+            std::shared_lock lock(m_PlayersMutex);
+            for (auto& [pid, session] : m_Players)
+            {
+                if (session && m_SendRawPacket)
+                    m_SendRawPacket(session->GetConnectionId(), chatPacket);
+            }
+            break;
+        }
+        case Homec::Chat::ChatChannel::Party:
+        case Homec::Chat::ChatChannel::Guild:
+        case Homec::Chat::ChatChannel::System:
+        default:
+            LOG_WARN("Chat", "unsupported binary chat channel");
+            break;
+        }
+    }
+    void WorldManager::HandleOpenLootBox(uint32_t playerId, uint32_t lootBoxEntityId)
+    {
+        auto* player = GetPlayer(playerId);
+        if (!player) return;
+        m_LootBoxService.OpenLootBox(*player, lootBoxEntityId);
+    }
+
+    void WorldManager::HandleClaimLootBoxSlot(uint32_t playerId, uint32_t lootBoxEntityId, uint8_t slotIndex)
+    {
+        auto* player = GetPlayer(playerId);
+        if (!player) return;
+        m_LootBoxService.ClaimSlot(*player, lootBoxEntityId, slotIndex);
+    }
+
+    void WorldManager::HandleClaimAllLootBox(uint32_t playerId, uint32_t lootBoxEntityId)
+    {
+        auto* player = GetPlayer(playerId);
+        if (!player) return;
+        m_LootBoxService.ClaimAll(*player, lootBoxEntityId);
+    }
+
+    uint32_t WorldManager::SpawnLootBoxForMonsterDeath(const MonsterDeathLootContext& context)
+    {
+        return m_LootBoxService.SpawnForMonsterDeath(context);
+    }
+
+    bool WorldManager::ReloadLootTables()
+    {
+        return m_LootTableService.Reload();
+    }
+
+    bool WorldManager::ReloadDropModifiers()
+    {
+        return m_DropModifierService.Reload();
+    }
+
+    void WorldManager::FlushFarmStates()
+    {
+        m_PlayerFarmStateService.FlushDirty();
+    }
+
+    bool WorldManager::RefreshMonsterSpawnsFromDB(bool broadcastChanges)
+    {
+        if (!m_DBPool)
+            return false;
+
+        auto result = m_DBPool->Execute(
+            "SELECT ms.id, mt.id, mt.code, mt.display_name, mt.model_dir, mt.model_file, "
+            "COALESCE(mt.texture_path, ''), COALESCE(mt.model_rotation_x, 0), "
+            "COALESCE(mt.model_rotation_y, 0), COALESCE(mt.model_rotation_z, 0), "
+            "COALESCE(mt.idle_anim, ''), COALESCE(mt.run_anim, ''), "
+            "COALESCE(mt.attack1_anim, ''), COALESCE(mt.attack2_anim, ''), "
+            "COALESCE(mt.death_anim, ''), ms.map_name, "
+            "ms.pos_x, ms.pos_y, ms.pos_z, ms.rotation_y, "
+            "COALESCE(ms.scale_override, mt.scale), "
+            "COALESCE(ms.max_hp_override, mt.max_hp), "
+            "COALESCE(ms.attack_damage_override, mt.attack_damage), "
+            "COALESCE(ms.defense_override, mt.defense), "
+            "COALESCE(ms.exp_reward_override, mt.exp_reward), "
+            "COALESCE(ms.respawn_seconds_override, mt.respawn_seconds) "
+            "FROM monster_spawns ms "
+            "JOIN monster_types mt ON mt.id = ms.monster_type_id "
+            "WHERE ms.enabled = TRUE AND mt.enabled = TRUE "
+            "ORDER BY ms.id");
+
+        if (!result.Success)
+        {
+            LOG_WARN("Monsters", "Could not load monster spawns: " + result.Error);
+            return false;
+        }
+
+        std::unordered_map<uint64_t, ServerMonsterSpawn> next;
+        next.reserve(result.Rows.size());
+
+        for (const auto& row : result.Rows)
+        {
+            if (row.size() < 26)
+                continue;
+
+            ServerMonsterSpawn spawn;
+            spawn.SpawnId = ParseUInt64(row[0]);
+            if (spawn.SpawnId == 0)
+                continue;
+
+            spawn.EntityId = MonsterEntityIdFromSpawnId(spawn.SpawnId);
+            spawn.MonsterTypeId = ParseUInt64(row[1]);
+            spawn.MonsterCode = row[2];
+            spawn.DisplayName = row[3];
+            spawn.ModelDir = row[4];
+            spawn.ModelFile = row[5];
+            spawn.TexturePath = row[6];
+            spawn.ModelRotationX = ParseFloat(row[7]);
+            spawn.ModelRotationY = ParseFloat(row[8]);
+            spawn.ModelRotationZ = ParseFloat(row[9]);
+            spawn.IdleAnim = row[10];
+            spawn.RunAnim = row[11];
+            spawn.Attack1Anim = row[12];
+            spawn.Attack2Anim = row[13];
+            spawn.DeathAnim = row[14];
+            spawn.MapName = row[15];
+            spawn.PosX = ParseFloat(row[16]);
+            spawn.PosY = ParseFloat(row[17]);
+            spawn.PosZ = ParseFloat(row[18]);
+            spawn.RotationY = ParseFloat(row[19]);
+            spawn.Scale = (std::max)(0.001f, ParseFloat(row[20], 0.02f));
+            spawn.MaxHP = (std::max)(1u, ParseUInt32(row[21], 100));
+            spawn.CurrentHP = spawn.MaxHP;
+            spawn.AttackDamage = (std::max)(0, ParseInt32(row[22], 10));
+            spawn.Defense = (std::max)(0, ParseInt32(row[23], 0));
+            spawn.ExpReward = (std::max)(0, ParseInt32(row[24], 1000));
+            spawn.RespawnSeconds = (std::max)(0.0f, ParseFloat(row[25], 5.0f));
+
+            next[spawn.SpawnId] = std::move(spawn);
+        }
+
+        auto sameSpawn = [](const ServerMonsterSpawn& a, const ServerMonsterSpawn& b)
+        {
+            return a.EntityId == b.EntityId &&
+                a.SpawnId == b.SpawnId &&
+                a.MonsterTypeId == b.MonsterTypeId &&
+                a.MapName == b.MapName &&
+                a.MonsterCode == b.MonsterCode &&
+                a.DisplayName == b.DisplayName &&
+                a.ModelDir == b.ModelDir &&
+                a.ModelFile == b.ModelFile &&
+                a.TexturePath == b.TexturePath &&
+                a.IdleAnim == b.IdleAnim &&
+                a.RunAnim == b.RunAnim &&
+                a.Attack1Anim == b.Attack1Anim &&
+                a.Attack2Anim == b.Attack2Anim &&
+                a.DeathAnim == b.DeathAnim &&
+                a.ModelRotationX == b.ModelRotationX &&
+                a.ModelRotationY == b.ModelRotationY &&
+                a.ModelRotationZ == b.ModelRotationZ &&
+                a.PosX == b.PosX &&
+                a.PosY == b.PosY &&
+                a.PosZ == b.PosZ &&
+                a.RotationY == b.RotationY &&
+                a.Scale == b.Scale &&
+                a.MaxHP == b.MaxHP &&
+                a.AttackDamage == b.AttackDamage &&
+                a.Defense == b.Defense &&
+                a.ExpReward == b.ExpReward &&
+                a.RespawnSeconds == b.RespawnSeconds;
+        };
+
+        std::vector<std::pair<uint32_t, std::string>> despawns;
+        std::vector<ServerMonsterSpawn> spawns;
+
+        {
+            std::unique_lock lock(m_MonsterSpawnsMutex);
+
+            for (const auto& [spawnId, oldSpawn] : m_MonsterSpawnsById)
+            {
+                auto it = next.find(spawnId);
+                if (it == next.end())
+                    despawns.emplace_back(oldSpawn.EntityId, oldSpawn.MapName);
+                else if (!sameSpawn(oldSpawn, it->second))
+                {
+                    despawns.emplace_back(oldSpawn.EntityId, oldSpawn.MapName);
+                    spawns.push_back(it->second);
+                }
+            }
+
+            for (const auto& [spawnId, newSpawn] : next)
+            {
+                if (m_MonsterSpawnsById.find(spawnId) == m_MonsterSpawnsById.end())
+                    spawns.push_back(newSpawn);
+            }
+
+            m_MonsterSpawnsById = std::move(next);
+        }
+
+        if (broadcastChanges)
+        {
+            for (const auto& [entityId, mapName] : despawns)
+                BroadcastMonsterDespawn(entityId, mapName);
+            for (const auto& spawn : spawns)
+                BroadcastMonsterSpawn(spawn);
+        }
+
+        if (!spawns.empty() || !despawns.empty())
+        {
+            LOG_INFO("Monsters", "DB monster sync: active=" +
+                std::to_string(result.RowCount) +
+                " spawns=" + std::to_string(spawns.size()) +
+                " despawns=" + std::to_string(despawns.size()));
+        }
+
+        return true;
+    }
+
+    void WorldManager::SendMonsterSpawnsToPlayer(const PlayerSession& session)
+    {
+        std::vector<ServerMonsterSpawn> snapshot;
+        {
+            std::shared_lock lock(m_MonsterSpawnsMutex);
+            snapshot.reserve(m_MonsterSpawnsById.size());
+            for (const auto& [_, spawn] : m_MonsterSpawnsById)
+            {
+                if (spawn.MapName.empty() || spawn.MapName == session.GetState().MapName)
+                    snapshot.push_back(spawn);
+            }
+        }
+
+        for (const auto& spawn : snapshot)
+            SendMonsterSpawnToConnection(session.GetConnectionId(), spawn);
+
+        if (!snapshot.empty())
+        {
+            LOG_INFO("Monsters", "Sent " + std::to_string(snapshot.size()) +
+                " DB monsters to player " + std::to_string(session.GetPlayerId()));
+        }
+    }
+
+    void WorldManager::SendMonsterSpawnToConnection(uint32_t connectionId, const ServerMonsterSpawn& spawn)
+    {
+        if (!m_SendPacket)
+            return;
+
+        Network::PacketBuffer pkt(Protocol::Opcode::SMSG_MONSTER_SPAWN);
+        pkt.WriteUInt32(spawn.EntityId);
+        WriteUInt64Parts(pkt, spawn.SpawnId);
+        WriteUInt64Parts(pkt, spawn.MonsterTypeId);
+        pkt.WriteFloat(spawn.PosX);
+        pkt.WriteFloat(spawn.PosY);
+        pkt.WriteFloat(spawn.PosZ);
+        pkt.WriteFloat(spawn.RotationY);
+        pkt.WriteFloat(spawn.Scale);
+        pkt.WriteFloat(spawn.ModelRotationX);
+        pkt.WriteFloat(spawn.ModelRotationY);
+        pkt.WriteFloat(spawn.ModelRotationZ);
+        pkt.WriteUInt32(spawn.CurrentHP);
+        pkt.WriteUInt32(spawn.MaxHP);
+        pkt.WriteInt32(spawn.AttackDamage);
+        pkt.WriteInt32(spawn.Defense);
+        pkt.WriteInt32(spawn.ExpReward);
+        pkt.WriteFloat(spawn.RespawnSeconds);
+        pkt.WriteString(spawn.MonsterCode);
+        pkt.WriteString(spawn.DisplayName);
+        pkt.WriteString(spawn.ModelDir);
+        pkt.WriteString(spawn.ModelFile);
+        pkt.WriteString(spawn.TexturePath);
+        pkt.WriteString(spawn.IdleAnim);
+        pkt.WriteString(spawn.RunAnim);
+        pkt.WriteString(spawn.Attack1Anim);
+        pkt.WriteString(spawn.Attack2Anim);
+        pkt.WriteString(spawn.DeathAnim);
+        pkt.WriteString(spawn.MapName);
+
+        m_SendPacket(connectionId, pkt);
+    }
+
+    void WorldManager::BroadcastMonsterSpawn(const ServerMonsterSpawn& spawn)
+    {
+        std::vector<uint32_t> connections;
+        {
+            std::shared_lock lock(m_PlayersMutex);
+            for (const auto& [_, session] : m_Players)
+            {
+                if (session && (spawn.MapName.empty() || spawn.MapName == session->GetState().MapName))
+                    connections.push_back(session->GetConnectionId());
+            }
+        }
+
+        for (uint32_t connectionId : connections)
+            SendMonsterSpawnToConnection(connectionId, spawn);
+    }
+
+    void WorldManager::BroadcastMonsterDespawn(uint32_t entityId, const std::string& mapName)
+    {
+        if (!m_SendPacket)
+            return;
+
+        std::vector<uint32_t> connections;
+        {
+            std::shared_lock lock(m_PlayersMutex);
+            for (const auto& [_, session] : m_Players)
+            {
+                if (session && (mapName.empty() || mapName == session->GetState().MapName))
+                    connections.push_back(session->GetConnectionId());
+            }
+        }
+
+        for (uint32_t connectionId : connections)
+        {
+            Network::PacketBuffer pkt(Protocol::Opcode::SMSG_MONSTER_DESPAWN);
+            Protocol::SMsgMonsterDespawn despawn;
+            despawn.EntityId = entityId;
+            pkt.WriteStruct(despawn);
+            m_SendPacket(connectionId, pkt);
+        }
+    }
+
+    void WorldManager::BroadcastToNearby(uint32_t mapId, float x, float z, float radius,
+                                           Network::PacketBuffer& packet,
+                                           uint32_t excludePlayerId,
+                                           uint32_t channelId)
+    {
+        std::shared_lock lock(m_PlayersMutex);
+        float r2 = radius * radius;
+        int checked = 0, sent = 0;
+
+        for (auto& [pid, session] : m_Players)
+        {
+            checked++;
+            if (pid == excludePlayerId) continue;
+            if (session->GetMapId() != mapId)
+            {
+                std::cout << "[BROADCAST] skip id=" << pid
+                          << " mapId=" << session->GetMapId()
+                          << " (want " << mapId << ")" << std::endl;
+                continue;
+            }
+            if (session->GetChannelId() != channelId)
+            {
+                std::cout << "[BROADCAST] skip id=" << pid
+                          << " ch=" << session->GetChannelId()
+                          << " (want " << channelId << ")" << std::endl;
+                continue;
+            }
+
+            float dx = session->GetPosition().X - x;
+            float dz = session->GetPosition().Z - z;
+            float distSq = dx * dx + dz * dz;
+            if (distSq <= r2)
+            {
+                if (m_SendPacket)
+                {
+                    m_SendPacket(session->GetConnectionId(), packet);
+                    sent++;
+                    std::cout << "[BROADCAST] SENT to id=" << pid
+                              << " conn=" << session->GetConnectionId()
+                              << " dist2=" << distSq << std::endl;
+                }
+                else
+                {
+                    std::cout << "[BROADCAST] ERROR m_SendPacket is null!" << std::endl;
+                }
+            }
+        }
+        std::cout << "[BROADCAST] summary: checked=" << checked
+                  << " sent=" << sent
+                  << " opcode=0x" << std::hex << static_cast<uint16_t>(packet.GetOpcode())
+                  << std::dec << std::endl;
+    }
+
+
+    void WorldManager::BroadcastRawToNearby(uint32_t mapId, float x, float z, float radius,
+                                             const std::vector<uint8_t>& packet,
+                                             uint32_t channelId)
+    {
+        std::shared_lock lock(m_PlayersMutex);
+        const float r2 = radius * radius;
+
+        for (auto& [pid, session] : m_Players)
+        {
+            if (!session || session->GetMapId() != mapId || session->GetChannelId() != channelId)
+                continue;
+
+            const float dx = session->GetPosition().X - x;
+            const float dz = session->GetPosition().Z - z;
+            if (dx * dx + dz * dz <= r2 && m_SendRawPacket)
+                m_SendRawPacket(session->GetConnectionId(), packet);
+        }
+    }
+    void WorldManager::SendToPlayer(uint32_t playerId, Network::PacketBuffer& packet)
+    {
+        auto* player = GetPlayer(playerId);
+        if (player && m_SendPacket)
+            m_SendPacket(player->GetConnectionId(), packet);
+    }
+
+    void WorldManager::SavePlayerPosition(uint32_t playerId)
+    {
+        auto* player = GetPlayer(playerId);
+        if (!player || !m_DBQueue) return;
+
+        float x = player->GetPosition().X;
+        float y = player->GetPosition().Y;
+        float z = player->GetPosition().Z;
+        uint32_t pid = playerId;
+
+        m_DBQueue->Enqueue([pid, x, y, z](Database::DatabasePool& pool)
+        {
+            pool.Execute(
+                "UPDATE characters SET pos_x=$1, pos_y=$2, pos_z=$3, "
+                "last_online_at=NOW() WHERE id=$4",
+                { std::to_string(x), std::to_string(y), std::to_string(z),
+                  std::to_string(pid) });
+        });
+    }
+
+    void WorldManager::SavePlayerFull(uint32_t playerId)
+    {
+        auto* player = GetPlayer(playerId);
+        if (!player || !m_DBQueue) return;
+
+        auto& state = player->GetState();
+        uint32_t pid = playerId;
+        int32_t hp = state.CurrentHP;
+        int32_t mp = state.CurrentMP;
+        uint16_t level = state.Level;
+        uint64_t exp = state.Experience;
+        float x = state.PosX;
+        float y = state.PosY;
+        float z = state.PosZ;
+
+        // Save character core
+        m_DBQueue->Enqueue([pid, hp, mp, level, exp, x, y, z](Database::DatabasePool& pool)
+        {
+            pool.Execute(
+                "UPDATE characters SET hp=$1, max_hp=$2, mp=$3, max_mp=$4, "
+                "level=$5, experience=$6, pos_x=$7, pos_y=$8, pos_z=$9, "
+                "last_online_at=NOW() WHERE id=$10",
+                { std::to_string(hp), std::to_string(hp),
+                  std::to_string(mp), std::to_string(mp),
+                  std::to_string(level), std::to_string(exp),
+                  std::to_string(x), std::to_string(y), std::to_string(z),
+                  std::to_string(pid) });
+        });
+
+        // Save stat allocation
+        int32_t str = state.Stats.STR;
+        int32_t dex = state.Stats.DEX;
+        int32_t intStat = state.Stats.INT;
+        int32_t hpPts = state.Stats.HPPoints;
+        int32_t mpPts = state.Stats.MPPoints;
+        int32_t spPts = state.Stats.StatPoints;
+        int32_t skillPts = state.Stats.SkillPoints;
+        int32_t baseHp = GetClassBaseStats(state.Class).BaseHP;
+        int32_t baseMp = GetClassBaseStats(state.Class).BaseMP;
+
+        m_DBQueue->Enqueue([pid, str, dex, intStat, hpPts, mpPts, spPts, skillPts, baseHp, baseMp](Database::DatabasePool& pool)
+        {
+            pool.Execute(
+                "INSERT INTO char_stats (character_id, str, dex, int_stat, hp_points, mp_points, stat_points, skill_points, base_hp, base_mp) "
+                "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) "
+                "ON CONFLICT (character_id) DO UPDATE SET "
+                "str=$2, dex=$3, int_stat=$4, hp_points=$5, mp_points=$6, stat_points=$7, skill_points=$8, base_hp=$9, base_mp=$10",
+                { std::to_string(pid), std::to_string(str), std::to_string(dex),
+                  std::to_string(intStat), std::to_string(hpPts), std::to_string(mpPts),
+                  std::to_string(spPts), std::to_string(skillPts), std::to_string(baseHp), std::to_string(baseMp) });
+        });
+
+        // Update combat cache
+        auto& combat = state.Combat;
+        int32_t totalAtk = combat.TotalAttack;
+        int32_t totalDef = combat.TotalDefense;
+        int32_t totalHp = combat.TotalHP;
+        int32_t totalMp = combat.TotalMP;
+
+        m_DBQueue->Enqueue([pid, totalHp, totalMp, totalAtk, totalDef](Database::DatabasePool& pool)
+        {
+            pool.Execute(
+                "INSERT INTO char_combat_cache (character_id, total_hp, total_mp, total_attack, total_defense, updated_at) "
+                "VALUES ($1,$2,$3,$4,$5,NOW()) "
+                "ON CONFLICT (character_id) DO UPDATE SET "
+                "total_hp=$2, total_mp=$3, total_attack=$4, total_defense=$5, updated_at=NOW()",
+                { std::to_string(pid), std::to_string(totalHp), std::to_string(totalMp),
+                  std::to_string(totalAtk), std::to_string(totalDef) });
+        });
+
+        LOG_INFO("World", "Full save for player " + std::to_string(pid));
+    }
+
+    bool WorldManager::LoadSkillCatalogForClass(ClassType classType, std::vector<ActiveSkill>& outSkills)
+    {
+        const int32_t classId = static_cast<int32_t>(classType);
+        {
+            std::shared_lock lock(m_SkillCatalogMutex);
+            auto it = m_SkillCatalogByClass.find(classId);
+            if (it != m_SkillCatalogByClass.end())
+            {
+                outSkills = it->second;
+                return true;
+            }
+        }
+
+        if (!m_DBPool)
+            return false;
+
+        auto skillResult = m_DBPool->Execute(
+            "SELECT s.id, COALESCE(s.code, ''), s.name, COALESCE(s.class_type, 0), "
+            "COALESCE(s.skill_tree_type, 0), s.base_damage, s.damage_percent, s.cooldown, COALESCE(s.required_level, 1), "
+            "COALESCE(s.cast_range, 1.5), COALESCE(s.skill_points_required, 0), COALESCE(s.animation_path, ''), COALESCE(s.icon_path, ''), "
+            "COALESCE(s.effect_type, 0), COALESCE(s.effect_chance, 0.0), COALESCE(s.effect_base_damage, 0), "
+            "COALESCE(s.effect_damage_percent, 0.0), COALESCE(s.effect_duration, 0.0), COALESCE(s.effect_tick_interval, 1.0) "
+            "FROM skills s "
+            "WHERE COALESCE(s.enabled, TRUE)=TRUE AND COALESCE(s.class_type, 0)=$1 "
+            "ORDER BY COALESCE(s.skill_tree_type, 0), COALESCE(s.skill_points_required, 0), COALESCE(s.required_level, 1), s.id",
+            { std::to_string(classId) });
+
+        if (!skillResult.Success)
+        {
+            LOG_WARN("Skills", "Could not load skill catalog for class " +
+                std::to_string(classId) + ": " + skillResult.Error);
+            return false;
+        }
+
+        std::vector<ActiveSkill> catalog;
+        catalog.reserve(skillResult.Rows.size());
+        for (auto& row : skillResult.Rows)
+        {
+            ActiveSkill sk;
+            sk.SkillId       = std::stoll(row[0]);
+            sk.Code          = row[1];
+            sk.Name          = row[2];
+            sk.ClassType     = std::stoi(row[3]);
+            sk.SkillTreeType = std::stoi(row[4]);
+            sk.BaseDamage    = std::stoi(row[5]);
+            sk.DamagePercent = std::stof(row[6]);
+            sk.Cooldown      = std::stof(row[7]);
+            sk.RequiredLevel = std::stoi(row[8]);
+            sk.CastRange     = std::stof(row[9]);
+            sk.SkillPointsRequired = std::stoi(row[10]);
+            sk.AnimationPath = row[11];
+            sk.IconPath      = row[12];
+            int effectType = std::stoi(row[13]);
+            if (effectType < 0 || effectType > 3) effectType = 0;
+            sk.EffectType = static_cast<StatusEffectType>(effectType);
+            sk.EffectChance = std::stof(row[14]);
+            sk.EffectBaseDamage = std::stoi(row[15]);
+            sk.EffectDamagePercent = std::stof(row[16]);
+            sk.EffectDuration = std::stof(row[17]);
+            sk.EffectTickInterval = std::stof(row[18]);
+            sk.AllocatedPoints = 0;
+            sk.HotbarPage = -1;
+            sk.HotbarSlot = -1;
+            sk.RemainingCD = 0.0f;
+            catalog.push_back(std::move(sk));
+        }
+
+        {
+            std::unique_lock lock(m_SkillCatalogMutex);
+            auto [it, inserted] = m_SkillCatalogByClass.emplace(classId, catalog);
+            if (!inserted)
+                it->second = catalog;
+            outSkills = it->second;
+        }
+
+        LOG_INFO("Skills", "Loaded skill catalog class=" + std::to_string(classId) +
+            " count=" + std::to_string(outSkills.size()));
+        return true;
+    }
+
+    void WorldManager::LoadPlayerStateFromDB(PlayerSession& session)
+    {
+        if (!m_DBPool) return;
+
+        uint32_t pid = session.GetPlayerId();
+        auto& state = session.GetState();
+
+        // Load character base info
+        auto charResult = m_DBPool->Execute(
+            "SELECT level, experience, hp, max_hp, mp, max_mp, attack, defense, "
+            "pos_x, pos_y, pos_z, map_name, COALESCE(class_type,0), account_id "
+            "FROM characters WHERE id=$1",
+            { std::to_string(pid) });
+
+        if (charResult.Success && charResult.RowCount > 0)
+        {
+            auto& row = charResult.Rows[0];
+            state.Level      = static_cast<uint16_t>(std::stoi(row[0]));
+            state.Experience = static_cast<uint64_t>(std::stoll(row[1]));
+            state.CurrentHP  = std::stoi(row[2]);
+            state.CurrentMP  = std::stoi(row[4]);
+            state.PosX       = std::stof(row[8]);
+            state.PosY       = std::stof(row[9]);
+            state.PosZ       = std::stof(row[10]);
+            state.MapName    = row[11];
+            state.Class      = static_cast<ClassType>(std::stoi(row[12]));
+            state.PlayerId   = pid;
+            if (row.size() > 13)
+                session.SetAccountId(static_cast<uint32_t>(std::stoul(row[13])));
+        }
+
+        // Load stat allocation
+        auto statResult = m_DBPool->Execute(
+            "SELECT stat_points, COALESCE(skill_points, 0), hp_points, mp_points, str, dex, int_stat, base_hp, base_mp "
+            "FROM char_stats WHERE character_id=$1",
+            { std::to_string(pid) });
+
+        if (statResult.Success && statResult.RowCount > 0)
+        {
+            auto& row = statResult.Rows[0];
+            state.Stats.StatPoints = std::stoi(row[0]);
+            state.Stats.SkillPoints = std::stoi(row[1]);
+            state.Stats.HPPoints   = std::stoi(row[2]);
+            state.Stats.MPPoints   = std::stoi(row[3]);
+            state.Stats.STR        = std::stoi(row[4]);
+            state.Stats.DEX        = std::stoi(row[5]);
+            state.Stats.INT        = std::stoi(row[6]);
+        }
+
+        // Load equipped items
+        state.Equipment.clear();
+        auto itemResult = m_DBPool->Execute(
+            "SELECT ci.item_id, i.weapon_damage, i.defense, "
+            "COALESCE(i.equip_slot, ci.slot_type), i.name, COALESCE(i.visual_model_path, '') "
+            "FROM character_items ci JOIN items i ON ci.item_id = i.id "
+            "WHERE ci.character_id=$1 AND ci.is_equipped=TRUE",
+            { std::to_string(pid) });
+
+        if (itemResult.Success)
+        {
+            for (auto& row : itemResult.Rows)
+            {
+                EquippedItem item;
+                item.ItemId       = std::stoll(row[0]);
+                item.WeaponDamage = std::stoi(row[1]);
+                item.Defense      = std::stoi(row[2]);
+                item.SlotType     = static_cast<uint8_t>(std::stoi(row[3]));
+                item.Name         = row.size() > 4 ? row[4] : "";
+                item.VisualModelPath = row.size() > 5 ? row[5] : "";
+                state.Equipment.push_back(item);
+            }
+        }
+
+        // Load passives
+        state.Passives.clear();
+        auto passiveResult = m_DBPool->Execute(
+            "SELECT ps.id, ps.attack_percent, ps.defense_percent, ps.evasion_percent "
+            "FROM character_passives cp JOIN passive_skills ps ON cp.passive_skill_id = ps.id "
+            "WHERE cp.character_id=$1",
+            { std::to_string(pid) });
+
+        if (passiveResult.Success)
+        {
+            for (auto& row : passiveResult.Rows)
+            {
+                PassiveBonus p;
+                p.PassiveId      = std::stoll(row[0]);
+                p.AttackPercent  = std::stof(row[1]);
+                p.DefensePercent = std::stof(row[2]);
+                p.EvasionPercent = std::stof(row[3]);
+                state.Passives.push_back(p);
+            }
+        }
+
+        // Load skills
+        state.Skills.clear();
+        LoadSkillCatalogForClass(state.Class, state.Skills);
+
+        auto allocatedSkillResult = m_DBPool->Execute(
+            "SELECT skill_id, COALESCE(allocated_points, 0) "
+            "FROM character_skills "
+            "WHERE character_id=$1",
+            { std::to_string(pid) });
+
+        if (allocatedSkillResult.Success)
+        {
+            for (auto& row : allocatedSkillResult.Rows)
+            {
+                const int64_t skillId = std::stoll(row[0]);
+                auto skillIt = std::find_if(state.Skills.begin(), state.Skills.end(),
+                    [skillId](const ActiveSkill& skill) { return skill.SkillId == skillId; });
+                if (skillIt != state.Skills.end())
+                    skillIt->AllocatedPoints = std::stoi(row[1]);
+            }
+        }
+
+        auto treePointResult = m_DBPool->Execute(
+            "SELECT COALESCE(skill_tree_type, 0), COALESCE(allocated_points, 0) "
+            "FROM character_skill_tree_points "
+            "WHERE character_id=$1",
+            { std::to_string(pid) });
+
+        if (treePointResult.Success)
+        {
+            for (auto& row : treePointResult.Rows)
+            {
+                const int32_t skillTreeType = std::stoi(row[0]);
+                const int32_t allocatedPoints = std::stoi(row[1]);
+                if (skillTreeType >= 0 && skillTreeType < SkillTreeCount && allocatedPoints > 0)
+                    SetSkillTreeAllocatedPoints(state, skillTreeType, allocatedPoints);
+            }
+        }
+
+        for (int32_t tree = 0; tree < SkillTreeCount; ++tree)
+        {
+            const int32_t treePoints = GetSkillTreeAllocatedPoints(state, tree);
+            if (treePoints > 0)
+                SetSkillTreeAllocatedPoints(state, tree, treePoints);
+        }
+
+        auto slotResult = m_DBPool->Execute(
+            "SELECT skill_id, COALESCE(page_index, -1), COALESCE(slot_index, -1) "
+            "FROM character_skill_slots "
+            "WHERE character_id=$1",
+            { std::to_string(pid) });
+
+        if (slotResult.Success)
+        {
+            for (auto& row : slotResult.Rows)
+            {
+                const int64_t skillId = std::stoll(row[0]);
+                const int32_t page = std::stoi(row[1]);
+                const int32_t slot = std::stoi(row[2]);
+                if (page < 0 || slot < 0)
+                    continue;
+
+                auto skillIt = std::find_if(state.Skills.begin(), state.Skills.end(),
+                    [skillId](const ActiveSkill& skill) { return skill.SkillId == skillId; });
+                if (skillIt != state.Skills.end())
+                {
+                    skillIt->HotbarPage = (std::clamp)(page, 0, 7);
+                    skillIt->HotbarSlot = (std::clamp)(slot, 0, 9);
+                }
+            }
+        }
+
+        EnsureSkillPointsForLevel(session);
+
+        // Recalculate combat stats
+        RecalculateCombatStats(state);
+
+        // Ensure current HP/MP don't exceed maximums
+        if (state.CurrentHP <= 0 || state.CurrentHP > state.Combat.TotalHP)
+            state.CurrentHP = state.Combat.TotalHP;
+        if (state.CurrentMP <= 0 || state.CurrentMP > state.Combat.TotalMP)
+            state.CurrentMP = state.Combat.TotalMP;
+
+        // Sync legacy stats
+        session.SyncStatsFromState();
+
+        LOG_INFO("World", "Loaded state for player " + std::to_string(pid) +
+            " class=" + ClassTypeToString(state.Class) +
+            " lv=" + std::to_string(state.Level) +
+            " hp=" + std::to_string(state.CurrentHP) + "/" + std::to_string(state.Combat.TotalHP) +
+            " atk=" + std::to_string(state.Combat.TotalAttack) +
+            " def=" + std::to_string(state.Combat.TotalDefense));
+    }
+
+    void WorldManager::EnsureSkillPointsForLevel(PlayerSession& session)
+    {
+        auto& state = session.GetState();
+        const int32_t earnedSkillPoints = (std::max)(0, static_cast<int32_t>(state.Level) - 1) * 2;
+        int32_t allocatedSkillPoints = 0;
+        for (int32_t tree = 0; tree < SkillTreeCount; ++tree)
+            allocatedSkillPoints += (std::max)(0, GetSkillTreeAllocatedPoints(state, tree));
+
+        const int32_t accountedSkillPoints = state.Stats.SkillPoints + allocatedSkillPoints;
+        if (accountedSkillPoints >= earnedSkillPoints)
+            return;
+
+        const int32_t grant = earnedSkillPoints - accountedSkillPoints;
+        state.Stats.SkillPoints += grant;
+        state.NeedsSave = true;
+
+        if (m_DBPool)
+        {
+            auto result = m_DBPool->Execute(
+                "INSERT INTO char_stats (character_id, skill_points) VALUES ($1, $2) "
+                "ON CONFLICT (character_id) DO UPDATE SET skill_points = EXCLUDED.skill_points",
+                { std::to_string(session.GetPlayerId()), std::to_string(state.Stats.SkillPoints) });
+            if (!result.Success)
+            {
+                LOG_WARN("Skills", "Could not sync earned skill points for player " +
+                    std::to_string(session.GetPlayerId()) + ": " + result.Error);
+            }
+        }
+    }
+
+    void WorldManager::SendInitialData(PlayerSession& session)
+    {
+        auto& state = session.GetState();
+        Network::PacketBuffer pkt(Protocol::Opcode::SMSG_INITIAL_DATA);
+
+        // Identity & vitals
+        pkt.WriteUInt8(static_cast<uint8_t>(state.Class));
+        pkt.WriteUInt16(state.Level);
+        pkt.WriteUInt32(static_cast<uint32_t>(state.Experience));
+        pkt.WriteInt32(state.CurrentHP);
+        pkt.WriteInt32(state.CurrentMP);
+
+        // Computed combat stats
+        pkt.WriteInt32(state.Combat.TotalHP);
+        pkt.WriteInt32(state.Combat.TotalMP);
+        pkt.WriteInt32(state.Combat.TotalAttack);
+        pkt.WriteInt32(state.Combat.TotalDefense);
+        pkt.WriteFloat(state.Combat.EvasionChance);
+
+        // Stat allocation
+        pkt.WriteInt32(state.Stats.StatPoints);
+        pkt.WriteInt32(state.Stats.SkillPoints);
+        pkt.WriteInt32(state.Stats.HPPoints);
+        pkt.WriteInt32(state.Stats.MPPoints);
+        pkt.WriteInt32(state.Stats.STR);
+        pkt.WriteInt32(state.Stats.DEX);
+        pkt.WriteInt32(state.Stats.INT);
+
+        // Position
+        pkt.WriteFloat(state.PosX);
+        pkt.WriteFloat(state.PosY);
+        pkt.WriteFloat(state.PosZ);
+        pkt.WriteString(state.MapName);
+
+        // Equipment
+        pkt.WriteUInt16(static_cast<uint16_t>(state.Equipment.size()));
+        for (auto& eq : state.Equipment)
+        {
+            pkt.WriteUInt32(static_cast<uint32_t>(eq.ItemId & 0xFFFFFFFF));
+            pkt.WriteUInt32(static_cast<uint32_t>((eq.ItemId >> 32) & 0xFFFFFFFF));
+            pkt.WriteInt32(eq.WeaponDamage);
+            pkt.WriteInt32(eq.Defense);
+            pkt.WriteUInt8(eq.SlotType);
+            pkt.WriteString(eq.Name);
+            pkt.WriteString(eq.VisualModelPath);
+        }
+
+        // Passives
+        pkt.WriteUInt16(static_cast<uint16_t>(state.Passives.size()));
+        for (auto& ps : state.Passives)
+        {
+            pkt.WriteUInt32(static_cast<uint32_t>(ps.PassiveId & 0xFFFFFFFF));
+            pkt.WriteUInt32(static_cast<uint32_t>((ps.PassiveId >> 32) & 0xFFFFFFFF));
+            pkt.WriteFloat(ps.AttackPercent);
+            pkt.WriteFloat(ps.DefensePercent);
+            pkt.WriteFloat(ps.EvasionPercent);
+        }
+
+        // Skills
+        pkt.WriteUInt16(static_cast<uint16_t>(state.Skills.size()));
+        for (auto& sk : state.Skills)
+        {
+            pkt.WriteUInt32(static_cast<uint32_t>(sk.SkillId & 0xFFFFFFFF));
+            pkt.WriteUInt32(static_cast<uint32_t>((sk.SkillId >> 32) & 0xFFFFFFFF));
+            pkt.WriteString(sk.Code);
+            pkt.WriteString(sk.Name);
+            pkt.WriteInt32(sk.ClassType);
+            pkt.WriteInt32(sk.SkillTreeType);
+            pkt.WriteInt32(sk.BaseDamage);
+            pkt.WriteFloat(sk.DamagePercent);
+            pkt.WriteFloat(sk.Cooldown);
+            pkt.WriteFloat(sk.CastRange);
+            pkt.WriteInt32(sk.RequiredLevel);
+            pkt.WriteInt32(sk.SkillPointsRequired);
+            pkt.WriteInt32(sk.AllocatedPoints);
+            pkt.WriteString(sk.AnimationPath);
+            pkt.WriteString(sk.IconPath);
+            pkt.WriteInt32(static_cast<int32_t>(sk.EffectType));
+            pkt.WriteFloat(sk.EffectChance);
+            pkt.WriteInt32(sk.EffectBaseDamage);
+            pkt.WriteFloat(sk.EffectDamagePercent);
+            pkt.WriteFloat(sk.EffectDuration);
+            pkt.WriteFloat(sk.EffectTickInterval);
+            pkt.WriteInt32(sk.HotbarPage);
+            pkt.WriteInt32(sk.HotbarSlot);
+        }
+
+        pkt.Finalize();
+
+        if (m_SendPacket)
+            m_SendPacket(session.GetConnectionId(), pkt);
+
+        LOG_INFO("World", "Sent SMSG_INITIAL_DATA to player " +
+            std::to_string(session.GetPlayerId()) + " (" +
+            std::to_string(pkt.Size()) + " bytes)");
+    }
+}

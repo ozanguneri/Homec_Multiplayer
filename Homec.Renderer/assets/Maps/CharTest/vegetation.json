@@ -1,0 +1,15 @@
+{
+  "placements": [
+    {
+      "model": "buildings/others/stairs.fbx",
+      "position": [
+        -3.510096549987793,
+        2.0,
+        8.276220321655273
+      ],
+      "rotation": 0.0,
+      "scale": 0.07009660452604294,
+      "type": "decoration"
+    }
+  ]
+}

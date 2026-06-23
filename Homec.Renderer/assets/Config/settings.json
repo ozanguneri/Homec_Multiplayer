@@ -1,0 +1,51 @@
+{
+  "audio": {
+    "masterVolume": 0.800000011920929,
+    "musicVolume": 0.6000000238418579,
+    "sfxVolume": 1.0,
+    "uiVolume": 0.800000011920929
+  },
+  "controls": {
+    "cameraSpeed": 1.0,
+    "invertY": false,
+    "mouseSensitivity": 1.0
+  },
+  "gameplay": {
+    "autoLoot": true,
+    "autoTarget": true,
+    "nameplates": true,
+    "showDamageNumbers": true
+  },
+  "graphics": {
+    "ambientOcclusion": true,
+    "animationQuality": 1,
+    "antiAliasing": 2,
+    "characterDetail": 0,
+    "effectsQuality": 2,
+    "environmentQuality": 2,
+    "foliageDistance": 2,
+    "grassDensity": 2,
+    "lodBias": 1.1699999570846558,
+    "maxVisiblePlayers": 50.0,
+    "postProcessing": true,
+    "preset": 3,
+    "renderScale": 0.949999988079071,
+    "shadowQuality": 3,
+    "showOtherPlayerFx": true,
+    "textureQuality": 2,
+    "viewDistance": 2
+  },
+  "interface": {
+    "chatOpacity": 0.75,
+    "language": "en",
+    "showMinimap": true,
+    "uiScale": 1.0
+  },
+  "video": {
+    "displayMode": 0,
+    "fpsLimit": 3,
+    "fullscreen": true,
+    "resolution": 2,
+    "vsync": true
+  }
+}

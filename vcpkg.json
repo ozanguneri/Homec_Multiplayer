@@ -1,0 +1,10 @@
+{
+  "name": "homecphysicsengine",
+  "version-string": "0.1.0",
+  "dependencies": [
+    "assimp",
+    "minizip",
+    "pugixml",
+    "zlib"
+  ]
+}

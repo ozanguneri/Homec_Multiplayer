@@ -1,0 +1,3 @@
+C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/CMakeFiles/HomecLauncher.dir
+C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/Ozan/source/repos/homecPhysc/Homec.Launcher/build/CMakeFiles/ZERO_CHECK.dir

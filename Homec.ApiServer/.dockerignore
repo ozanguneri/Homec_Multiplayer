@@ -1,0 +1,12 @@
+**/.vs
+**/.git
+**/obj
+**/bin
+**/*.user
+**/*.suo
+**/node_modules
+Dockerfile
+docker-compose.yml
+.env
+.env.example
+README.md

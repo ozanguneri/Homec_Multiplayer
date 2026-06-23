@@ -1,0 +1,340 @@
+import bpy
+import os
+
+# ==============================
+# AYARLAR
+# ==============================
+
+MAIN_ARMATURE_NAME = "Armature"
+ANIM_ARMATURE_NAME = "Armature.001"
+
+MESH_NAMES = [
+    "war_mesh",
+    "cloak",
+    "sword"
+]
+
+EXPORT_DIR = os.path.join(os.path.expanduser("~"), "Desktop", "fbx_export")
+
+TPOSE_FBX_NAME = "T-Pose.fbx"
+WALK_FBX_NAME = "Walking_forward.fbx"
+IDLE_FBX_NAME = "Idle.fbx"
+
+IDLE_FRAME_START = 1
+IDLE_FRAME_END = 30
+
+# Senin son düzgün çıkan yön ayarın
+AXIS_FORWARD = 'X'
+AXIS_UP = 'Y'
+
+# ==============================
+# KONTROL
+# ==============================
+
+main_arm = bpy.data.objects.get(MAIN_ARMATURE_NAME)
+anim_arm = bpy.data.objects.get(ANIM_ARMATURE_NAME)
+
+if main_arm is None:
+    raise Exception("Armature bulunamadı.")
+
+if anim_arm is None:
+    raise Exception("Armature.001 bulunamadı.")
+
+if main_arm.type != "ARMATURE":
+    raise Exception("Armature ARMATURE değil.")
+
+if anim_arm.type != "ARMATURE":
+    raise Exception("Armature.001 ARMATURE değil.")
+
+meshes = []
+
+for name in MESH_NAMES:
+    obj = bpy.data.objects.get(name)
+    if obj is None:
+        raise Exception(f"{name} bulunamadı. Outliner adını kontrol et.")
+    if obj.type != "MESH":
+        raise Exception(f"{name} MESH değil.")
+    meshes.append(obj)
+
+if anim_arm.animation_data is None or anim_arm.animation_data.action is None:
+    raise Exception("Armature.001 üzerinde aktif Walking_forward animasyonu yok.")
+
+walk_action = anim_arm.animation_data.action
+walk_frame_start = int(walk_action.frame_range[0])
+walk_frame_end = int(walk_action.frame_range[1])
+
+os.makedirs(EXPORT_DIR, exist_ok=True)
+
+tpose_path = os.path.join(EXPORT_DIR, TPOSE_FBX_NAME)
+walk_path = os.path.join(EXPORT_DIR, WALK_FBX_NAME)
+idle_path = os.path.join(EXPORT_DIR, IDLE_FBX_NAME)
+
+print("Walking action:", walk_action.name)
+print("Walking frame:", walk_frame_start, "-", walk_frame_end)
+print("Main Armature scale:", main_arm.scale)
+print("Anim Armature scale:", anim_arm.scale)
+
+# ==============================
+# YARDIMCI
+# ==============================
+
+def clear_selection():
+    if bpy.context.object:
+        try:
+            bpy.ops.object.mode_set(mode='OBJECT')
+        except Exception:
+            pass
+
+    for obj in bpy.context.scene.objects:
+        obj.select_set(False)
+
+
+def make_visible(obj):
+    obj.hide_viewport = False
+    obj.hide_render = False
+    try:
+        obj.hide_set(False)
+    except Exception:
+        pass
+
+
+# ==============================
+# 1) T-POSE.FBX EXPORT
+# Armature + Meshler + Texture gömülü
+# ==============================
+
+clear_selection()
+
+saved_main_pose = main_arm.data.pose_position
+saved_main_action = None
+
+if main_arm.animation_data and main_arm.animation_data.action:
+    saved_main_action = main_arm.animation_data.action
+    main_arm.animation_data.action = None
+
+main_arm.data.pose_position = 'REST'
+
+make_visible(main_arm)
+main_arm.select_set(True)
+
+for mesh in meshes:
+    make_visible(mesh)
+    mesh.select_set(True)
+
+bpy.context.view_layer.objects.active = main_arm
+
+bpy.ops.export_scene.fbx(
+    filepath=tpose_path,
+    use_selection=True,
+    object_types={'ARMATURE', 'MESH'},
+
+    bake_anim=False,
+
+    path_mode='COPY',
+    embed_textures=True,
+
+    add_leaf_bones=False,
+    use_armature_deform_only=False,
+    use_mesh_modifiers=True,
+
+    bake_space_transform=False,
+    axis_forward=AXIS_FORWARD,
+    axis_up=AXIS_UP,
+
+    global_scale=1.0,
+    apply_unit_scale=True
+)
+
+print("T-Pose export edildi:", tpose_path)
+
+main_arm.data.pose_position = saved_main_pose
+
+if saved_main_action is not None:
+    if main_arm.animation_data is None:
+        main_arm.animation_data_create()
+    main_arm.animation_data.action = saved_main_action
+
+
+# ==============================
+# 2) WALKING_FORWARD.FBX EXPORT
+# Armature.001 + aktif walking animasyonu
+# Elle ayarladığın boyut korunur
+# ==============================
+
+clear_selection()
+
+anim_arm.data.pose_position = 'POSE'
+anim_arm.animation_data.action = walk_action
+
+bpy.context.scene.frame_start = walk_frame_start
+bpy.context.scene.frame_end = walk_frame_end
+bpy.context.scene.frame_set(walk_frame_start)
+
+make_visible(anim_arm)
+anim_arm.select_set(True)
+
+bpy.context.view_layer.objects.active = anim_arm
+
+bpy.ops.export_scene.fbx(
+    filepath=walk_path,
+    use_selection=True,
+    object_types={'ARMATURE'},
+
+    bake_anim=True,
+    bake_anim_use_all_bones=True,
+    bake_anim_use_nla_strips=False,
+    bake_anim_use_all_actions=False,
+    bake_anim_force_startend_keying=True,
+    bake_anim_step=1.0,
+    bake_anim_simplify_factor=0.0,
+
+    add_leaf_bones=False,
+    use_armature_deform_only=False,
+
+    bake_space_transform=False,
+    axis_forward=AXIS_FORWARD,
+    axis_up=AXIS_UP,
+
+    global_scale=1.0,
+    apply_unit_scale=True
+)
+
+print("Walking_forward export edildi:", walk_path)
+
+
+# ==============================
+# 3) IDLE.FBX EXPORT
+# Armature + Meshler + 30 frame sabit idle
+# ==============================
+
+clear_selection()
+
+make_visible(main_arm)
+main_arm.select_set(True)
+bpy.context.view_layer.objects.active = main_arm
+
+main_arm.data.pose_position = 'POSE'
+
+if main_arm.animation_data is None:
+    main_arm.animation_data_create()
+
+# Mevcut action'ı sakla
+saved_action_after_walk = main_arm.animation_data.action
+
+# Yeni Idle action oluştur
+idle_action = bpy.data.actions.new("Idle")
+main_arm.animation_data.action = idle_action
+
+bpy.context.scene.frame_start = IDLE_FRAME_START
+bpy.context.scene.frame_end = IDLE_FRAME_END
+
+bpy.ops.object.mode_set(mode='POSE')
+
+# Frame 1 idle key
+bpy.context.scene.frame_set(IDLE_FRAME_START)
+
+for pb in main_arm.pose.bones:
+    pb.location = (0, 0, 0)
+
+    if pb.rotation_mode == 'QUATERNION':
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.keyframe_insert(data_path="rotation_quaternion", frame=IDLE_FRAME_START)
+    else:
+        pb.rotation_euler = (0, 0, 0)
+        pb.keyframe_insert(data_path="rotation_euler", frame=IDLE_FRAME_START)
+
+    pb.scale = (1, 1, 1)
+
+    pb.keyframe_insert(data_path="location", frame=IDLE_FRAME_START)
+    pb.keyframe_insert(data_path="scale", frame=IDLE_FRAME_START)
+
+# Frame 30 aynı idle key
+bpy.context.scene.frame_set(IDLE_FRAME_END)
+
+for pb in main_arm.pose.bones:
+    pb.location = (0, 0, 0)
+
+    if pb.rotation_mode == 'QUATERNION':
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.keyframe_insert(data_path="rotation_quaternion", frame=IDLE_FRAME_END)
+    else:
+        pb.rotation_euler = (0, 0, 0)
+        pb.keyframe_insert(data_path="rotation_euler", frame=IDLE_FRAME_END)
+
+    pb.scale = (1, 1, 1)
+
+    pb.keyframe_insert(data_path="location", frame=IDLE_FRAME_END)
+    pb.keyframe_insert(data_path="scale", frame=IDLE_FRAME_END)
+
+bpy.ops.object.mode_set(mode='OBJECT')
+
+clear_selection()
+
+main_arm.data.pose_position = 'POSE'
+main_arm.animation_data.action = idle_action
+
+make_visible(main_arm)
+main_arm.select_set(True)
+
+for mesh in meshes:
+    make_visible(mesh)
+    mesh.select_set(True)
+
+bpy.context.view_layer.objects.active = main_arm
+bpy.context.scene.frame_set(IDLE_FRAME_START)
+
+bpy.ops.export_scene.fbx(
+    filepath=idle_path,
+    use_selection=True,
+    object_types={'ARMATURE', 'MESH'},
+
+    bake_anim=True,
+    bake_anim_use_all_bones=True,
+    bake_anim_use_nla_strips=False,
+    bake_anim_use_all_actions=False,
+    bake_anim_force_startend_keying=True,
+    bake_anim_step=1.0,
+    bake_anim_simplify_factor=0.0,
+
+    path_mode='COPY',
+    embed_textures=False,
+
+    add_leaf_bones=False,
+    use_armature_deform_only=False,
+    use_mesh_modifiers=True,
+
+    bake_space_transform=False,
+    axis_forward=AXIS_FORWARD,
+    axis_up=AXIS_UP,
+
+    global_scale=1.0,
+    apply_unit_scale=True
+)
+
+print("Idle export edildi:", idle_path)
+
+# Ana armature action eski haline dönsün
+main_arm.animation_data.action = saved_action_after_walk
+
+# ==============================
+# SON DURUM
+# ==============================
+
+clear_selection()
+
+main_arm.select_set(True)
+
+for mesh in meshes:
+    mesh.select_set(True)
+
+bpy.context.view_layer.objects.active = main_arm
+
+print("===================================")
+print("3 FBX EXPORT TAMAMLANDI")
+print("Klasör:", EXPORT_DIR)
+print("1:", TPOSE_FBX_NAME)
+print("2:", WALK_FBX_NAME)
+print("3:", IDLE_FBX_NAME)
+print("Yön:", AXIS_FORWARD, AXIS_UP)
+print("Meshler:", MESH_NAMES)
+print("===================================")

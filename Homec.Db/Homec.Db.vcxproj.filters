@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{0C70045A-C887-4A66-B712-0A11BC611988}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx</Extensions>
+    </Filter>
+    <Filter Include="Source Files\Database">
+      <UniqueIdentifier>{F90F69E0-5358-4664-BB3B-64051CA61E11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\UI">
+      <UniqueIdentifier>{48C5BE4F-5B15-49F9-98AA-517835E3029F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Diagnostics">
+      <UniqueIdentifier>{8603DF6D-F4E1-4111-94BD-2E6A0C3D0952}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\ImGui">
+      <UniqueIdentifier>{B210552D-4EA1-4C32-8BD7-7D63826362BF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{B48E64B7-466E-48EA-B80E-7906A424842D}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx</Extensions>
+    </Filter>
+    <Filter Include="Header Files\Database">
+      <UniqueIdentifier>{5850EEAF-4FA6-40DF-856D-2D8A28153633}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Models">
+      <UniqueIdentifier>{EB99D4B6-BEA7-4541-AE92-3344AF709E4B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\UI">
+      <UniqueIdentifier>{F4B5D084-16F6-4E76-84A4-A6BB77932EF4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Diagnostics">
+      <UniqueIdentifier>{F7B9A533-FF86-43B9-9CF5-4D626E8448C6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\ImGui">
+      <UniqueIdentifier>{B17AD136-1CB8-4DC2-8DA7-8757E0A8E86E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Config">
+      <UniqueIdentifier>{F66D127C-F82A-414B-AC81-1F24209715CB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scripts">
+      <UniqueIdentifier>{A0750C62-BF63-4DC8-B55E-4C9F4FE399B2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scripts\Inventory">
+      <UniqueIdentifier>{A41A29F7-06C9-4669-9863-1C570F11DC4E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scripts\Seeds">
+      <UniqueIdentifier>{3FB0264D-858A-4CE0-A82F-79B28F78621C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scripts\Logs">
+      <UniqueIdentifier>{F7C54715-C8BE-43F0-B255-997A77456560}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scripts\Monsters">
+      <UniqueIdentifier>{9C3D0528-2F27-4E1B-9DF7-83748E7B814C}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Database\PostgreSqlConnection.cpp">
+      <Filter>Source Files\Database</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Database\PostgreSqlClient.cpp">
+      <Filter>Source Files\Database</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Database\DatabaseSchemaReader.cpp">
+      <Filter>Source Files\Database</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Database\SqlScriptRunner.cpp">
+      <Filter>Source Files\Database</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Database\TableDataService.cpp">
+      <Filter>Source Files\Database</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Diagnostics\DbLog.cpp">
+      <Filter>Source Files\Diagnostics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\UI\MainWindow.cpp">
+      <Filter>Source Files\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="src\UI\TableBrowserPanel.cpp">
+      <Filter>Source Files\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="src\UI\ScriptRunnerPanel.cpp">
+      <Filter>Source Files\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Homec.TerrainEditor\ThirdParty\imgui\imgui.cpp">
+      <Filter>Source Files\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Homec.TerrainEditor\ThirdParty\imgui\imgui_draw.cpp">
+      <Filter>Source Files\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Homec.TerrainEditor\ThirdParty\imgui\imgui_tables.cpp">
+      <Filter>Source Files\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Homec.TerrainEditor\ThirdParty\imgui\imgui_widgets.cpp">
+      <Filter>Source Files\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Homec.TerrainEditor\ThirdParty\imgui\backends\imgui_impl_win32.cpp">
+      <Filter>Source Files\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Homec.TerrainEditor\ThirdParty\imgui\backends\imgui_impl_dx11.cpp">
+      <Filter>Source Files\ImGui</Filter>
+    </ClCompile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClInclude Include="src\Database\PostgreSqlConnection.h">
+      <Filter>Header Files\Database</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Database\PostgreSqlClient.h">
+      <Filter>Header Files\Database</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Database\DatabaseSchemaReader.h">
+      <Filter>Header Files\Database</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Database\SqlScriptRunner.h">
+      <Filter>Header Files\Database</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Database\TableDataService.h">
+      <Filter>Header Files\Database</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Diagnostics\DbLog.h">
+      <Filter>Header Files\Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Models\DbColumnInfo.h">
+      <Filter>Header Files\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Models\DbCellValue.h">
+      <Filter>Header Files\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Models\DbTableInfo.h">
+      <Filter>Header Files\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Models\DbTableRows.h">
+      <Filter>Header Files\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Models\SqlScriptInfo.h">
+      <Filter>Header Files\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="src\UI\MainWindow.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\UI\TableBrowserPanel.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\UI\ScriptRunnerPanel.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Homec.TerrainEditor\ThirdParty\imgui\imgui.h">
+      <Filter>Header Files\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Homec.TerrainEditor\ThirdParty\imgui\imgui_internal.h">
+      <Filter>Header Files\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Homec.TerrainEditor\ThirdParty\imgui\imconfig.h">
+      <Filter>Header Files\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Homec.TerrainEditor\ThirdParty\imgui\backends\imgui_impl_win32.h">
+      <Filter>Header Files\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Homec.TerrainEditor\ThirdParty\imgui\backends\imgui_impl_dx11.h">
+      <Filter>Header Files\ImGui</Filter>
+    </ClInclude>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="appsettings.json">
+      <Filter>Config</Filter>
+    </None>
+    <None Include="config.json">
+      <Filter>Config</Filter>
+    </None>
+    <None Include="CMakeLists.txt">
+      <Filter>Config</Filter>
+    </None>
+    <None Include="vcpkg.json">
+      <Filter>Config</Filter>
+    </None>
+    <None Include="Scripts\Inventory\001_create_item_templates.sql">
+      <Filter>Scripts\Inventory</Filter>
+    </None>
+    <None Include="Scripts\Inventory\002_create_item_instances.sql">
+      <Filter>Scripts\Inventory</Filter>
+    </None>
+    <None Include="Scripts\Inventory\003_create_inventory_tables.sql">
+      <Filter>Scripts\Inventory</Filter>
+    </None>
+    <None Include="Scripts\Inventory\004_create_bank_tables.sql">
+      <Filter>Scripts\Inventory</Filter>
+    </None>
+    <None Include="Scripts\Logs\.gitkeep">
+      <Filter>Scripts\Logs</Filter>
+    </None>
+    <None Include="Scripts\Monsters\001_create_monster_tables.sql">
+      <Filter>Scripts\Monsters</Filter>
+    </None>
+    <None Include="Scripts\Monsters\002_reset_monster_tables.sql">
+      <Filter>Scripts\Monsters</Filter>
+    </None>
+    <None Include="Scripts\Seeds\001_seed_item_templates.sql">
+      <Filter>Scripts\Seeds</Filter>
+    </None>
+  </ItemGroup>
+</Project>

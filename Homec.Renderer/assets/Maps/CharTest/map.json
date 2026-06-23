@@ -1,0 +1,61 @@
+{
+  "name": "CharTest",
+  "terrain": {
+    "heightmap": "heightmap.png",
+    "texture": "colormap.png",
+    "splatmap": "splatmap.png",
+    "heightScale": 0.000001,
+    "worldScale": 0.125000,
+    "position": [ 0.0, 2.000000, 0.0 ],
+    "waterLevel": 0.500000,
+    "waterRTTQuality": "Medium",
+    "waterReflRefrScale": 0.010000,
+    "waterReflLerp": 0.600000,
+    "watermask": "watermask.png",
+    "walkmask": "walkmask.png",
+    "maxSlopeDeg": 45.0
+  },
+  "spawnPoint": [ 0.000000, 3.000000, 0.000000 ],
+  "lighting": {
+    "ambient": [ 0.2, 0.2, 0.25 ],
+    "directional": {
+      "direction": [ -0.5, -1.0, 0.3 ],
+      "color": [ 1.0, 0.95, 0.85 ]
+    }
+  },
+  "groundCollider": {
+    "position": [ 0.0, -1.0, 0.0 ],
+    "halfExtents": [ 32.000000, 1.0, 32.000000 ]
+  },
+  "lights": [],
+  "entities": [
+    {
+      "name": "Player",
+      "tag": "Player",
+      "model": "Characters/Hunter/Base/T-Pose.fbx",
+      "idleClip": "Characters/Hunter/Base/Idle.fbx",
+      "runClip": "Characters/Hunter/Base/Walking_forward.fbx",
+      "backwardClip": "Characters/Hunter/Base/Walking_back.fbx",
+      "position": [ 0.000000, 20.240171, 0.000000 ],
+      "scale": 0.010000,
+      "collider": { "halfExtents": [ 0.3, 0.9, 0.3 ] },
+      "rigidbody": {
+        "mass": 1.0,
+        "useGravity": true,
+        "isStatic": false
+      }
+    }
+  ],
+  "portals": [],
+  "weather": {
+    "skyZenithColor": [ 0.12, 0.28, 0.75 ],
+    "skyHorizonColor": [ 0.55, 0.70, 0.90 ],
+    "sunColor": [ 1.0, 0.95, 0.85 ],
+    "sunIntensity": 1.5,
+    "sunSize": 0.05,
+    "cloudDensity": 0.45,
+    "cloudSpeed": 0.02,
+    "cloudScale": 3.0,
+    "cloudColor": [ 1.0, 1.0, 1.0 ]
+  }
+}

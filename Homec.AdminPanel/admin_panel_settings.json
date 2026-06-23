@@ -1,0 +1,70 @@
+{
+  "api": {
+    "baseUrl": "http://127.0.0.1:5000"
+  },
+  "editors": {
+    "selectedVegScaleHotkeys": true
+  },
+  "hotkeys": {
+    "enabled": true
+  },
+  "keys": {
+    "1": true,
+    "2": true,
+    "B": false,
+    "Delete": true,
+    "E": true,
+    "Escape": false,
+    "F1": false,
+    "F2": false,
+    "F3": false,
+    "F4": false,
+    "F5": false,
+    "F6": true,
+    "F7": false,
+    "F8": false,
+    "G": true,
+    "I": false,
+    "J": false,
+    "K": true,
+    "L": false,
+    "M": true,
+    "N": false,
+    "NumLock": true,
+    "NumPad2": true,
+    "NumPad5": false,
+    "NumPad8": true,
+    "O": false,
+    "P": false,
+    "Q": true,
+    "R": false,
+    "Tab": false,
+    "U": false,
+    "Z": true
+  },
+  "map": {
+    "showPickerOnStartup": true
+  },
+  "performance": {
+    "maxFps": 144
+  },
+  "renderDistance": {
+    "building": 405.0,
+    "bush": 185.0,
+    "citizen": 185.0,
+    "fadeRange": 41.0,
+    "grass": 150.0,
+    "npc": 185.0,
+    "player": 260.0,
+    "preloadExtra": 185.0,
+    "rock": 175.0,
+    "smallProp": 140.0,
+    "tree": 245.0,
+    "unloadExtra": 140.0
+  },
+  "ui": {
+    "layoutHotkeys": true,
+    "showHud": true,
+    "showMinimap": true
+  }
+}

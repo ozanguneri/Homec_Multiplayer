@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PostgreSQL (libpq) ba�lant� ayarlar� i�in MSBuild props dosyas�.
+  
+  KURULUM:
+  1. PostgreSQL'i kur: https://www.postgresql.org/download/windows/
+     Varsay�lan yol: C:\Program Files\PostgreSQL\16
+  
+  2. Ya da ortam de�i�keni tan�mla:
+     PGROOT = C:\Program Files\PostgreSQL\16
+  
+  3. Yoksa a�a��daki PgRoot de�erini g�ncelle.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <PropertyGroup>
+    <!-- PostgreSQL kurulum dizini � yoksa bo� b�rak, HAS_LIBPQ define'� kald�r�l�r -->
+    <PgRoot Condition="'$(PGROOT)' != ''">$(PGROOT)</PgRoot>
+    <PgRoot Condition="'$(PgRoot)' == '' AND Exists('C:\Program Files\PostgreSQL\17')">C:\Program Files\PostgreSQL\17</PgRoot>
+    <PgRoot Condition="'$(PgRoot)' == '' AND Exists('C:\Program Files\PostgreSQL\16')">C:\Program Files\PostgreSQL\16</PgRoot>
+    <PgRoot Condition="'$(PgRoot)' == '' AND Exists('C:\Program Files\PostgreSQL\15')">C:\Program Files\PostgreSQL\15</PgRoot>
+    <HasLibpq Condition="'$(PgRoot)' != '' AND Exists('$(PgRoot)\lib\libpq.lib')">true</HasLibpq>
+    <HasLibpq Condition="'$(HasLibpq)' == ''">false</HasLibpq>
+  </PropertyGroup>
+
+  <!-- libpq bulunduysa -->
+  <ItemDefinitionGroup Condition="'$(HasLibpq)' == 'true'">
+    <ClCompile>
+      <PreprocessorDefinitions>HAS_LIBPQ;HAS_HIREDIS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(PgRoot)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(PgRoot)\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>libpq.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <!-- libpq bulunamad� � uyar� mesaj� -->
+  <Target Name="WarnMissingLibpq" BeforeTargets="ClCompile" Condition="'$(HasLibpq)' == 'false'">
+    <Warning Text="libpq.lib bulunamadi! PostgreSQL kurulu degil ya da PGROOT env degiskeni tanimli degil. DB baglantisi devre disi." />
+    <Warning Text="Indirmek icin: https://www.postgresql.org/download/windows/" />
+  </Target>
+
+</Project>

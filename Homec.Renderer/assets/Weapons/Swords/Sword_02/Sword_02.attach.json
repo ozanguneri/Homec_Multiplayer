@@ -1,0 +1,33 @@
+{
+  "WeaponAttachOffsetPosition": [-1.0, 5.0, 3.0],
+  "WeaponAttachOffsetRotationEuler": [-10.0, -50.0, -75.0],
+  "WeaponAttachOffsetScale": [0.65, 0.65, 0.65],
+  "WeaponFlameSettings": {
+    "Enabled": true,
+    "CoreWidth": 0.036,
+    "OuterWidth": 0.420,
+    "FlameHeight": 1.180,
+    "FlameAlpha": 0.960,
+    "Intensity": 7.20,
+    "FlameLength": 1.05,
+    "CoreWidthScale": 1.00,
+    "OuterWidthScale": 1.00,
+    "CoreBrightness": 3.90,
+    "OuterBrightness": 3.55,
+    "OuterLift": 0.140,
+    "TipLift": 0.340,
+    "ParticleSpawnRate": 0.0,
+    "SparkSpawnRate": 1.0,
+    "ParticleLifetime": 0.18,
+    "SparkLifetime": 0.30,
+    "TrailLifetime": 0.0,
+    "TrailMinVelocity": 999.0,
+    "NoiseStrength": 0.300,
+    "NoiseScrollSpeed1": 0.92,
+    "NoiseScrollSpeed2": 2.70,
+    "ColorHot": [1.0, 0.925, 0.106, 0.98],
+    "ColorMid": [0.831, 0.349, 0.075, 0.92],
+    "ColorSmokeDark": [0.310, 0.094, 0.067, 0.64],
+    "SparkColor": [1.0, 0.925, 0.106, 0.45]
+  }
+}

@@ -1,0 +1,61 @@
+import bpy
+
+SRC_NAME = "Armature"
+TGT_NAME = "Armature.002"
+
+src = bpy.data.objects[SRC_NAME]
+tgt = bpy.data.objects[TGT_NAME]
+
+# Hedefte eski animasyonu temizle
+tgt.animation_data_clear()
+tgt.animation_data_create()
+
+start = int(bpy.context.scene.frame_start)
+end = int(bpy.context.scene.frame_end)
+
+# Kemik ismini sadeleştir
+def clean_name(name):
+    return name.replace("mixamorig:", "").replace("mixamorig_", "")
+
+# Kaynak kemikleri temiz isimle map'le
+src_bones = {}
+for b in src.pose.bones:
+    src_bones[clean_name(b.name)] = b
+
+# Hedef kemikleri temiz isimle map'le
+tgt_bones = {}
+for b in tgt.pose.bones:
+    tgt_bones[clean_name(b.name)] = b
+
+matched = 0
+
+for frame in range(start, end + 1):
+    bpy.context.scene.frame_set(frame)
+
+    for clean, src_bone in src_bones.items():
+        if clean not in tgt_bones:
+            continue
+
+        tgt_bone = tgt_bones[clean]
+
+        # Transform kopyala
+        tgt_bone.location = src_bone.location
+        tgt_bone.rotation_mode = src_bone.rotation_mode
+
+        if src_bone.rotation_mode == 'QUATERNION':
+            tgt_bone.rotation_quaternion = src_bone.rotation_quaternion
+            tgt_bone.keyframe_insert("rotation_quaternion", frame=frame)
+        else:
+            tgt_bone.rotation_euler = src_bone.rotation_euler
+            tgt_bone.keyframe_insert("rotation_euler", frame=frame)
+
+        tgt_bone.scale = src_bone.scale
+
+        tgt_bone.keyframe_insert("location", frame=frame)
+        tgt_bone.keyframe_insert("scale", frame=frame)
+
+        matched += 1
+
+print("Bitti.")
+print("Eşleşen key sayısı:", matched)
+print("Frame:", start, "-", end)

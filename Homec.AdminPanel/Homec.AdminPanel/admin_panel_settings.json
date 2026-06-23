@@ -1,0 +1,18 @@
+{
+  "hotkeys": {
+    "enabled": true,
+    "listMapsF4": true,
+    "nextMapF3": false,
+    "splatLayersF6": true,
+    "testPrivateMessage": true
+  },
+  "map": {
+    "mapHotkeys": true,
+    "showPickerOnStartup": true
+  },
+  "ui": {
+    "layoutHotkeys": true,
+    "showHud": true,
+    "showMinimap": true
+  }
+}

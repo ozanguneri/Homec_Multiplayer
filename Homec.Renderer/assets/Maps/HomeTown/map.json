@@ -1,0 +1,167 @@
+﻿{
+  "name": "HomeTown",
+  "terrain": {
+    "heightmap": "HomeTown Height Output-1025.png",
+    "texture": "HomeTown Material Output 1025_diffuse.png",
+    "roughnessMap": "HomeTown Material Output 1025_roughness.png",
+    "colormap": "HomeTown Colormap only 1025.png",
+    "splatmap": "HomeTown Splatmap 1025.png",
+    "displacementMap": "HomeTown Material Output 1025_disp.png",
+    "maskMap": "HomeTown Material Output 1025_mask.png",
+    "heightScale": 50.0,
+    "worldScale": 1,
+    "position": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "waterLevel": 0.5
+  },
+  "spawnPoint": [
+    0.0,
+    60.0,
+    -10.0
+  ],
+  "lighting": {
+    "ambient": [
+      0.2,
+      0.2,
+      0.25
+    ],
+    "directional": {
+      "direction": [
+        -0.5,
+        -1.0,
+        0.3
+      ],
+      "color": [
+        1.0,
+        0.95,
+        0.85
+      ]
+    }
+  },
+  "groundCollider": {
+    "position": [
+      0.0,
+      -1.0,
+      0.0
+    ],
+    "halfExtents": [
+      300.0,
+      1.0,
+      300.0
+    ]
+  },
+  "lights": [
+    {
+      "name": "SunSpot",
+      "type": "spot",
+      "position": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "color": [
+        1.0,
+        0.95,
+        0.8
+      ],
+      "range": 200.0,
+      "direction": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "innerAngle": 30.0,
+      "outerAngle": 60.0
+    }
+  ],
+  "entities": [
+    {
+      "name": "Player",
+      "tag": "Player",
+      "model": "Characters/Hunter/Base/T-Pose.fbx",
+      "idleClip": "Characters/Hunter/Base/Idle.fbx",
+      "runClip": "Characters/Hunter/Base/Walking_forward.fbx",
+      "backwardClip": "Characters/Hunter/Base/Walking_back.fbx",
+      "position": [
+        0.0,
+        55.0,
+        -10.0
+      ],
+      "scale": 0.02,
+      "collider": {
+        "halfExtents": [
+          0.3,
+          0.9,
+          0.3
+        ]
+      },
+      "rigidbody": {
+        "mass": 1.0,
+        "useGravity": true,
+        "isStatic": false
+      }
+    },
+    {
+      "name": "Castle",
+      "tag": "Static",
+      "model": "../Maps/HomeTown/Castle/castle.obj",
+      "texture": "castle.png",
+      "position": [
+        288.0,
+        28.0,
+        -197.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1,
+      "collider": {
+        "halfExtents": [
+          33.0,
+          30.0,
+          33.0
+        ]
+      },
+      "rigidbody": {
+        "mass": 0.0,
+        "useGravity": false,
+        "isStatic": true
+      }
+    }
+  ],
+  "portals": [
+
+  ],
+  "weather": {
+    "skyZenithColor": [
+      0.12,
+      0.28,
+      0.75
+    ],
+    "skyHorizonColor": [
+      0.55,
+      0.70,
+      0.90
+    ],
+    "sunColor": [
+      1.0,
+      0.95,
+      0.85
+    ],
+    "sunIntensity": 1.5,
+    "sunSize": 0.05,
+    "cloudDensity": 0.45,
+    "cloudSpeed": 0.02,
+    "cloudScale": 3.0,
+    "cloudColor": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  }
+}

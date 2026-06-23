@@ -1,0 +1,32 @@
+{
+  "activeClip": "walk",
+  "horse": {
+    "position": [
+      750.2901000976563,
+      0.0,
+      -487.25
+    ],
+    "rotationDeg": [
+      0.0,
+      1.430511474609375e-05,
+      0.0
+    ],
+    "scale": 0.025
+  },
+  "horseModel": "Models/horse/horse_white_embeded.fbx",
+  "idleClip": "Animations/Horse/horse_idle.fbx",
+  "rider": {
+    "offset": [
+      0.0,
+      1.4,
+      0.1
+    ],
+    "rotationDeg": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "runClip": "Animations/Horse/horse_run.fbx",
+  "walkClip": "Animations/Horse/horse_walk.fbx"
+}
