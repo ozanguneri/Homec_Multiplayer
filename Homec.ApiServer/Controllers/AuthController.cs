@@ -80,7 +80,7 @@ public class AuthController : ControllerBase
             await conn.OpenAsync();
 
             await using var cmd = new NpgsqlCommand(
-                "SELECT id, password_hash, is_banned FROM accounts WHERE username = @u", conn);
+                "SELECT id, password_hash, is_banned, COALESCE(is_admin, FALSE) FROM accounts WHERE username = @u", conn);
             cmd.Parameters.AddWithValue("u", req.Username.ToLower());
 
             await using var reader = await cmd.ExecuteReaderAsync();
@@ -90,6 +90,7 @@ public class AuthController : ControllerBase
             var accountId = reader.GetInt32(0);
             var storedHash = reader.GetString(1);
             var isBanned = reader.GetBoolean(2);
+            var isAdmin = reader.GetBoolean(3);
             await reader.CloseAsync();
 
             if (isBanned)
@@ -116,7 +117,8 @@ public class AuthController : ControllerBase
             }
 
             var token = _jwt.GenerateToken(accountId, req.Username.ToLower(),
-                characterId > 0 ? characterId : null);
+                characterId > 0 ? characterId : null,
+                isAdmin);
 
             _logger.LogInformation("Login successful: {Username} (account={AccountId}, char={CharId})",
                 req.Username, accountId, characterId);

@@ -409,6 +409,85 @@ bool Terrain::LoadWaterMask(const std::wstring& filepath, ID3D11Device* device)
     return true;
 }
 
+bool Terrain::LoadDigMask(const std::wstring& filepath)
+{
+    IWICImagingFactory* factory = nullptr;
+    HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, nullptr,
+        CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory));
+    if (FAILED(hr)) return false;
+
+    IWICBitmapDecoder* decoder = nullptr;
+    hr = factory->CreateDecoderFromFilename(filepath.c_str(), nullptr,
+        GENERIC_READ, WICDecodeMetadataCacheOnDemand, &decoder);
+    if (FAILED(hr)) { factory->Release(); return false; }
+
+    IWICBitmapFrameDecode* frame = nullptr;
+    decoder->GetFrame(0, &frame);
+
+    UINT w = 0, h = 0;
+    frame->GetSize(&w, &h);
+
+    IWICFormatConverter* converter = nullptr;
+    factory->CreateFormatConverter(&converter);
+    converter->Initialize(frame, GUID_WICPixelFormat8bppGray,
+        WICBitmapDitherTypeNone, nullptr, 0.0, WICBitmapPaletteTypeCustom);
+
+    m_DigMask.assign(static_cast<size_t>(w) * h, 0);
+    converter->CopyPixels(nullptr, w, static_cast<UINT>(m_DigMask.size()), m_DigMask.data());
+
+    m_DigW = static_cast<int>(w);
+    m_DigH = static_cast<int>(h);
+
+    converter->Release();
+    frame->Release();
+    decoder->Release();
+    factory->Release();
+
+    OutputDebugStringA(("[Terrain] Digmask yuklendi: " + std::to_string(m_DigW) + "x"
+        + std::to_string(m_DigH) + "\n").c_str());
+    return true;
+}
+
+bool Terrain::LoadResourceMap(const std::wstring& filepath)
+{
+    IWICImagingFactory* factory = nullptr;
+    HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, nullptr,
+        CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory));
+    if (FAILED(hr)) return false;
+
+    IWICBitmapDecoder* decoder = nullptr;
+    hr = factory->CreateDecoderFromFilename(filepath.c_str(), nullptr,
+        GENERIC_READ, WICDecodeMetadataCacheOnDemand, &decoder);
+    if (FAILED(hr)) { factory->Release(); return false; }
+
+    IWICBitmapFrameDecode* frame = nullptr;
+    decoder->GetFrame(0, &frame);
+
+    UINT w = 0, h = 0;
+    frame->GetSize(&w, &h);
+
+    IWICFormatConverter* converter = nullptr;
+    factory->CreateFormatConverter(&converter);
+    converter->Initialize(frame, GUID_WICPixelFormat24bppBGR,
+        WICBitmapDitherTypeNone, nullptr, 0.0, WICBitmapPaletteTypeCustom);
+
+    m_ResourceMap.assign(static_cast<size_t>(w) * h * 3, 0);
+    converter->CopyPixels(nullptr, w * 3,
+        static_cast<UINT>(m_ResourceMap.size()), m_ResourceMap.data());
+
+    m_ResourceW = static_cast<int>(w);
+    m_ResourceH = static_cast<int>(h);
+
+    converter->Release();
+    frame->Release();
+    decoder->Release();
+    factory->Release();
+
+    OutputDebugStringA(("[Terrain] Resource map yuklendi: " + std::to_string(m_ResourceW) + "x"
+        + std::to_string(m_ResourceH) + "\n").c_str());
+    return true;
+}
+
 bool Terrain::LoadLayerTexture(int layer, const std::wstring& filepath,
                                ID3D11Device* device, ID3D11DeviceContext* context)
 {
@@ -441,11 +520,12 @@ bool Terrain::LoadLayerTexture(int layer, const std::wstring& filepath,
     return true;
 }
 
-bool Terrain::IsWalkableAtWorld(float worldX, float worldZ) const
+bool Terrain::WorldToMaskPixel(float worldX, float worldZ,
+                               int maskW, int maskH,
+                               int& outX, int& outZ) const
 {
-    // No mask authored -> everything is walkable (legacy behaviour).
-    if (m_WalkMask.empty() || m_WalkW <= 0 || m_WalkH <= 0)
-        return true;
+    if (maskW <= 0 || maskH <= 0 || m_Width <= 0 || m_Height <= 0 || m_WorldScale <= 0.0f)
+        return false;
 
     // Map world (X,Z) into walkmask pixel space using the same centering as
     // GetHeightAtWorld so they stay in sync.
@@ -457,10 +537,58 @@ bool Terrain::IsWalkableAtWorld(float worldX, float worldZ) const
     // Walkmask is sized W x H (same as heightmap) per the terrain editor exporter.
     int ix = static_cast<int>(gx + 0.5f);
     int iz = static_cast<int>(gz + 0.5f);
-    if (ix < 0) ix = 0; if (ix >= m_WalkW) ix = m_WalkW - 1;
-    if (iz < 0) iz = 0; if (iz >= m_WalkH) iz = m_WalkH - 1;
+    if (ix < 0) ix = 0; if (ix >= maskW) ix = maskW - 1;
+    if (iz < 0) iz = 0; if (iz >= maskH) iz = maskH - 1;
+    outX = ix;
+    outZ = iz;
+    return true;
+}
+
+bool Terrain::IsWalkableAtWorld(float worldX, float worldZ) const
+{
+    // No mask authored -> everything is walkable (legacy behaviour).
+    if (m_WalkMask.empty() || m_WalkW <= 0 || m_WalkH <= 0)
+        return true;
+
+    int ix = 0, iz = 0;
+    if (!WorldToMaskPixel(worldX, worldZ, m_WalkW, m_WalkH, ix, iz))
+        return true;
 
     return m_WalkMask[static_cast<size_t>(iz) * m_WalkW + ix] != 0;
+}
+
+bool Terrain::IsDiggableAtWorld(float worldX, float worldZ, unsigned char* outBudget) const
+{
+    if (outBudget)
+        *outBudget = 0;
+    if (m_DigMask.empty() || m_DigW <= 0 || m_DigH <= 0)
+        return false;
+
+    int ix = 0, iz = 0;
+    if (!WorldToMaskPixel(worldX, worldZ, m_DigW, m_DigH, ix, iz))
+        return false;
+
+    const unsigned char budget = m_DigMask[static_cast<size_t>(iz) * m_DigW + ix];
+    if (outBudget)
+        *outBudget = budget;
+    return budget != 0;
+}
+
+Terrain::ResourceSample Terrain::SampleResourceAtWorld(float worldX, float worldZ) const
+{
+    ResourceSample sample{};
+    if (m_ResourceMap.empty() || m_ResourceW <= 0 || m_ResourceH <= 0)
+        return sample;
+
+    int ix = 0, iz = 0;
+    if (!WorldToMaskPixel(worldX, worldZ, m_ResourceW, m_ResourceH, ix, iz))
+        return sample;
+
+    const size_t off = (static_cast<size_t>(iz) * m_ResourceW + ix) * 3;
+    sample.ClaySand = m_ResourceMap[off + 0];
+    sample.SoilRoots = m_ResourceMap[off + 1];
+    sample.StoneOre = m_ResourceMap[off + 2];
+    return sample;
 }
 
 // =====================================================================================

@@ -65,7 +65,17 @@ namespace Homec::GameServer
                 hash *= 16777619u;
             }
 
-            return 0x40000000u | (hash & 0x3fffffffu);
+            return CoopSurvivalGuestPlayerIdNamespace |
+                (hash & ~CoopSurvivalGuestPlayerIdMask);
+        }
+
+        std::string CoopIdentityKey(const std::string& nickname)
+        {
+            std::string key;
+            key.reserve(nickname.size());
+            for (unsigned char ch : nickname)
+                key.push_back(static_cast<char>(std::tolower(ch)));
+            return key;
         }
 
         bool TryReadCoopGuestToken(const std::string& token,
@@ -78,7 +88,7 @@ namespace Homec::GameServer
                 return false;
 
             username = SanitizeCoopNickname(token.substr(5), connectionId);
-            playerId = StableCoopPlayerId(username);
+            playerId = StableCoopPlayerId(CoopIdentityKey(username));
             return playerId != 0;
         }
 
@@ -488,9 +498,21 @@ namespace Homec::GameServer
             {
                 Network::PacketBuffer response(Protocol::Opcode::SMSG_AUTH_RESULT);
 
-                if (m_World->GetPlayer(coopPlayerId) != nullptr)
+                if (auto* existingPlayer = m_World->GetPlayer(coopPlayerId))
                 {
-                    uint32_t oldConnId = m_World->GetPlayer(coopPlayerId)->GetConnectionId();
+                    if (CoopIdentityKey(existingPlayer->GetUsername()) != CoopIdentityKey(coopUsername))
+                    {
+                        Protocol::SMsgAuthResult result;
+                        result.Success = 0;
+                        result.PlayerId = 0;
+                        response.WriteStruct(result);
+                        response.WriteString("Nickname identity collision; choose another nickname");
+                        conn->Send(response);
+                        conn->Disconnect();
+                        return;
+                    }
+
+                    uint32_t oldConnId = existingPlayer->GetConnectionId();
                     auto oldConn = m_Network->GetConnection(oldConnId);
                     if (oldConn)
                     {

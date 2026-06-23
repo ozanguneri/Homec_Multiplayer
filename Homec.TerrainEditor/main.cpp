@@ -77,7 +77,7 @@ enum : int {
     ID_MAP_W_SLIDER, ID_MAP_W_EDIT, ID_MAP_H_SLIDER, ID_MAP_H_EDIT,
     ID_MAP_EXPORT_R16, ID_MAP_PRESET, ID_MAP_EXPORT_PACK,
     ID_MAP_EXPORT_NRM, ID_MAP_EXPORT_SLOPE, ID_MAP_LOAD_SPLAT,
-    ID_MAP_RES_PRESET,
+    ID_MAP_RES_PRESET, ID_MAP_RANDOM_ISLAND,
 
     // Brush group
     ID_BRUSH_RAISE = 1200, ID_BRUSH_LOWER, ID_BRUSH_SMOOTH, ID_BRUSH_LAKE,
@@ -2760,6 +2760,10 @@ static bool LoadLayerTextureBGRA8(const std::string& path, int slot)
     return true;
 }
 
+static const char* SurvivalVegetationTypeFromModel(const std::string& model);
+static float IslandSmoothstep(float a, float b, float x);
+static float IslandFbm(float x, float y, uint32_t seed);
+
 static void ExportMapPack()
 {
     if (!g_Gen.HasMap()) { SetStatus("No map"); return; }
@@ -2908,15 +2912,19 @@ static void ExportMapPack()
     bool okC = WritePngGray(cPath.c_str(), m.Width, m.Height, bgr.data(),
                             (UINT)(m.Width * 3), GUID_WICPixelFormat24bppBGR);
 
-    // ---- Water mask + walkability mask (slope + water union) ----
-    // watermask: 255 where terrain Y < waterLevel, else 0.
-    // walkmask : 255 if NOT water AND slope <= maxSlopeDeg; else 0.
-    // slopemap : 255 = vertical cliff, 0 = perfectly flat.
+    // ---- Gameplay masks (water, walkability, diggable soil/resources) ----
+    // watermask   : 255 where terrain Y < waterLevel, else 0.
+    // walkmask    : 255 if NOT water AND slope <= maxSlopeDeg; else 0.
+    // slopemap    : 255 = vertical cliff, 0 = perfectly flat.
+    // digmask     : soft terrain budget for future digging/deformation.
+    // resource_map: B=clay/sand, G=soil/roots, R=stone/ore.
     const float maxSlopeDeg = 45.f;
     const float maxSlopeCos = std::cos(maxSlopeDeg * 3.14159265f / 180.f);
     std::vector<uint8_t> watermask((size_t)m.Width * m.Height, 0);
     std::vector<uint8_t> walkmask ((size_t)m.Width * m.Height, 0);
     std::vector<uint8_t> slopemap ((size_t)m.Width * m.Height, 0);
+    std::vector<uint8_t> digmask  ((size_t)m.Width * m.Height, 0);
+    std::vector<uint8_t> resourceBgr((size_t)m.Width * m.Height * 3, 0);
     const float cs = std::max(1e-4f, m.CellSize);
     for (int y = 0; y < m.Height; ++y) {
         for (int x = 0; x < m.Width; ++x) {
@@ -2938,17 +2946,50 @@ static void ExportMapPack()
             walkmask[idx] = (water || steep) ? 0 : 255;
             float steepness = std::clamp(1.f - ny, 0.f, 1.f);
             slopemap[idx]   = (uint8_t)(steepness * 255.f);
+
+            const float aboveWater = h - g_WaterLevel;
+            const float sx = (m.Width  > 1) ? (float)x / (m.Width  - 1) : 0.5f;
+            const float sy = (m.Height > 1) ? (float)y / (m.Height - 1) : 0.5f;
+            const float deposit = IslandFbm(sx * 14.0f + 2.1f, sy * 14.0f - 5.7f, 0xD16A7B51u);
+            const float organic = IslandFbm(sx * 8.0f - 11.0f, sy * 8.0f + 17.0f, 0x50F17A1Du);
+            const bool diggable = !water && aboveWater > 0.35f && aboveWater < 18.5f &&
+                                  steepness < 0.48f;
+            if (diggable) {
+                const float beach = 1.f - IslandSmoothstep(1.15f, 4.65f, aboveWater);
+                const float uplandStone = IslandSmoothstep(8.0f, 18.0f, aboveWater);
+                const float slopeStone = IslandSmoothstep(0.20f, 0.55f, steepness);
+                const float clay = std::clamp(beach * (0.42f + deposit * 0.58f), 0.f, 1.f);
+                const float stone = std::clamp(std::max(uplandStone, slopeStone) *
+                                               (0.48f + deposit * 0.52f), 0.f, 1.f);
+                const float soil = std::clamp((1.f - beach) * (1.f - stone * 0.70f) *
+                                              (0.52f + organic * 0.48f), 0.f, 1.f);
+                const float digBudget = std::clamp(0.28f + clay * 0.38f + soil * 0.46f +
+                                                   (1.f - steepness) * 0.18f - stone * 0.16f,
+                                                   0.f, 1.f);
+                digmask[idx] = (uint8_t)std::clamp(digBudget * 255.f, 0.f, 255.f);
+
+                size_t off = idx * 3;
+                resourceBgr[off + 0] = (uint8_t)std::clamp(clay  * 255.f, 0.f, 255.f);
+                resourceBgr[off + 1] = (uint8_t)std::clamp(soil  * 255.f, 0.f, 255.f);
+                resourceBgr[off + 2] = (uint8_t)std::clamp(stone * 255.f, 0.f, 255.f);
+            }
         }
     }
     std::wstring wmPath = toW(folder + "\\watermask.png");
     std::wstring kmPath = toW(folder + "\\walkmask.png");
     std::wstring smPath = toW(folder + "\\slopemap.png");
+    std::wstring dmPath = toW(folder + "\\digmask.png");
+    std::wstring rmPath = toW(folder + "\\resource_map.png");
     bool okWM = WritePngGray(wmPath.c_str(), m.Width, m.Height, watermask.data(),
                              (UINT)m.Width, GUID_WICPixelFormat8bppGray);
     bool okKM = WritePngGray(kmPath.c_str(), m.Width, m.Height, walkmask.data(),
                              (UINT)m.Width, GUID_WICPixelFormat8bppGray);
     bool okSM = WritePngGray(smPath.c_str(), m.Width, m.Height, slopemap.data(),
                              (UINT)m.Width, GUID_WICPixelFormat8bppGray);
+    bool okDM = WritePngGray(dmPath.c_str(), m.Width, m.Height, digmask.data(),
+                             (UINT)m.Width, GUID_WICPixelFormat8bppGray);
+    bool okRM = WritePngGray(rmPath.c_str(), m.Width, m.Height, resourceBgr.data(),
+                             (UINT)(m.Width * 3), GUID_WICPixelFormat24bppBGR);
 
     // Always use the baked colormap as the terrain diffuse. The 'File' combo selection
     // is only for the brush/library preview - using it as the terrain texture would tile
@@ -3068,7 +3109,7 @@ static void ExportMapPack()
         layerTextureJson += "\n    ],\n";
 
     std::vector<std::string> exportWarnings;
-    if (!okH || !okS || !okC || !okWM || !okKM || !okSM)
+    if (!okH || !okS || !okC || !okWM || !okKM || !okSM || !okDM || !okRM)
         exportWarnings.push_back("image-write-failed");
     if (exportedLayerTextureCount == 0)
         exportWarnings.push_back("no-layer-textures");
@@ -3104,6 +3145,9 @@ static void ExportMapPack()
         "    \"waterReflLerp\": " + std::to_string(g_WaterReflLerp) + ",\n"
         "    \"watermask\": \"watermask.png\",\n"
         "    \"walkmask\": \"walkmask.png\",\n"
+        "    \"digmask\": \"digmask.png\",\n"
+        "    \"resourceMap\": \"resource_map.png\",\n"
+        "    \"diggable\": { \"enabled\": true, \"mask\": \"digmask.png\", \"resourceMap\": \"resource_map.png\", \"blueChannel\": \"clay_sand\", \"greenChannel\": \"soil_roots\", \"redChannel\": \"stone_ore\" },\n"
         "    \"maxSlopeDeg\": 45.0\n"
         "  },\n"
         "  \"spawnPoint\": [" + std::to_string(spawnX) + ", " + std::to_string(spawnY) + ", " + std::to_string(spawnZ) + "],\n"
@@ -3148,13 +3192,44 @@ static void ExportMapPack()
         os << json;
     }
 
+    bool okVeg = true;
+    {
+        std::string vegJson = "{\n  \"placements\": [";
+        for (size_t i = 0; i < m.Objects.size(); ++i) {
+            const auto& obj = m.Objects[i];
+            if (i > 0)
+                vegJson += ",";
+            float rotDeg = obj.Rotation.y * (180.0f / XM_PI);
+            float scale = std::max(0.001f, obj.Scale.x);
+            vegJson += "\n    {\n";
+            vegJson += "      \"model\": \"" + jsonEscape(obj.Type) + "\",\n";
+            vegJson += "      \"position\": [" + std::to_string(obj.Position.x) + ", "
+                + std::to_string(obj.Position.y) + ", " + std::to_string(obj.Position.z) + "],\n";
+            vegJson += "      \"rotation\": " + std::to_string(rotDeg) + ",\n";
+            vegJson += "      \"scale\": " + std::to_string(scale) + ",\n";
+            vegJson += "      \"type\": \"" + std::string(SurvivalVegetationTypeFromModel(obj.Type)) + "\"\n";
+            vegJson += "    }";
+        }
+        vegJson += "\n  ]\n}\n";
+
+        std::ofstream os(folder + "\\vegetation.json");
+        if (os.is_open()) {
+            os << vegJson;
+        } else {
+            okVeg = false;
+        }
+    }
+
     std::string status = "Exported map folder: " + folder
         + "  (heightmap:" + (okH ? "ok" : "FAIL")
         + " splatmap:" + (okS ? "ok" : "FAIL")
         + " colormap:" + (okC ? "ok" : "FAIL")
         + " watermask:" + (okWM ? "ok" : "FAIL")
         + " walkmask:" + (okKM ? "ok" : "FAIL")
-        + " slopemap:" + (okSM ? "ok" : "FAIL");
+        + " slopemap:" + (okSM ? "ok" : "FAIL")
+        + " digmask:" + (okDM ? "ok" : "FAIL")
+        + " resources:" + (okRM ? "ok" : "FAIL")
+        + " vegetation:" + (okVeg ? "ok" : "FAIL");
     if (!warningSummary.empty()) {
         std::string visibleWarnings = warningSummary;
         if (visibleWarnings.size() > 180)
@@ -3247,6 +3322,860 @@ static void UpdateNewButton()
     EnableWindow(g_hBtnNew, has || g_SizeChosen ? TRUE : FALSE);
 }
 
+// ---- Co-op survival island generator ---------------------------------------
+// Preset 0 intentionally means "Random" in the UI. The resolved value is kept
+// deterministic for the selected seed so the same seed can be reproduced.
+static const char* SurvivalIslandPresetName(int preset)
+{
+    switch (preset) {
+    case 1: return "Lagoon";
+    case 2: return "Rocky";
+    case 3: return "Atoll";
+    case 4: return "Twin Cove";
+    default: return "Random";
+    }
+}
+
+static uint32_t IslandMakeSeedFromTick()
+{
+    uint32_t s = (uint32_t)GetTickCount();
+    s ^= (uint32_t)(uintptr_t)&s;
+    s ^= 0x9E3779B9u;
+    return s ? s : 0xA53A9D17u;
+}
+
+static uint32_t IslandHash(uint32_t x)
+{
+    x ^= x >> 16;
+    x *= 0x7FEB352Du;
+    x ^= x >> 15;
+    x *= 0x846CA68Bu;
+    x ^= x >> 16;
+    return x;
+}
+
+static float IslandRand01(uint32_t& state)
+{
+    state = state * 1664525u + 1013904223u;
+    return (IslandHash(state) & 0x00FFFFFFu) / 16777215.0f;
+}
+
+static float IslandSmoothstep(float a, float b, float x)
+{
+    float denom = b - a;
+    if (std::fabs(denom) < 1e-6f) return x < a ? 0.f : 1.f;
+    float t = std::clamp((x - a) / denom, 0.f, 1.f);
+    return t * t * (3.f - 2.f * t);
+}
+
+static float IslandLerp(float a, float b, float t)
+{
+    return a + (b - a) * t;
+}
+
+static float IslandHashGrid(int x, int y, uint32_t seed)
+{
+    uint32_t h = seed;
+    h ^= (uint32_t)x * 0x8DA6B343u;
+    h ^= (uint32_t)y * 0xD8163841u;
+    return (IslandHash(h) & 0x00FFFFFFu) / 16777215.0f;
+}
+
+static float IslandValueNoise(float x, float y, uint32_t seed)
+{
+    int x0 = (int)std::floor(x);
+    int y0 = (int)std::floor(y);
+    float fx = x - (float)x0;
+    float fy = y - (float)y0;
+    float sx = fx * fx * (3.f - 2.f * fx);
+    float sy = fy * fy * (3.f - 2.f * fy);
+
+    float a = IslandHashGrid(x0,     y0,     seed);
+    float b = IslandHashGrid(x0 + 1, y0,     seed);
+    float c = IslandHashGrid(x0,     y0 + 1, seed);
+    float d = IslandHashGrid(x0 + 1, y0 + 1, seed);
+    float ab = IslandLerp(a, b, sx);
+    float cd = IslandLerp(c, d, sx);
+    return IslandLerp(ab, cd, sy);
+}
+
+static float IslandFbm(float x, float y, uint32_t seed)
+{
+    float sum = 0.f;
+    float amp = 0.55f;
+    float norm = 0.f;
+    float freq = 1.f;
+    for (int i = 0; i < 5; ++i) {
+        sum += IslandValueNoise(x * freq, y * freq, seed + (uint32_t)i * 1013u) * amp;
+        norm += amp;
+        amp *= 0.5f;
+        freq *= 2.03f;
+    }
+    return norm > 0.f ? sum / norm : 0.f;
+}
+
+static float IslandBump(float x, float z, float cx, float cz, float rx, float rz)
+{
+    float dx = (x - cx) / std::max(0.001f, rx);
+    float dz = (z - cz) / std::max(0.001f, rz);
+    return std::exp(-(dx * dx + dz * dz));
+}
+
+static std::string IslandLowerCopy(std::string v)
+{
+    for (char& c : v)
+        c = (char)std::tolower((unsigned char)c);
+    return v;
+}
+
+static bool IslandFileExists(const std::string& path)
+{
+    DWORD a = GetFileAttributesA(path.c_str());
+    return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+static bool IslandDirectoryExists(const std::string& path)
+{
+    DWORD a = GetFileAttributesA(path.c_str());
+    return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+static std::string IslandRendererAssetsDir()
+{
+    std::string tex = g_TextureDir;
+    for (char& c : tex)
+        if (c == '/') c = '\\';
+
+    std::string low = IslandLowerCopy(tex);
+    const std::string suffix = "\\textures\\ground";
+    size_t pos = low.rfind(suffix);
+    if (pos != std::string::npos)
+        return tex.substr(0, pos);
+
+    char exe[MAX_PATH]; GetModuleFileNameA(nullptr, exe, MAX_PATH);
+    std::string probe = exe;
+    size_t slash = probe.find_last_of("\\/");
+    if (slash != std::string::npos) probe.resize(slash);
+    for (int i = 0; i < 8; ++i) {
+        std::string cand = probe + "\\Homec.Renderer\\assets";
+        if (IslandDirectoryExists(cand))
+            return cand;
+        size_t pp = probe.find_last_of("\\/");
+        if (pp == std::string::npos) break;
+        probe.resize(pp);
+    }
+    return {};
+}
+
+static int IslandResolvePreset(int presetSel, uint32_t seed)
+{
+    if (presetSel >= 1 && presetSel <= 4) return presetSel;
+    return 1 + (int)(IslandHash(seed ^ 0x51C2A375u) % 4u);
+}
+
+static float IslandSlopeAt(const TG::TerrainMap& m, int x, int y)
+{
+    int x0 = std::max(0, x - 1);
+    int x1 = std::min(m.Width - 1, x + 1);
+    int y0 = std::max(0, y - 1);
+    int y1 = std::min(m.Height - 1, y + 1);
+    float dx = m.Heightmap[(size_t)y * m.Width + x1] - m.Heightmap[(size_t)y * m.Width + x0];
+    float dz = m.Heightmap[(size_t)y1 * m.Width + x] - m.Heightmap[(size_t)y0 * m.Width + x];
+    float denom = std::max(0.05f, m.CellSize * 2.f);
+    return std::sqrt(dx * dx + dz * dz) / denom;
+}
+
+static void SmoothSurvivalIslandHeights(TG::TerrainMap& m, int iterations)
+{
+    if (m.Width < 3 || m.Height < 3 || m.Heightmap.empty()) return;
+    std::vector<float> tmp(m.Heightmap.size());
+    for (int it = 0; it < iterations; ++it) {
+        tmp = m.Heightmap;
+        for (int y = 1; y < m.Height - 1; ++y) {
+            for (int x = 1; x < m.Width - 1; ++x) {
+                size_t i = (size_t)y * m.Width + x;
+                float h = m.Heightmap[i];
+                float avg =
+                    m.Heightmap[i] * 4.f +
+                    m.Heightmap[i - 1] + m.Heightmap[i + 1] +
+                    m.Heightmap[i - m.Width] + m.Heightmap[i + m.Width] +
+                    m.Heightmap[i - m.Width - 1] + m.Heightmap[i - m.Width + 1] +
+                    m.Heightmap[i + m.Width - 1] + m.Heightmap[i + m.Width + 1];
+                avg /= 12.f;
+                float blend = (h < g_WaterLevel) ? 0.18f : 0.34f;
+                tmp[i] = IslandLerp(h, avg, blend);
+            }
+        }
+        m.Heightmap.swap(tmp);
+    }
+}
+
+static void SetSurvivalIslandSplatWeight(int layer, size_t pixel, uint8_t value)
+{
+    if (layer < 0 || layer >= kMaxLayers || g_GrassMask.empty()) return;
+    const size_t sliceBytes = (size_t)g_GrassW * g_GrassH * 4;
+    g_GrassMask[(layer / 4) * sliceBytes + pixel * 4 + (layer % 4)] = value;
+}
+
+static void PaintSurvivalIslandSplat(const TG::TerrainMap& m)
+{
+    g_GrassW = m.Width;
+    g_GrassH = m.Height;
+    g_GrassMask.assign((size_t)m.Width * m.Height * kSplatCount * 4, 0);
+
+    for (int y = 0; y < m.Height; ++y) {
+        for (int x = 0; x < m.Width; ++x) {
+            size_t pixel = (size_t)y * m.Width + x;
+            float h = m.Heightmap[pixel];
+            float slope = IslandSlopeAt(m, x, y);
+
+            float wet  = IslandSmoothstep(g_WaterLevel - 0.15f, g_WaterLevel + 0.45f, h) *
+                         (1.f - IslandSmoothstep(g_WaterLevel + 0.45f, g_WaterLevel + 1.10f, h));
+            float sand = IslandSmoothstep(g_WaterLevel + 0.10f, g_WaterLevel + 0.55f, h) *
+                         (1.f - IslandSmoothstep(g_WaterLevel + 0.95f, g_WaterLevel + 2.30f, h));
+            float rock = std::max(IslandSmoothstep(0.35f, 1.25f, slope),
+                                  IslandSmoothstep(g_WaterLevel + 8.0f, g_WaterLevel + 16.0f, h));
+            wet  = std::clamp(wet,  0.f, 0.55f);
+            sand = std::clamp(sand, 0.f, 0.85f);
+            rock = std::clamp(rock, 0.f, 0.95f);
+
+            float grass = std::max(0.f, 1.f - sand - rock - wet);
+            float sum = std::max(0.001f, grass + sand + rock + wet);
+            grass /= sum; sand /= sum; rock /= sum; wet /= sum;
+
+            SetSurvivalIslandSplatWeight(0, pixel, (uint8_t)std::clamp(grass * 255.f, 0.f, 255.f));
+            SetSurvivalIslandSplatWeight(1, pixel, (uint8_t)std::clamp(sand  * 255.f, 0.f, 255.f));
+            SetSurvivalIslandSplatWeight(2, pixel, (uint8_t)std::clamp(rock  * 255.f, 0.f, 255.f));
+            SetSurvivalIslandSplatWeight(3, pixel, (uint8_t)std::clamp(wet   * 255.f, 0.f, 255.f));
+        }
+    }
+
+    GrassDirtyClear();
+    g_SplatLocked = false;
+    g_ExternalSplatPath.clear();
+}
+
+static bool AssignSurvivalIslandTextureLayer(int layer,
+                                             const std::vector<const char*>& candidates,
+                                             float tile)
+{
+    if (layer < 0 || layer >= kMaxLayers || g_TextureDir.empty())
+        return false;
+
+    for (const char* file : candidates) {
+        const std::string fullPath = g_TextureDir + "\\" + file;
+        if (!IslandFileExists(fullPath))
+            continue;
+        if (!LoadLayerTextureBGRA8(fullPath, layer))
+            continue;
+
+        g_LayerFile[layer] = file;
+        g_LayerHasTex[layer] = true;
+        g_LayerTile[layer] = tile;
+        if (g_hTexSlotCombo) {
+            std::string label = std::to_string(layer) + ": " + g_LayerFile[layer];
+            SendMessageA(g_hTexSlotCombo, CB_DELETESTRING, layer, 0);
+            SendMessageA(g_hTexSlotCombo, CB_INSERTSTRING, layer, (LPARAM)label.c_str());
+        }
+        return true;
+    }
+
+    return false;
+}
+
+static void AutoAssignSurvivalIslandTextures()
+{
+    // Layer layout: 0 inland grass, 1 dry beach sand, 2 rock/cliff, 3 wet shore/dirt.
+    AssignSurvivalIslandTextureLayer(0, {
+        "Grass_Dirt_Blend_01.png",
+        "Grass_Field_01.png",
+        "Dry_Grass_Dirt_01.png",
+        "field_ground.png",
+    }, 28.f);
+    AssignSurvivalIslandTextureLayer(1, {
+        "terrain_sand_ripple_01.png",
+        "terrain_dune_sparse_grass_01.png",
+        "terrain_beach_wet_sand_01.png",
+    }, 22.f);
+    AssignSurvivalIslandTextureLayer(2, {
+        "terrain_rocky_beach_01.png",
+        "Rocky_Soil_01.png",
+        "mossy_rock_ground_01.png",
+        "forest_rocky_floor_01.png",
+    }, 18.f);
+    AssignSurvivalIslandTextureLayer(3, {
+        "terrain_beach_wet_sand_01.png",
+        "Road_Dirt_01.png",
+        "Dark_Gravel_Dirt_01.png",
+    }, 18.f);
+
+    if (g_hTexSlotCombo)
+        SendMessageA(g_hTexSlotCombo, CB_SETCURSEL, std::clamp(g_ActiveLayer, 0, kMaxLayers - 1), 0);
+}
+
+static const char* SurvivalVegetationTypeFromModel(const std::string& model)
+{
+    std::string low = IslandLowerCopy(model);
+    if (low.find("bushes/") == 0 || low.find("bushes\\") == 0) return "bush";
+    if (low.find("trees/") == 0 || low.find("trees\\") == 0) return "tree";
+    if (low.find("rocks/") == 0 || low.find("rocks\\") == 0) return "rock";
+    return "decoration";
+}
+
+static bool SurvivalObjectAssetExists(const std::string& modelRel)
+{
+    std::string assets = IslandRendererAssetsDir();
+    if (assets.empty())
+        return false;
+    return IslandFileExists(assets + "\\Objects\\" + modelRel);
+}
+
+static std::string PickExistingSurvivalAsset(const std::vector<const char*>& candidates, uint32_t& rng)
+{
+    std::vector<std::string> existing;
+    for (const char* rel : candidates) {
+        if (SurvivalObjectAssetExists(rel))
+            existing.emplace_back(rel);
+    }
+    if (existing.empty())
+        return {};
+    int idx = (int)(IslandRand01(rng) * (float)existing.size());
+    idx = std::clamp(idx, 0, (int)existing.size() - 1);
+    return existing[(size_t)idx];
+}
+
+static bool CanPlaceSurvivalObject(const std::vector<DirectX::XMFLOAT2>& used,
+                                   float x,
+                                   float z,
+                                   float minDist)
+{
+    const float minDist2 = minDist * minDist;
+    for (const auto& p : used) {
+        float dx = p.x - x;
+        float dz = p.y - z;
+        if (dx * dx + dz * dz < minDist2)
+            return false;
+    }
+    return true;
+}
+
+static void AddSurvivalObject(TG::TerrainMap& m,
+                              const std::string& modelRel,
+                              float worldX,
+                              float worldY,
+                              float worldZ,
+                              float yawRad,
+                              float scale)
+{
+    if (modelRel.empty())
+        return;
+    TG::PlacedObject obj;
+    obj.Type = modelRel;
+    obj.Position = { worldX, worldY, worldZ };
+    obj.Rotation = { 0.f, yawRad, 0.f };
+    obj.Scale = { scale, scale, scale };
+    m.Objects.push_back(obj);
+}
+
+static float SurvivalScaleJitter(uint32_t& rng, float lo = 0.92f, float hi = 1.12f)
+{
+    return lo + (hi - lo) * IslandRand01(rng);
+}
+
+static float SurvivalPlayerScaleRatio()
+{
+    // Keep generated props proportional if the editor player preview scale is
+    // changed. Default 0.02 is the current Homec hunter reference scale.
+    return std::clamp(g_PlayerScale / 0.02f, 0.70f, 1.35f);
+}
+
+static float SurvivalBaseScaleForModel(const std::string& modelRel, const char* kind)
+{
+    std::string low = IslandLowerCopy(modelRel);
+    if (strcmp(kind, "tree") == 0) {
+        if (low.find("curved_palm") != std::string::npos) return 0.050f;
+        if (low.find("tall_palm") != std::string::npos) return 0.054f;
+        if (low.find("compact_broadleaf") != std::string::npos) return 0.038f;
+        if (low.find("dense_canopy") != std::string::npos) return 0.035f;
+        if (low.find("small_broadleaf") != std::string::npos) return 0.033f;
+        if (low.find("ancient_olive") != std::string::npos) return 0.034f;
+        if (low.find("young_pine") != std::string::npos) return 0.039f;
+        return 0.036f;
+    }
+    if (strcmp(kind, "bush") == 0) {
+        if (low.find("bushsmall") != std::string::npos) return 0.018f;
+        if (low.find("bushmedium") != std::string::npos) return 0.024f;
+        if (low.find("bushbig") != std::string::npos) return 0.031f;
+        if (low.find("bushcone") != std::string::npos) return 0.024f;
+        return 0.023f;
+    }
+    if (strcmp(kind, "rock") == 0) {
+        // These FBX rock assets are already large in world space. Keep survival
+        // generator placements in small prop/boulder territory; large cliffs
+        // should come from terrain height, not one gigantic mesh.
+        if (low.find("rock_001") != std::string::npos) return 0.030f;
+        if (low.find("rock_002") != std::string::npos) return 0.027f;
+        if (low.find("rock_003") != std::string::npos) return 0.032f;
+        if (low.find("rock_004") != std::string::npos) return 0.030f;
+        if (low.find("rock_005") != std::string::npos) return 0.026f;
+        if (low.find("rock_006") != std::string::npos) return 0.026f;
+        if (low.find("rock_009") != std::string::npos) return 0.055f;
+        if (low.find("rock_011") != std::string::npos) return 0.032f;
+        if (low.find("rock_012") != std::string::npos) return 0.050f;
+        if (low.find("rock_017") != std::string::npos) return 0.052f;
+        return 0.035f;
+    }
+    if (strcmp(kind, "log") == 0) {
+        if (low.find("fallen_tree") != std::string::npos) return 0.027f;
+        if (low.find("dead_tree") != std::string::npos) return 0.030f;
+        return 0.022f;
+    }
+    return 0.02f;
+}
+
+static float SurvivalObjectScaleForModel(const std::string& modelRel,
+                                         const char* kind,
+                                         uint32_t& rng)
+{
+    float jitter = 1.0f;
+    if (strcmp(kind, "tree") == 0) jitter = SurvivalScaleJitter(rng, 0.90f, 1.16f);
+    else if (strcmp(kind, "bush") == 0) jitter = SurvivalScaleJitter(rng, 0.85f, 1.22f);
+    else if (strcmp(kind, "rock") == 0) jitter = SurvivalScaleJitter(rng, 0.72f, 1.18f);
+    else if (strcmp(kind, "log") == 0)  jitter = SurvivalScaleJitter(rng, 0.82f, 1.10f);
+    float scale = SurvivalBaseScaleForModel(modelRel, kind) * SurvivalPlayerScaleRatio() * jitter;
+    if (strcmp(kind, "rock") == 0)
+        scale = std::clamp(scale, 0.014f, 0.085f);
+    return scale;
+}
+
+static void PlaceSurvivalIslandSpawn(const TG::TerrainMap& m)
+{
+    float bestScore = 1e30f;
+    int bestX = m.Width / 2;
+    int bestY = m.Height / 2;
+    const float targetX = 0.48f;
+    const float targetY = 0.58f;
+
+    for (int y = 2; y < m.Height - 2; y += 2) {
+        float fy = (m.Height > 1) ? (float)y / (m.Height - 1) : 0.5f;
+        for (int x = 2; x < m.Width - 2; x += 2) {
+            float h = m.Heightmap[(size_t)y * m.Width + x];
+            if (h < g_WaterLevel + 0.85f || h > g_WaterLevel + 8.5f) continue;
+            float slope = IslandSlopeAt(m, x, y);
+            if (slope > 0.45f) continue;
+
+            float fx = (m.Width > 1) ? (float)x / (m.Width - 1) : 0.5f;
+            float dx = fx - targetX;
+            float dy = fy - targetY;
+            float centreDx = fx - 0.5f;
+            float centreDy = fy - 0.5f;
+            float centreDist = std::sqrt(centreDx * centreDx + centreDy * centreDy);
+            if (centreDist > 0.42f) continue;
+
+            float score = dx * dx + dy * dy + slope * 0.35f +
+                          std::fabs(h - (g_WaterLevel + 2.2f)) * 0.035f;
+            if (score < bestScore) {
+                bestScore = score;
+                bestX = x;
+                bestY = y;
+            }
+        }
+    }
+
+    g_SpawnSX = std::clamp(bestX, 0, m.Width - 1);
+    g_SpawnSZ = std::clamp(bestY, 0, m.Height - 1);
+    g_SpawnGroundY = m.Heightmap[(size_t)g_SpawnSZ * m.Width + g_SpawnSX];
+    g_HasSpawnPoint = true;
+    g_SetSpawnMode = false;
+}
+
+static void PopulateSurvivalIslandObjects(TG::TerrainMap& m,
+                                          uint32_t seed,
+                                          int preset,
+                                          int worldW,
+                                          int worldH)
+{
+    m.Objects.clear();
+
+    uint32_t rng = seed ^ 0x64E9A73Bu;
+    const float halfW = (m.Width  - 1) * m.CellSize * 0.5f;
+    const float halfH = (m.Height - 1) * m.CellSize * 0.5f;
+    const float rawAreaScale = (worldW * worldH) / (2048.f * 2048.f);
+    const float densityScale = std::clamp(std::pow(std::max(0.01f, rawAreaScale), 0.82f), 0.22f, 2.40f);
+    const int treeTarget = std::clamp((int)(125.f * densityScale), 28, 300);
+    const int bushTarget = std::clamp((int)(180.f * densityScale), 42, 430);
+    const int rockTarget = std::clamp((int)(95.f  * densityScale), 26, 240);
+    const int logTarget  = std::clamp((int)(18.f  * densityScale), 5, 44);
+
+    const std::vector<const char*> treeModels = {
+        "trees/Curved_Palm_Tree_01.fbx",
+        "trees/Tall_Palm_Tree_01.fbx",
+        "trees/Compact_Broadleaf_Tree_01.fbx",
+        "trees/Dense_Canopy_Tree_01.fbx",
+        "trees/Small_Broadleaf_Tree_01.fbx",
+        "trees/Ancient_Olive_Tree_01.fbx",
+        "trees/Young_Pine_Tree_01.fbx",
+    };
+    const std::vector<const char*> bushModels = {
+        "bushes/BushSmall/BushSmall1.fbx",
+        "bushes/BushSmall/BushSmall2.fbx",
+        "bushes/BushMedium/BushMed1.fbx",
+        "bushes/BushMedium/BushMed2.fbx",
+        "bushes/BushBig/BushBig1.fbx",
+        "bushes/BushCone/BushCone1.fbx",
+    };
+    const std::vector<const char*> rockModels = {
+        "rocks/Rock_001.fbx", "rocks/Rock_002.fbx", "rocks/Rock_003.fbx",
+        "rocks/Rock_004.fbx", "rocks/Rock_005.fbx", "rocks/Rock_006.fbx",
+        "rocks/Rock_009.fbx", "rocks/Rock_011.fbx", "rocks/Rock_012.fbx",
+        "rocks/Rock_017.fbx",
+    };
+    const std::vector<const char*> logModels = {
+        "trees/log_01.fbx",
+        "trees/fallen_tree.fbx",
+        "trees/dead_tree_1.fbx",
+        "trees/Dead_Branch_Tree_01.fbx",
+    };
+
+    std::vector<DirectX::XMFLOAT2> usedTrees;
+    std::vector<DirectX::XMFLOAT2> usedBushes;
+    std::vector<DirectX::XMFLOAT2> usedRocks;
+
+    auto sampleCandidate = [&](int& sx, int& sy, float& h, float& slope,
+                               float& worldX, float& worldZ) {
+        sx = 2 + (int)(IslandRand01(rng) * (float)std::max(1, m.Width - 4));
+        sy = 2 + (int)(IslandRand01(rng) * (float)std::max(1, m.Height - 4));
+        sx = std::clamp(sx, 2, m.Width - 3);
+        sy = std::clamp(sy, 2, m.Height - 3);
+        h = m.Heightmap[(size_t)sy * m.Width + sx];
+        slope = IslandSlopeAt(m, sx, sy);
+        worldX = sx * m.CellSize - halfW;
+        worldZ = sy * m.CellSize - halfH;
+    };
+
+    auto farFromSpawn = [&](float worldX, float worldZ, float minDist) {
+        if (!g_HasSpawnPoint)
+            return true;
+        float spawnX = g_SpawnSX * m.CellSize - halfW;
+        float spawnZ = g_SpawnSZ * m.CellSize - halfH;
+        float dx = worldX - spawnX;
+        float dz = worldZ - spawnZ;
+        return dx * dx + dz * dz >= minDist * minDist;
+    };
+
+    auto addMany = [&](int target, const char* kind) {
+        int placed = 0;
+        int attempts = target * 45;
+        for (int a = 0; a < attempts && placed < target; ++a) {
+            int sx, sy;
+            float h, slope, wx, wz;
+            sampleCandidate(sx, sy, h, slope, wx, wz);
+            if (h < g_WaterLevel + 0.55f)
+                continue;
+
+            float fx = (m.Width  > 1) ? (float)sx / (m.Width  - 1) : 0.5f;
+            float fy = (m.Height > 1) ? (float)sy / (m.Height - 1) : 0.5f;
+            float dx = fx - 0.5f;
+            float dy = fy - 0.5f;
+            float centerDist = std::sqrt(dx * dx + dy * dy);
+            float forest = IslandFbm(fx * 8.0f + 13.7f, fy * 8.0f - 8.2f, seed + 701u);
+            float coastBand = 1.f - IslandSmoothstep(g_WaterLevel + 1.0f, g_WaterLevel + 4.2f, h);
+            float yaw = IslandRand01(rng) * XM_2PI;
+
+            if (strcmp(kind, "tree") == 0) {
+                if (h < g_WaterLevel + 1.45f || h > g_WaterLevel + 17.0f || slope > 0.34f)
+                    continue;
+                if (forest < (preset == 3 ? 0.54f : 0.42f))
+                    continue;
+                if (!farFromSpawn(wx, wz, 58.f) || !CanPlaceSurvivalObject(usedTrees, wx, wz, 24.f))
+                    continue;
+                std::string model = PickExistingSurvivalAsset(treeModels, rng);
+                float scale = SurvivalObjectScaleForModel(model, "tree", rng);
+                AddSurvivalObject(m, model, wx, h, wz, yaw, scale);
+                usedTrees.push_back({ wx, wz });
+                ++placed;
+            } else if (strcmp(kind, "bush") == 0) {
+                if (h < g_WaterLevel + 0.95f || h > g_WaterLevel + 12.5f || slope > 0.46f)
+                    continue;
+                if (forest < 0.30f && coastBand < 0.35f)
+                    continue;
+                if (!farFromSpawn(wx, wz, 34.f) || !CanPlaceSurvivalObject(usedBushes, wx, wz, 9.0f))
+                    continue;
+                std::string model = PickExistingSurvivalAsset(bushModels, rng);
+                float scale = SurvivalObjectScaleForModel(model, "bush", rng);
+                AddSurvivalObject(m, model, wx, h, wz, yaw, scale);
+                usedBushes.push_back({ wx, wz });
+                ++placed;
+            } else if (strcmp(kind, "rock") == 0) {
+                if (h < g_WaterLevel + 0.35f || h > g_WaterLevel + 22.0f || slope > 0.82f)
+                    continue;
+                float rockyChance = std::max(coastBand, IslandSmoothstep(0.22f, 0.64f, slope));
+                if (rockyChance < 0.28f && centerDist < 0.25f)
+                    continue;
+                if (!farFromSpawn(wx, wz, 28.f) || !CanPlaceSurvivalObject(usedRocks, wx, wz, 14.f))
+                    continue;
+                std::string model = PickExistingSurvivalAsset(rockModels, rng);
+                float scale = SurvivalObjectScaleForModel(model, "rock", rng);
+                AddSurvivalObject(m, model, wx, h + 0.02f, wz, yaw, scale);
+                usedRocks.push_back({ wx, wz });
+                ++placed;
+            } else {
+                if (h < g_WaterLevel + 0.85f || h > g_WaterLevel + 8.0f || slope > 0.38f)
+                    continue;
+                if (!farFromSpawn(wx, wz, 40.f) || !CanPlaceSurvivalObject(usedTrees, wx, wz, 16.f))
+                    continue;
+                std::string model = PickExistingSurvivalAsset(logModels, rng);
+                float scale = SurvivalObjectScaleForModel(model, "log", rng);
+                AddSurvivalObject(m, model, wx, h + 0.02f, wz, yaw, scale);
+                usedTrees.push_back({ wx, wz });
+                ++placed;
+            }
+        }
+    };
+
+    addMany(treeTarget, "tree");
+    addMany(bushTarget, "bush");
+    addMany(rockTarget, "rock");
+    addMany(logTarget,  "log");
+}
+
+struct SurvivalReliefFeature
+{
+    float cx, cz;
+    float rx, rz;
+    float amount;
+    float step;
+    int mode; // 0 hill, 1 dig basin, 2 terraced shelf
+};
+
+static void ApplySurvivalIslandGameplayRelief(TG::TerrainMap& m,
+                                              uint32_t seed,
+                                              int preset,
+                                              int worldW,
+                                              int worldH)
+{
+    if (m.Width < 3 || m.Height < 3 || m.Heightmap.empty())
+        return;
+
+    uint32_t rng = seed ^ 0xC411ED5u;
+    const float longSide = (float)std::max(worldW, worldH);
+    const float reliefScale = std::clamp(std::pow(std::max(0.20f, longSide / 2048.0f), 0.22f),
+                                         0.82f, 1.26f);
+    const float rockyBoost = (preset == 2) ? 1.28f : 1.0f;
+    std::vector<SurvivalReliefFeature> features;
+
+    auto addFeature = [&](int mode, float minR, float maxR, float amountLo, float amountHi) {
+        const float ang = IslandRand01(rng) * XM_2PI;
+        const float r = minR + (maxR - minR) * IslandRand01(rng);
+        SurvivalReliefFeature f{};
+        f.cx = std::cos(ang) * r;
+        f.cz = std::sin(ang) * r;
+        f.rx = 0.13f + IslandRand01(rng) * 0.18f;
+        f.rz = 0.10f + IslandRand01(rng) * 0.16f;
+        f.amount = (amountLo + (amountHi - amountLo) * IslandRand01(rng)) * reliefScale;
+        f.step = (0.65f + IslandRand01(rng) * 0.55f) * reliefScale;
+        f.mode = mode;
+        features.push_back(f);
+    };
+
+    const int hillCount = (preset == 2) ? 6 : 4;
+    const int basinCount = (preset == 3) ? 2 : 4;
+    const int shelfCount = (preset == 2) ? 4 : 3;
+    for (int i = 0; i < hillCount; ++i)
+        addFeature(0, 0.06f, 0.42f, 1.25f, 3.85f * rockyBoost);
+    for (int i = 0; i < basinCount; ++i)
+        addFeature(1, 0.15f, 0.48f, 0.80f, 2.10f);
+    for (int i = 0; i < shelfCount; ++i)
+        addFeature(2, 0.08f, 0.38f, 0.75f, 1.80f * rockyBoost);
+
+    const float ridgeDir = IslandRand01(rng) * XM_2PI;
+    const float ridgeC = std::cos(ridgeDir);
+    const float ridgeS = std::sin(ridgeDir);
+    const float ridgeWidth = (preset == 2) ? 0.020f : 0.034f;
+    const float ridgePower = ((preset == 2) ? 5.4f : 3.6f) * reliefScale;
+
+    for (int y = 0; y < m.Height; ++y) {
+        float nz = (m.Height > 1) ? ((float)y / (m.Height - 1) - 0.5f) * 2.f : 0.f;
+        for (int x = 0; x < m.Width; ++x) {
+            float nx = (m.Width > 1) ? ((float)x / (m.Width - 1) - 0.5f) * 2.f : 0.f;
+            float dist = std::sqrt(nx * nx + nz * nz);
+            size_t idx = (size_t)y * m.Width + x;
+            float h = m.Heightmap[idx];
+            if (h < g_WaterLevel + 0.10f)
+                continue;
+
+            const float coastProtect = IslandSmoothstep(0.72f, 0.38f, dist);
+            const float inland = IslandSmoothstep(g_WaterLevel + 0.75f, g_WaterLevel + 7.2f, h) *
+                                 coastProtect;
+            if (inland <= 0.001f)
+                continue;
+
+            const float along = nx * ridgeC + nz * ridgeS;
+            const float across = -nx * ridgeS + nz * ridgeC;
+            float mainRidge = std::exp(-(across * across) / ridgeWidth) *
+                              IslandSmoothstep(-0.62f, 0.56f, along) * inland;
+            float brokenRidge = IslandFbm(nx * 4.2f + 19.0f, nz * 4.2f - 7.0f, seed + 0x501u);
+            h += mainRidge * ridgePower * (0.60f + brokenRidge * 0.55f);
+
+            const float wrinkle = IslandFbm(nx * 7.4f - 3.0f, nz * 7.4f + 9.0f, seed + 0x721u) - 0.5f;
+            const float valley = IslandFbm(nx * 2.2f + 31.0f, nz * 2.2f - 22.0f, seed + 0xA91u);
+            h += wrinkle * 1.25f * inland * reliefScale;
+            h -= IslandSmoothstep(0.22f, 0.62f, valley) * 0.70f * inland * reliefScale;
+
+            for (const auto& f : features) {
+                const float bump = IslandBump(nx, nz, f.cx, f.cz, f.rx, f.rz) * inland;
+                if (bump <= 0.001f)
+                    continue;
+
+                if (f.mode == 0) {
+                    h += bump * f.amount;
+                } else if (f.mode == 1) {
+                    const float floorH = g_WaterLevel + 0.82f + f.step * 0.35f;
+                    const float lowered = std::max(floorH, h - f.amount);
+                    h = IslandLerp(h, lowered, std::clamp(bump * 0.82f, 0.f, 0.88f));
+                } else {
+                    const float base = g_WaterLevel + 2.0f;
+                    const float terraced = base + std::floor((h - base) / std::max(0.25f, f.step) + 0.5f) * f.step;
+                    h = IslandLerp(h, terraced, std::clamp(bump * 0.55f, 0.f, 0.55f));
+                    h += bump * f.amount * 0.32f;
+                }
+            }
+
+            const float high = IslandSmoothstep(g_WaterLevel + 5.5f, g_WaterLevel + 15.0f, h) *
+                               coastProtect;
+            if (high > 0.001f) {
+                const float terraceNoise = IslandFbm(nx * 3.1f + 5.0f, nz * 3.1f - 12.0f, seed + 0xD33u);
+                const float mask = IslandSmoothstep(0.48f, 0.82f, terraceNoise) * high;
+                const float step = 1.15f * reliefScale;
+                const float base = g_WaterLevel + 3.0f;
+                const float terraced = base + std::floor((h - base) / step + 0.5f) * step;
+                h = IslandLerp(h, terraced, std::clamp(mask * 0.28f, 0.f, 0.32f));
+            }
+
+            m.Heightmap[idx] = std::clamp(h, g_WaterLevel - 5.5f, g_WaterLevel + 34.0f * reliefScale);
+        }
+    }
+}
+
+static bool CreateSurvivalIslandMap(const std::string& rawName,
+                                    int worldW,
+                                    int worldH,
+                                    int gridN,
+                                    uint32_t seed,
+                                    int presetSel)
+{
+    if (gridN < 33) gridN = 33;
+    worldW = std::clamp(worldW, 64, 4096);
+    worldH = std::clamp(worldH, 64, 4096);
+    seed = seed ? seed : IslandMakeSeedFromTick();
+    int preset = IslandResolvePreset(presetSel, seed);
+
+    const int W = gridN;
+    const int H = gridN;
+    const float csX = (float)worldW / std::max(1, gridN - 1);
+    const float csZ = (float)worldH / std::max(1, gridN - 1);
+    const float cellSize = (csX + csZ) * 0.5f;
+    std::string name = rawName.empty() ? "CoopIsland" : rawName;
+
+    g_WaterLevel = 0.55f;
+    g_Gen.NewMap(name, W, H, cellSize, g_WaterLevel - 3.0f);
+    auto& m = g_Gen.GetCurrentMapMutable();
+    g_Undo.clear();
+
+    uint32_t rng = seed ^ 0xBADC0DEu;
+    const float phaseA = IslandRand01(rng) * XM_2PI;
+    const float phaseB = IslandRand01(rng) * XM_2PI;
+    float radiusBase = 0.67f + (IslandRand01(rng) - 0.5f) * 0.06f;
+    if (preset == 2) radiusBase -= 0.02f;
+    if (preset == 3) radiusBase += 0.05f;
+    if (preset == 4) radiusBase += 0.02f;
+
+    const float ridgeDir = IslandRand01(rng) * XM_2PI;
+    const float ridgeC = std::cos(ridgeDir);
+    const float ridgeS = std::sin(ridgeDir);
+
+    for (int y = 0; y < H; ++y) {
+        float vz = (H > 1) ? ((float)y / (H - 1) - 0.5f) * 2.f : 0.f;
+        for (int x = 0; x < W; ++x) {
+            float vx = (W > 1) ? ((float)x / (W - 1) - 0.5f) * 2.f : 0.f;
+            float dist = std::sqrt(vx * vx + vz * vz);
+            float angle = std::atan2(vz, vx);
+
+            float edgeNoise = (IslandFbm(std::cos(angle) * 2.4f + 12.7f,
+                                         std::sin(angle) * 2.4f - 4.2f,
+                                         seed + 17u) - 0.5f) * 0.18f;
+            edgeNoise += std::sin(angle * 3.f + phaseA) * 0.035f;
+            edgeNoise += std::sin(angle * 5.f + phaseB) * 0.024f;
+            if (preset == 4) edgeNoise += std::cos(angle * 2.f - phaseA) * 0.055f;
+
+            float radius = radiusBase + edgeNoise;
+            float land = IslandSmoothstep(radius + 0.075f, radius - 0.060f, dist);
+            float inland = IslandSmoothstep(radius - 0.045f, radius - 0.34f, dist);
+
+            float seabed = g_WaterLevel - 2.0f -
+                3.2f * IslandSmoothstep(radius + 0.04f, 1.35f, dist);
+            float broad = IslandFbm(vx * 2.7f + 41.f, vz * 2.7f - 29.f, seed + 101u);
+            float detail = IslandFbm(vx * 13.5f - 7.f, vz * 13.5f + 3.f, seed + 211u) - 0.5f;
+            float hills = std::pow(std::max(0.f, inland), 1.30f) *
+                          std::pow(std::max(0.f, broad), 1.65f) * 8.5f;
+            float landHeight = g_WaterLevel + 0.22f + inland * 2.7f + hills + detail * 0.55f;
+
+            if (preset == 1) {
+                float lagoon = IslandBump(vx, vz, -0.12f, 0.08f, 0.30f, 0.22f);
+                float southCove = IslandBump(vx, vz, 0.02f, 0.63f, 0.22f, 0.18f);
+                landHeight = IslandLerp(landHeight, g_WaterLevel - 0.45f, lagoon * 0.82f * land);
+                landHeight = IslandLerp(landHeight, g_WaterLevel + 0.10f, southCove * 0.55f * land);
+            } else if (preset == 2) {
+                float along = vx * ridgeC + vz * ridgeS;
+                float across = -vx * ridgeS + vz * ridgeC;
+                float ridge = std::exp(-(across * across) / 0.030f) *
+                              IslandSmoothstep(-0.65f, 0.50f, along) * inland;
+                landHeight += ridge * 8.0f + hills * 0.35f;
+            } else if (preset == 3) {
+                float centerLagoon = IslandSmoothstep(0.38f, 0.14f, dist);
+                float ring = std::exp(-((dist - 0.52f) * (dist - 0.52f)) / 0.018f);
+                landHeight = IslandLerp(landHeight, g_WaterLevel - 0.35f, centerLagoon * 0.88f * land);
+                landHeight += ring * 2.4f * land;
+            } else if (preset == 4) {
+                float lobeA = IslandBump(vx, vz, -0.30f, -0.03f, 0.34f, 0.42f);
+                float lobeB = IslandBump(vx, vz,  0.31f,  0.08f, 0.35f, 0.40f);
+                float coveA = IslandBump(vx, vz, -0.68f,  0.18f, 0.18f, 0.26f);
+                float coveB = IslandBump(vx, vz,  0.70f, -0.14f, 0.18f, 0.24f);
+                landHeight += (lobeA + lobeB) * 1.05f * inland;
+                landHeight = IslandLerp(landHeight, g_WaterLevel + 0.05f, (coveA + coveB) * 0.42f * land);
+            }
+
+            float h = IslandLerp(seabed, landHeight, land);
+            h = std::clamp(h, g_WaterLevel - 5.5f, g_WaterLevel + 30.0f);
+            m.Heightmap[(size_t)y * W + x] = h;
+        }
+    }
+
+    SmoothSurvivalIslandHeights(m, preset == 2 ? 1 : 2);
+    ApplySurvivalIslandGameplayRelief(m, seed, preset, worldW, worldH);
+    SmoothSurvivalIslandHeights(m, 1);
+    g_Gen.ClampHeightRect(0, 0, W - 1, H - 1);
+    g_Gen.MarkRegionDirty(0, 0, W - 1, H - 1);
+    g_Gen.MarkUnsaved();
+
+    PlaceSurvivalIslandSpawn(m);
+    PaintSurvivalIslandSplat(m);
+    AutoAssignSurvivalIslandTextures();
+    PopulateSurvivalIslandObjects(m, seed, preset, worldW, worldH);
+
+    g_GR.UploadFullHeightmap(m);
+    g_GR.EnsureSplat(W, H);
+    g_GR.UploadFullSplat();
+    ResetCamera();
+
+    char msg[240];
+    sprintf_s(msg, "Co-op survival island: %s  |  seed %u  |  objects %zu  |  %dm x %dm  |  grid %dx%d",
+              SurvivalIslandPresetName(preset), seed, m.Objects.size(), worldW, worldH, W, H);
+    SetStatus(msg);
+    InvalidateRect(g_hCanvas, nullptr, FALSE);
+    return true;
+}
+
 static void DoUnloadMap()
 {
     g_Gen.Unload();
@@ -3313,6 +4242,19 @@ static void DoNewMap(int worldW, int worldH)
             " Use higher heightmap resolution.\n").c_str());
     }
     InvalidateRect(g_hCanvas, nullptr, FALSE);
+}
+
+static void DoNewSurvivalIslandMap(int worldW, int worldH, uint32_t seed, int presetSel)
+{
+    char name[128]; GetWindowTextA(g_hMapName, name, 128);
+    std::string n = name[0] ? name : "CoopIsland";
+
+    int resIdx = std::clamp(g_MapResSel, 0, kMapResOptionCount - 1);
+    int gridN = kMapResOptions[resIdx];
+    if (CreateSurvivalIslandMap(n, worldW, worldH, gridN, seed, presetSel)) {
+        LockSizeControls(true);
+        UpdateNewButton();
+    }
 }
 
 static void DoSaveMap()
@@ -3791,6 +4733,8 @@ static void BuildPanel()
     g_hBtnNew = MakeButton("Create", x, gy, 73, 22, ID_MAP_NEW);
     MakeButton("Save", x +  78, gy, 73, 22, ID_MAP_SAVE);
     MakeButton("Load", x + 156, gy, 74, 22, ID_MAP_LOAD);
+    gy += 26;
+    MakeButton("Random Survival Island", x, gy, 230, 22, ID_MAP_RANDOM_ISLAND);
 
     UpdateCellSizeInfo();
 
@@ -4281,6 +5225,27 @@ static LRESULT CALLBACK MainProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
                 g_MapResSel = sel;
                 UpdateCellSizeInfo();
             }
+        } break;
+        case ID_MAP_RANDOM_ISLAND: {
+            int W = 2048;
+            int H = 2048;
+            if (g_Gen.HasMap()) {
+                auto& m = g_Gen.GetCurrentMap();
+                W = std::clamp((int)std::round(m.Width * m.CellSize), 64, 4096);
+                H = std::clamp((int)std::round(m.Height * m.CellSize), 64, 4096);
+            } else if (g_SizeChosen) {
+                W = (int)SendMessage(g_hMapWSlider, TBM_GETPOS, 0, 0);
+                H = (int)SendMessage(g_hMapHSlider, TBM_GETPOS, 0, 0);
+            } else {
+                SendMessage(g_hMapWSlider, TBM_SETPOS, TRUE, W);
+                SendMessage(g_hMapHSlider, TBM_SETPOS, TRUE, H);
+                char b[16]; sprintf_s(b, "%d", W);
+                SetWindowTextA(g_hMapWEdit, b);
+                SetWindowTextA(g_hMapHEdit, b);
+                g_SizeChosen = true;
+                UpdateCellSizeInfo();
+            }
+            DoNewSurvivalIslandMap(W, H, IslandMakeSeedFromTick(), 0);
         } break;
         case ID_MAP_SAVE:        DoSaveMap(); break;
         case ID_MAP_LOAD:        DoLoadSelected(); break;

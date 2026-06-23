@@ -83,6 +83,10 @@ services:
       Jwt__Issuer:                 HomecApiServer
       Jwt__Audience:               HomecGameServer
       Jwt__ExpirationMinutes:      60
+      # Co-op survival discovery data written to servers/channels during API seed
+      SERVER_PUBLIC_IP:            ${SERVER_PUBLIC_IP:-127.0.0.1}
+      GAMESERVER_PORT:             7777
+      MAX_PLAYERS:                 4
     depends_on:
       postgres:
         condition: service_healthy
@@ -128,6 +132,7 @@ services:
       # Co-op survival settings
       SERVER_MODE:      coop
       MAX_PLAYERS:      4
+      ADVERTISE_IP:     ${SERVER_PUBLIC_IP:-127.0.0.1}
       WORLD_ID:         island
       DEFAULT_MAP:      OakHollow
       WORLD_OBJECT_STORE: file

@@ -12,8 +12,11 @@
 #include <cstdlib>
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
 
 static Homec::GameServer::GameServer* g_Server = nullptr;
+static constexpr uint32_t kDefaultMmoPlayerLimit = 5000;
+static constexpr uint32_t kCoopSurvivalPlayerLimit = Homec::GameServer::CoopSurvivalMaxPlayers;
 
 void SignalHandler(int signal)
 {
@@ -51,13 +54,45 @@ static std::string EnvStr(const char* name, const std::string& defaultVal = "")
 static int EnvInt(const char* name, int defaultVal)
 {
     std::string v = GetEnvVar(name);
-    return v.empty() ? defaultVal : std::stoi(v);
+    if (v.empty())
+        return defaultVal;
+
+    try
+    {
+        size_t read = 0;
+        int parsed = std::stoi(v, &read);
+        if (read == v.size())
+            return parsed;
+    }
+    catch (...)
+    {
+    }
+
+    std::cerr << "[CONFIG] WARNING: Invalid integer " << name
+              << "='" << v << "', using " << defaultVal << "\n";
+    return defaultVal;
 }
 
 static float EnvFloat(const char* name, float defaultVal)
 {
     std::string v = GetEnvVar(name);
-    return v.empty() ? defaultVal : std::stof(v);
+    if (v.empty())
+        return defaultVal;
+
+    try
+    {
+        size_t read = 0;
+        float parsed = std::stof(v, &read);
+        if (read == v.size())
+            return parsed;
+    }
+    catch (...)
+    {
+    }
+
+    std::cerr << "[CONFIG] WARNING: Invalid float " << name
+              << "='" << v << "', using " << defaultVal << "\n";
+    return defaultVal;
 }
 
 static bool EnvBool(const char* name, bool defaultVal)
@@ -104,8 +139,33 @@ static void ApplyModeDefaults(Homec::GameServer::ServerConfig& config)
 {
     if (config.Mode == Homec::GameServer::ServerMode::CoopSurvival)
     {
-        if (config.MaxPlayers == 5000)
-            config.MaxPlayers = 4;
+        if (config.MaxPlayers == kDefaultMmoPlayerLimit)
+        {
+            config.MaxPlayers = kCoopSurvivalPlayerLimit;
+        }
+        else if (config.MaxPlayers == 0 || config.MaxPlayers > kCoopSurvivalPlayerLimit)
+        {
+            std::cerr << "[CONFIG] WARNING: CoopSurvival supports up to "
+                      << kCoopSurvivalPlayerLimit
+                      << " players; clamping MAX_PLAYERS from "
+                      << config.MaxPlayers << " to "
+                      << kCoopSurvivalPlayerLimit << "\n";
+            config.MaxPlayers = kCoopSurvivalPlayerLimit;
+        }
+
+        if (config.Network.MaxConnections == kDefaultMmoPlayerLimit)
+        {
+            config.Network.MaxConnections = config.MaxPlayers;
+        }
+        else if (config.Network.MaxConnections == 0 ||
+                 config.Network.MaxConnections > config.MaxPlayers)
+        {
+            std::cerr << "[CONFIG] WARNING: CoopSurvival connection limit must match "
+                      << "the session cap; clamping MAX_CONNECTIONS from "
+                      << config.Network.MaxConnections << " to "
+                      << config.MaxPlayers << "\n";
+            config.Network.MaxConnections = config.MaxPlayers;
+        }
 
         config.ChannelId = 0;
         config.EnableRedis = false;

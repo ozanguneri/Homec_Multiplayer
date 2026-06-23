@@ -8,7 +8,7 @@ namespace Homec.ApiServer.Controllers;
 
 [ApiController]
 [Route("api/admin/monsters")]
-[AllowAnonymous]
+[Authorize(Roles = "admin")]
 public sealed class AdminMonstersController : ControllerBase
 {
     private readonly DatabaseService _db;

@@ -131,7 +131,7 @@ public class CharacterController : ControllerBase
             return NotFound(new ApiResponse(false, "Character not found"));
 
         var username = User.FindFirst("username")?.Value ?? "";
-        var token = _jwt.GenerateToken(accountId, username, characterId);
+        var token = _jwt.GenerateToken(accountId, username, characterId, User.IsInRole("admin"));
 
         return Ok(new LoginResponse(true, token, null, accountId, characterId));
     }

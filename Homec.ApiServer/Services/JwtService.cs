@@ -20,7 +20,7 @@ public class JwtService
         _expirationMinutes = expirationMinutes;
     }
 
-    public string GenerateToken(int accountId, string username, long? characterId = null)
+    public string GenerateToken(int accountId, string username, long? characterId = null, bool isAdmin = false)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secretKey));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -36,6 +36,8 @@ public class JwtService
         // Always include player_id: prefer characterId, fallback to accountId
         var playerId = characterId.HasValue ? characterId.Value : accountId;
         claims.Add(new Claim("player_id", playerId.ToString()));
+        if (isAdmin)
+            claims.Add(new Claim(ClaimTypes.Role, "admin"));
 
         var token = new JwtSecurityToken(
             issuer: _issuer,

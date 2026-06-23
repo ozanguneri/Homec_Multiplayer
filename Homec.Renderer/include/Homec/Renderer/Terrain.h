@@ -44,12 +44,25 @@ namespace Homec::Renderer
         // (water or too-steep), 255 = walkable. Returns false if file cannot be read.
         bool LoadWalkMask(const std::wstring& filepath);
         bool LoadWaterMask(const std::wstring& filepath, ID3D11Device* device);
+        bool LoadDigMask(const std::wstring& filepath);
+        bool LoadResourceMap(const std::wstring& filepath);
 
         // True if the terrain has no walkmask, or the sampled pixel is non-zero.
         bool IsWalkableAtWorld(float worldX, float worldZ) const;
+        bool IsDiggableAtWorld(float worldX, float worldZ, unsigned char* outBudget = nullptr) const;
+
+        struct ResourceSample
+        {
+            unsigned char ClaySand = 0;
+            unsigned char SoilRoots = 0;
+            unsigned char StoneOre = 0;
+        };
+        ResourceSample SampleResourceAtWorld(float worldX, float worldZ) const;
 
         bool  HasWalkMask()    const { return !m_WalkMask.empty(); }
         bool  HasWaterMask()   const { return m_WaterMaskSRV != nullptr; }
+        bool  HasDigMask()     const { return !m_DigMask.empty(); }
+        bool  HasResourceMap() const { return !m_ResourceMap.empty(); }
         float GetWaterLevel()  const { return m_WaterLevel; }
         float GetMaxSlopeDeg() const { return m_MaxSlopeDeg; }
         ID3D11ShaderResourceView* GetWaterMaskSRV() const { return m_WaterMaskSRV.Get(); }
@@ -145,6 +158,9 @@ namespace Homec::Renderer
     private:
         void CalculateNormals(std::vector<Vertex>& vertices,
                               const std::vector<UINT>& indices);
+        bool WorldToMaskPixel(float worldX, float worldZ,
+                              int maskW, int maskH,
+                              int& outX, int& outZ) const;
 
         Microsoft::WRL::ComPtr<ID3D11Buffer> m_VertexBuffer;
         Microsoft::WRL::ComPtr<ID3D11Buffer> m_IndexBuffer;
@@ -160,6 +176,12 @@ namespace Homec::Renderer
         std::vector<unsigned char> m_WalkMask;
         int   m_WalkW = 0;
         int   m_WalkH = 0;
+        std::vector<unsigned char> m_DigMask;
+        int   m_DigW = 0;
+        int   m_DigH = 0;
+        std::vector<unsigned char> m_ResourceMap; // 24bpp BGR: B clay/sand, G soil/roots, R stone/ore.
+        int   m_ResourceW = 0;
+        int   m_ResourceH = 0;
         Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_WaterMaskSRV;
         // Sentinel: water disabled. Set explicitly via SetWaterLevel() when map.json has "waterLevel".
         float m_WaterLevel  = -1.0e9f;

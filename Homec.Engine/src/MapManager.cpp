@@ -573,6 +573,16 @@ Homec::Renderer::DX11Renderer* renderer)
             std::wstring wmPath = (mapDir / td["walkmask"].get<std::string>()).wstring();
             terrain->LoadWalkMask(wmPath);
         }
+        if (td.contains("digmask"))
+        {
+            std::wstring dmPath = (mapDir / td["digmask"].get<std::string>()).wstring();
+            terrain->LoadDigMask(dmPath);
+        }
+        if (td.contains("resourceMap"))
+        {
+            std::wstring rmPath = (mapDir / td["resourceMap"].get<std::string>()).wstring();
+            terrain->LoadResourceMap(rmPath);
+        }
 
         auto* terrainMaterial = new Material();
         std::wstring terrainTexPath = (mapDir / td.value("texture", "terrain_tex.png")).wstring();

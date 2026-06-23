@@ -36,6 +36,9 @@ static char  s_MapName[128]  = "OakHollow";
 static int   s_MapW          = 512;
 static int   s_MapH          = 512;
 static int   s_MapPresetSel  = 2;          // 0=custom, 1=256, 2=512, 3=1024, 4=2048, 5=4096
+static bool  s_NewMapIslandGenerator = true;
+static int   s_IslandPresetSel       = 0;  // 0=random, 1=lagoon, 2=rocky, 3=atoll, 4=twin cove
+static int   s_IslandSeed            = 0;  // 0 means timer-random
 
 // Heightmap (vertex) resolution is decoupled from world size so big maps can
 // keep a tight cell size and avoid the blocky raise look. Default index 2 ->
@@ -51,6 +54,8 @@ static int   s_TexLibSel     = 0;
 static bool  s_StyleApplied  = false;
 static bool  s_FirstFrame    = true;
 static bool  s_ShowAbout     = false;
+
+static void OpenNewMapModal();
 
 // ----------------------------------------------------------------------------
 //  Theme: dark slate background, blue accent, rounded controls.
@@ -646,7 +651,7 @@ static float DrawTopToolbar()
         return r;
     };
 
-    if (tb("New"))         { ImGui_DoNewMap(s_MapW, s_MapH); }
+    if (tb("New"))         { OpenNewMapModal(); }
     ImGui::SameLine();
     if (tb("Open"))        { ImGui_RefreshMapListUI(); ImGui_DoLoadSelected(); }
     ImGui::SameLine();
@@ -863,11 +868,13 @@ static void OpenNewMapModal()
     // Seed with sensible defaults each time so the user always gets a clean
     // form: 2048 m world + 2049 grid (~1 m cell). Map name is preserved
     // (so the user's last typed name persists between attempts).
-    if (s_MapName[0] == 0) strcpy_s(s_MapName, sizeof(s_MapName), "untitled");
+    if (s_MapName[0] == 0 || strcmp(s_MapName, "OakHollow") == 0 || strcmp(s_MapName, "untitled") == 0)
+        strcpy_s(s_MapName, sizeof(s_MapName), "CoopIsland");
     s_MapPresetSel = 4; // 2048
     s_MapW = 2048;
     s_MapH = 2048;
     s_MapResSel    = 2; // 2049
+    s_NewMapIslandGenerator = true;
     s_OpenNewMapModal = true;
 }
 
@@ -919,6 +926,24 @@ static void DrawNewMapModal()
     if (ImGui::SliderInt("##neww", &s_MapW, 64, 4096)) s_MapPresetSel = 0;
     ImGui::TextDisabled("Height (world metres)");
     if (ImGui::SliderInt("##newh", &s_MapH, 64, 4096)) s_MapPresetSel = 0;
+
+    ImGui::Spacing();
+    ImGui::Checkbox("Co-op Survival Island", &s_NewMapIslandGenerator);
+    if (s_NewMapIslandGenerator) {
+        const char* islandPresets[] = { "Random", "Lagoon", "Rocky", "Atoll", "Twin Cove" };
+        ImGui::TextDisabled("Island Preset");
+        ImGui::Combo("##islandpreset", &s_IslandPresetSel, islandPresets, IM_ARRAYSIZE(islandPresets));
+        ImGui::TextDisabled("Seed (0 = timer random)");
+        ImGui::InputInt("##islandseed", &s_IslandSeed);
+        if (s_IslandSeed < 0) s_IslandSeed = 0;
+        if (ImGui::Button("Random Seed", ImVec2(120, 24))) {
+            s_IslandSeed = (int)(IslandMakeSeedFromTick() & 0x7FFFFFFF);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Timer Random", ImVec2(120, 24))) {
+            s_IslandSeed = 0;
+        }
+    }
     ImGui::PopItemWidth();
 
     {
@@ -941,7 +966,13 @@ static void DrawNewMapModal()
     bool nameOk = (s_MapName[0] != 0);
     if (!nameOk) ImGui::BeginDisabled();
     if (ImGui::Button("Create", ImVec2(140, 28))) {
-        ImGui_DoNewMap(s_MapW, s_MapH);
+        if (s_NewMapIslandGenerator) {
+            int gridN = s_MapResOptions[std::clamp(s_MapResSel, 0, s_MapResOptionCount - 1)];
+            uint32_t seed = (s_IslandSeed > 0) ? (uint32_t)s_IslandSeed : 0u;
+            CreateSurvivalIslandMap(s_MapName[0] ? s_MapName : "CoopIsland", s_MapW, s_MapH, gridN, seed, s_IslandPresetSel);
+        } else {
+            ImGui_DoNewMap(s_MapW, s_MapH);
+        }
         ImGui::CloseCurrentPopup();
     }
     if (!nameOk) ImGui::EndDisabled();
@@ -1018,7 +1049,11 @@ static void DrawLoadModal()
 
 static void Section_Map()
 {
-    if (!ImGui::CollapsingHeader("MAP", ImGuiTreeNodeFlags_DefaultOpen)) return;
+    if (!ImGui::CollapsingHeader("MAP", ImGuiTreeNodeFlags_DefaultOpen)) {
+        DrawNewMapModal();
+        DrawLoadModal();
+        return;
+    }
 
     const bool hasMap = g_Gen.HasMap();
 

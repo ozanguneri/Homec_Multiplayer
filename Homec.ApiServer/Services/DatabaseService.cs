@@ -1,19 +1,64 @@
+using Microsoft.Extensions.Configuration;
 using Npgsql;
 
 namespace Homec.ApiServer.Services;
 
 public class DatabaseService
 {
-    private readonly string _connectionString;
+    private const int DefaultCoopMaxPlayers = 4;
+    private const int DefaultGamePort = 7777;
 
-    public DatabaseService(string connectionString)
+    private readonly string _connectionString;
+    private readonly int _coopMaxPlayers;
+    private readonly string _gameServerHost;
+    private readonly int _gameServerPort;
+
+    public DatabaseService(string connectionString, IConfiguration? configuration = null)
     {
         _connectionString = connectionString;
+        _coopMaxPlayers = Math.Clamp(
+            ReadInt(configuration, "Game:MaxPlayers", "MAX_PLAYERS", DefaultCoopMaxPlayers),
+            1,
+            DefaultCoopMaxPlayers);
+        _gameServerPort = Math.Clamp(
+            ReadInt(configuration, "Game:Port", "GAMESERVER_PORT", DefaultGamePort),
+            1,
+            65535);
+        _gameServerHost = NormalizePublicHost(
+            ReadString(configuration, "Game:PublicHost", "SERVER_PUBLIC_IP", "127.0.0.1"));
     }
 
     public NpgsqlConnection CreateConnection()
     {
         return new NpgsqlConnection(_connectionString);
+    }
+
+    private static string ReadString(IConfiguration? configuration, string key, string envName, string fallback)
+    {
+        var configured = configuration?[key];
+        if (!string.IsNullOrWhiteSpace(configured))
+            return configured.Trim();
+
+        var env = Environment.GetEnvironmentVariable(envName);
+        return string.IsNullOrWhiteSpace(env) ? fallback : env.Trim();
+    }
+
+    private static int ReadInt(IConfiguration? configuration, string key, string envName, int fallback)
+    {
+        var value = ReadString(configuration, key, envName, "");
+        return int.TryParse(value, out var parsed) ? parsed : fallback;
+    }
+
+    private static string NormalizePublicHost(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value) ||
+            value.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase) ||
+            value.StartsWith("CHANGE_ME", StringComparison.OrdinalIgnoreCase))
+        {
+            return "127.0.0.1";
+        }
+
+        return value.Trim();
     }
 
     public async Task InitializeAsync()
@@ -30,6 +75,7 @@ public class DatabaseService
                 email         VARCHAR(128) UNIQUE NOT NULL,
                 password_hash VARCHAR(256) NOT NULL,
                 is_banned     BOOLEAN DEFAULT FALSE,
+                is_admin      BOOLEAN DEFAULT FALSE,
                 created_at    TIMESTAMP DEFAULT NOW(),
                 last_login    TIMESTAMP
             );
@@ -65,7 +111,7 @@ public class DatabaseService
                 ip_address      VARCHAR(100) NOT NULL DEFAULT '127.0.0.1',
                 port            INT NOT NULL DEFAULT 7777,
                 status          SMALLINT DEFAULT 0,
-                max_players     INT DEFAULT 100,
+                max_players     INT DEFAULT 4,
                 current_players INT DEFAULT 0
             );
 
@@ -74,7 +120,7 @@ public class DatabaseService
                 server_id       INT NOT NULL REFERENCES servers(id),
                 channel_no      INT NOT NULL DEFAULT 1,
                 name            VARCHAR(100) NOT NULL,
-                max_players     INT DEFAULT 100,
+                max_players     INT DEFAULT 4,
                 current_players INT DEFAULT 0,
                 status          SMALLINT DEFAULT 0,
                 ip_address      VARCHAR(100) NOT NULL DEFAULT '127.0.0.1',
@@ -211,11 +257,12 @@ public class DatabaseService
     /// Idempotent schema migrations: adds missing columns to existing tables.
     /// Safe to run on every startup � uses ADD COLUMN IF NOT EXISTS.
     /// </summary>
-    private static async Task MigrateAsync(NpgsqlConnection conn)
+    private async Task MigrateAsync(NpgsqlConnection conn)
     {
         // ?? accounts ??????????????????????????????????????????????????????????
-        var migrations = @"
+        var migrations = $@"
             ALTER TABLE accounts ADD COLUMN IF NOT EXISTS is_banned   BOOLEAN   DEFAULT FALSE;
+            ALTER TABLE accounts ADD COLUMN IF NOT EXISTS is_admin    BOOLEAN   DEFAULT FALSE;
             ALTER TABLE accounts ADD COLUMN IF NOT EXISTS last_login  TIMESTAMP;
 
             -- ?? characters: rename 'name' ? 'nickname' if needed, then add missing cols ??
@@ -254,16 +301,26 @@ public class DatabaseService
             ALTER TABLE servers ADD COLUMN IF NOT EXISTS ip_address      VARCHAR(100) DEFAULT '127.0.0.1';
             ALTER TABLE servers ADD COLUMN IF NOT EXISTS port            INT          DEFAULT 7777;
             ALTER TABLE servers ADD COLUMN IF NOT EXISTS status          SMALLINT     DEFAULT 0;
-            ALTER TABLE servers ADD COLUMN IF NOT EXISTS max_players     INT          DEFAULT 100;
+            ALTER TABLE servers ADD COLUMN IF NOT EXISTS max_players     INT          DEFAULT {DefaultCoopMaxPlayers};
             ALTER TABLE servers ADD COLUMN IF NOT EXISTS current_players INT          DEFAULT 0;
+            ALTER TABLE servers ALTER COLUMN max_players SET DEFAULT {DefaultCoopMaxPlayers};
+            UPDATE servers
+            SET max_players = {DefaultCoopMaxPlayers},
+                current_players = LEAST(COALESCE(current_players, 0), {DefaultCoopMaxPlayers})
+            WHERE max_players IS NULL OR max_players > {DefaultCoopMaxPlayers};
 
             -- ?? channels ?????????????????????????????????????????????????????
             ALTER TABLE channels ADD COLUMN IF NOT EXISTS channel_no      INT          DEFAULT 1;
-            ALTER TABLE channels ADD COLUMN IF NOT EXISTS max_players     INT          DEFAULT 100;
+            ALTER TABLE channels ADD COLUMN IF NOT EXISTS max_players     INT          DEFAULT {DefaultCoopMaxPlayers};
             ALTER TABLE channels ADD COLUMN IF NOT EXISTS current_players INT          DEFAULT 0;
             ALTER TABLE channels ADD COLUMN IF NOT EXISTS status          SMALLINT     DEFAULT 0;
             ALTER TABLE channels ADD COLUMN IF NOT EXISTS ip_address      VARCHAR(100) DEFAULT '127.0.0.1';
-            ALTER TABLE channels ADD COLUMN IF NOT EXISTS port            INT          DEFAULT 7777;
+            ALTER TABLE channels ADD COLUMN IF NOT EXISTS port            INT          DEFAULT {DefaultGamePort};
+            ALTER TABLE channels ALTER COLUMN max_players SET DEFAULT {DefaultCoopMaxPlayers};
+            UPDATE channels
+            SET max_players = {DefaultCoopMaxPlayers},
+                current_players = LEAST(COALESCE(current_players, 0), {DefaultCoopMaxPlayers})
+            WHERE max_players IS NULL OR max_players > {DefaultCoopMaxPlayers};
 
             -- ?? char_stats ???????????????????????????????????????????????????
             ALTER TABLE char_stats ADD COLUMN IF NOT EXISTS stat_points INT DEFAULT 0;
@@ -734,14 +791,16 @@ public class DatabaseService
 
             // UPSERT: hesap yoksa ekle, varsa password_hash'i her zaman do�ru yaz
             await using var insertAcc = new NpgsqlCommand(
-                @"INSERT INTO accounts (username, email, password_hash, created_at)
-                  VALUES (@u, @e, @p, NOW())
+                @"INSERT INTO accounts (username, email, password_hash, is_admin, created_at)
+                  VALUES (@u, @e, @p, @isAdmin, NOW())
                   ON CONFLICT (username) DO UPDATE
-                      SET password_hash = EXCLUDED.password_hash
+                      SET password_hash = EXCLUDED.password_hash,
+                          is_admin = EXCLUDED.is_admin
                   RETURNING id", conn);
             insertAcc.Parameters.AddWithValue("u", username);
             insertAcc.Parameters.AddWithValue("e", email);
             insertAcc.Parameters.AddWithValue("p", hash);
+            insertAcc.Parameters.AddWithValue("isAdmin", username == "admin");
 
             var accountId = await insertAcc.ExecuteScalarAsync();
             if (accountId == null) continue;
@@ -794,28 +853,91 @@ public class DatabaseService
         await conn.OpenAsync();
         await using var tx = await conn.BeginTransactionAsync();
 
-        // ?? Servers ???????????????????????????????????????????????????????
-        var servers = new[]
+        // Co-op session discovery: one 4-player island entry plus one gameplay channel.
+        await using (var legacyCmd = new NpgsqlCommand(
+            @"UPDATE servers
+              SET status = 0,
+                  max_players = @max,
+                  current_players = LEAST(COALESCE(current_players, 0), @max)
+              WHERE name IN ('Homec-2', 'Homec MMO')", conn, tx))
         {
-            (Name: "Homec-1", Ip: "127.0.0.1", Port: 7777, MaxPlayers: 200),
-            (Name: "Homec-2", Ip: "127.0.0.1", Port: 7778, MaxPlayers: 200),
-        };
+            legacyCmd.Parameters.AddWithValue("max", _coopMaxPlayers);
+            await legacyCmd.ExecuteNonQueryAsync();
+        }
 
-        foreach (var s in servers)
+        await using (var renameLegacyServerCmd = new NpgsqlCommand(
+            @"UPDATE servers
+              SET name = 'Co-op Island'
+              WHERE name = 'Homec-1'
+                AND NOT EXISTS (SELECT 1 FROM servers WHERE name = 'Co-op Island')", conn, tx))
         {
-            await using var cmd = new NpgsqlCommand(
-                @"INSERT INTO servers (name, ip_address, port, status, max_players, current_players)
-                  SELECT @n, @ip, @port, 0, @max, 0
+            await renameLegacyServerCmd.ExecuteNonQueryAsync();
+        }
+
+        await using (var updateServerCmd = new NpgsqlCommand(
+            @"UPDATE servers
+              SET ip_address = @ip,
+                  port = @port,
+                  status = 1,
+                  max_players = @max,
+                  current_players = LEAST(COALESCE(current_players, 0), @max)
+              WHERE name IN ('Co-op Island', 'Homec-1')", conn, tx))
+        {
+            updateServerCmd.Parameters.AddWithValue("ip", _gameServerHost);
+            updateServerCmd.Parameters.AddWithValue("port", _gameServerPort);
+            updateServerCmd.Parameters.AddWithValue("max", _coopMaxPlayers);
+            await updateServerCmd.ExecuteNonQueryAsync();
+        }
+
+        await using (var insertServerCmd = new NpgsqlCommand(
+            @"INSERT INTO servers (name, ip_address, port, status, max_players, current_players)
+              SELECT 'Co-op Island', @ip, @port, 1, @max, 0
+              WHERE NOT EXISTS (SELECT 1 FROM servers WHERE name IN ('Co-op Island', 'Homec-1'))", conn, tx))
+        {
+            insertServerCmd.Parameters.AddWithValue("ip", _gameServerHost);
+            insertServerCmd.Parameters.AddWithValue("port", _gameServerPort);
+            insertServerCmd.Parameters.AddWithValue("max", _coopMaxPlayers);
+            await insertServerCmd.ExecuteNonQueryAsync();
+        }
+
+        await using (var serverCmd = new NpgsqlCommand(
+            @"SELECT id
+              FROM servers
+              WHERE name IN ('Co-op Island', 'Homec-1')
+              ORDER BY CASE WHEN name = 'Co-op Island' THEN 0 ELSE 1 END, id
+              LIMIT 1", conn, tx))
+        {
+            var serverId = Convert.ToInt32(await serverCmd.ExecuteScalarAsync());
+
+            await using (var updateChannelCmd = new NpgsqlCommand(
+                @"UPDATE channels
+                  SET name = 'Island Session',
+                      max_players = @max,
+                      current_players = LEAST(COALESCE(current_players, 0), @max),
+                      status = 1,
+                      ip_address = @ip,
+                      port = @port
+                  WHERE server_id = @serverId AND channel_no = 1", conn, tx))
+            {
+                updateChannelCmd.Parameters.AddWithValue("serverId", serverId);
+                updateChannelCmd.Parameters.AddWithValue("max", _coopMaxPlayers);
+                updateChannelCmd.Parameters.AddWithValue("ip", _gameServerHost);
+                updateChannelCmd.Parameters.AddWithValue("port", _gameServerPort);
+                await updateChannelCmd.ExecuteNonQueryAsync();
+            }
+
+            await using var insertChannelCmd = new NpgsqlCommand(
+                @"INSERT INTO channels
+                    (server_id, channel_no, name, max_players, current_players, status, ip_address, port)
+                  SELECT @serverId, 1, 'Island Session', @max, 0, 1, @ip, @port
                   WHERE NOT EXISTS (
-                      SELECT 1
-                      FROM servers
-                      WHERE name = @n
+                      SELECT 1 FROM channels WHERE server_id = @serverId AND channel_no = 1
                   )", conn, tx);
-            cmd.Parameters.AddWithValue("n",    s.Name);
-            cmd.Parameters.AddWithValue("ip",   s.Ip);
-            cmd.Parameters.AddWithValue("port", s.Port);
-            cmd.Parameters.AddWithValue("max",  s.MaxPlayers);
-            await cmd.ExecuteNonQueryAsync();
+            insertChannelCmd.Parameters.AddWithValue("serverId", serverId);
+            insertChannelCmd.Parameters.AddWithValue("max", _coopMaxPlayers);
+            insertChannelCmd.Parameters.AddWithValue("ip", _gameServerHost);
+            insertChannelCmd.Parameters.AddWithValue("port", _gameServerPort);
+            await insertChannelCmd.ExecuteNonQueryAsync();
         }
 
         // ?? Items ?????????????????????????????????????????????????????????
@@ -936,7 +1058,7 @@ public class DatabaseService
         await tx.CommitAsync();
         logger.LogInformation(
             "[Seed] Initial data ready: {Servers} servers, {Items} items, {Skills} skills, {Passives} passives.",
-            servers.Length, items.Length, skills.Length, passives.Length);
+            1, items.Length, skills.Length, passives.Length);
     }
 }
 

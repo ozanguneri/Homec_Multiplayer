@@ -10,6 +10,14 @@
 using namespace Homec::Engine;
 using json = nlohmann::json;
 
+namespace
+{
+    bool IsJoinable(int status, int currentPlayers, int maxPlayers)
+    {
+        return status != 0 && (maxPlayers <= 0 || currentPlayers < maxPlayers);
+    }
+}
+
 // ==================== Initialize ====================
 
 bool ServerSelectScreen::Initialize(Homec::Renderer::DX11Renderer* renderer, UISystem* ui,
@@ -176,7 +184,9 @@ void ServerSelectScreen::Update(float deltaTime)
                 if (mx >= (int)rowX && mx < (int)(rowX + rowW) &&
                     my >= (int)ry   && my < (int)(ry + rowH))
                 {
-                    if (m_Servers[i].status != 0)
+                    if (IsJoinable(m_Servers[i].status,
+                                   m_Servers[i].currentPlayers,
+                                   m_Servers[i].maxPlayers))
                     {
                         m_SelectedServerName = m_Servers[i].name;
                         FetchChannels(m_Servers[i].id);
@@ -207,7 +217,9 @@ void ServerSelectScreen::Update(float deltaTime)
                 if (mx >= (int)rowX && mx < (int)(rowX + rowW) &&
                     my >= (int)ry   && my < (int)(ry + rowH))
                 {
-                    if (m_Channels[i].status != 0)
+                    if (IsJoinable(m_Channels[i].status,
+                                   m_Channels[i].currentPlayers,
+                                   m_Channels[i].maxPlayers))
                     {
                         m_SelectedIp          = m_Channels[i].ipAddress;
                         m_SelectedPort        = (uint16_t)m_Channels[i].port;
@@ -326,7 +338,8 @@ void ServerSelectScreen::DrawServerList()
         float        ry = listY + i * (rowH + 8.0f);
         bool hovered = (mx >= (int)rowX && mx < (int)(rowX + rowW) &&
                         my >= (int)ry   && my < (int)(ry + rowH));
-        bool offline = (s.status == 0);
+        bool full = (s.maxPlayers > 0 && s.currentPlayers >= s.maxPlayers);
+        bool offline = (s.status == 0 || full);
 
         float bgR = offline ? 0.06f : (hovered ? 0.15f : 0.08f);
         float bgG = offline ? 0.04f : (hovered ? 0.12f : 0.06f);
@@ -349,6 +362,7 @@ void ServerSelectScreen::DrawServerList()
         std::wstring statusText;
         float sr = 0.3f, sg = 0.9f, sb = 0.3f;
         if      (s.status == 0) { statusText = L"Cevrimdisi"; sr = 0.9f; sg = 0.3f; sb = 0.3f; }
+        else if (full)          { statusText = L"Dolu";       sr = 0.9f; sg = 0.55f; sb = 0.2f; }
         else if (s.status == 1) { statusText = L"Cevrimici";  sr = 0.3f; sg = 0.9f; sb = 0.3f; }
         else                    { statusText = L"Bakim";      sr = 0.9f; sg = 0.7f; sb = 0.2f; }
 
@@ -416,7 +430,8 @@ void ServerSelectScreen::DrawChannelList()
         float        ry = listY + i * (rowH + 8.0f);
         bool hovered = (mx >= (int)rowX && mx < (int)(rowX + rowW) &&
                         my >= (int)ry   && my < (int)(ry + rowH));
-        bool offline = (c.status == 0);
+        bool full = (c.maxPlayers > 0 && c.currentPlayers >= c.maxPlayers);
+        bool offline = (c.status == 0 || full);
 
         float bgR = offline ? 0.06f : (hovered ? 0.15f : 0.08f);
         float bgG = offline ? 0.04f : (hovered ? 0.12f : 0.06f);
@@ -437,10 +452,24 @@ void ServerSelectScreen::DrawChannelList()
         std::wstring players = std::to_wstring(c.currentPlayers) + L"/" + std::to_wstring(c.maxPlayers);
         m_UI->DrawTextElement(players, rowX + 445.0f, textY, 18.0f, 0.7f, 0.85f, 0.7f, textAlpha);
 
-        std::wstring statusText = (c.status == 0) ? L"Cevrimdisi" : L"Cevrimici";
-        float sr = (c.status == 0) ? 0.9f : 0.3f;
-        float sg = (c.status == 0) ? 0.3f : 0.9f;
-        m_UI->DrawTextElement(statusText, rowX + 572.0f, textY, 18.0f, sr, sg, 0.3f, textAlpha);
+        std::wstring statusText = L"Cevrimici";
+        float sr = 0.3f;
+        float sg = 0.9f;
+        float sb = 0.3f;
+        if (c.status == 0)
+        {
+            statusText = L"Cevrimdisi";
+            sr = 0.9f;
+            sg = 0.3f;
+        }
+        else if (full)
+        {
+            statusText = L"Dolu";
+            sr = 0.9f;
+            sg = 0.55f;
+            sb = 0.2f;
+        }
+        m_UI->DrawTextElement(statusText, rowX + 572.0f, textY, 18.0f, sr, sg, sb, textAlpha);
     }
 
     if (m_Channels.empty())

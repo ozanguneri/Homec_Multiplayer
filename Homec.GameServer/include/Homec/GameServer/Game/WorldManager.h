@@ -168,6 +168,8 @@ namespace Homec::GameServer::Game
         void SavePlayerPosition(uint32_t playerId);
         void SavePlayerFull(uint32_t playerId);
         void SendToPlayer(uint32_t playerId, Network::PacketBuffer& packet);
+        bool LoadCoopPlayerState(PlayerSession& session, SurvivalRuntimeState& outSurvival);
+        void SaveCoopPlayerState(uint32_t playerId);
 
         // Load full player state (stats, equipment, passives, skills) from DB into session
         void LoadPlayerStateFromDB(PlayerSession& session);

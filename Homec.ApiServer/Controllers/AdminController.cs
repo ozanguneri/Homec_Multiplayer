@@ -8,7 +8,7 @@ namespace Homec.ApiServer.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Roles = "admin")]
 public class AdminController : ControllerBase
 {
     private readonly DatabaseService _db;
@@ -23,8 +23,6 @@ public class AdminController : ControllerBase
     [HttpPost("ban/{accountId}")]
     public async Task<IActionResult> BanAccount(int accountId)
     {
-        // TODO: Add role-based authorization (admin role check)
-
         await using var conn = _db.CreateConnection();
         await conn.OpenAsync();
 

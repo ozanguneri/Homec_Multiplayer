@@ -437,8 +437,10 @@ namespace
     int g_AdminRuntimeMode = 0; // 0=Offline, 1=Online monster sync
     std::string g_AdminRuntimeStatus = "Offline mode.";
     bool g_AdminRuntimeStatusError = false;
+    std::string g_AdminApiToken;
 
     fs::path FindAssetsPath();
+    bool AdminLoginForRuntime(std::string& outToken, std::string& outError);
 
     struct EquipmentPreviewSlotToggle
     {
@@ -2013,39 +2015,103 @@ namespace
         return rows;
     }
 
+    HttpResponse MakeAdminAuthFailureResponse(const std::string& error)
+    {
+        HttpResponse response;
+        response.StatusCode = 401;
+        response.Success = false;
+        response.Body = error;
+        return response;
+    }
+
+    bool EnsureAdminApiToken(std::string& outToken, std::string& outError)
+    {
+        if (!g_AdminApiToken.empty())
+        {
+            outToken = g_AdminApiToken;
+            return true;
+        }
+
+        if (!AdminLoginForRuntime(g_AdminApiToken, outError))
+            return false;
+
+        outToken = g_AdminApiToken;
+        return true;
+    }
+
     HttpResponse MonsterDbGet(const std::string& path)
     {
+        std::string token;
+        std::string error;
+        if (!EnsureAdminApiToken(token, error))
+            return MakeAdminAuthFailureResponse(error);
+
         HttpClient client;
         client.SetBaseUrl(g_AdminSettings.apiBaseUrl);
-        return client.Get(path);
+        auto response = client.Get(path, token);
+        if (response.StatusCode == 401 || response.StatusCode == 403)
+            g_AdminApiToken.clear();
+        return response;
     }
 
     HttpResponse MonsterDbPost(const std::string& path, const nlohmann::json& body)
     {
+        std::string token;
+        std::string error;
+        if (!EnsureAdminApiToken(token, error))
+            return MakeAdminAuthFailureResponse(error);
+
         HttpClient client;
         client.SetBaseUrl(g_AdminSettings.apiBaseUrl);
-        return client.Post(path, body.dump());
+        auto response = client.Post(path, body.dump(), token);
+        if (response.StatusCode == 401 || response.StatusCode == 403)
+            g_AdminApiToken.clear();
+        return response;
     }
 
     HttpResponse SkillDbGet(const std::string& path)
     {
+        std::string token;
+        std::string error;
+        if (!EnsureAdminApiToken(token, error))
+            return MakeAdminAuthFailureResponse(error);
+
         HttpClient client;
         client.SetBaseUrl(g_AdminSettings.apiBaseUrl);
-        return client.Get(path);
+        auto response = client.Get(path, token);
+        if (response.StatusCode == 401 || response.StatusCode == 403)
+            g_AdminApiToken.clear();
+        return response;
     }
 
     HttpResponse SkillDbPost(const std::string& path, const nlohmann::json& body)
     {
+        std::string token;
+        std::string error;
+        if (!EnsureAdminApiToken(token, error))
+            return MakeAdminAuthFailureResponse(error);
+
         HttpClient client;
         client.SetBaseUrl(g_AdminSettings.apiBaseUrl);
-        return client.Post(path, body.dump());
+        auto response = client.Post(path, body.dump(), token);
+        if (response.StatusCode == 401 || response.StatusCode == 403)
+            g_AdminApiToken.clear();
+        return response;
     }
 
     HttpResponse AdminDebugPost(const std::string& path, const nlohmann::json& body)
     {
+        std::string token;
+        std::string error;
+        if (!EnsureAdminApiToken(token, error))
+            return MakeAdminAuthFailureResponse(error);
+
         HttpClient client;
         client.SetBaseUrl(g_AdminSettings.apiBaseUrl);
-        return client.Post(path, body.dump());
+        auto response = client.Post(path, body.dump(), token);
+        if (response.StatusCode == 401 || response.StatusCode == 403)
+            g_AdminApiToken.clear();
+        return response;
     }
 
     void SetAdminRuntimeStatus(const std::string& message, bool error = false)
@@ -2081,14 +2147,28 @@ namespace
         return work.empty() ? "127.0.0.1" : work;
     }
 
+    std::string EnvString(const char* name, const std::string& fallback)
+    {
+        char* value = nullptr;
+        size_t len = 0;
+        if (_dupenv_s(&value, &len, name) != 0 || value == nullptr)
+            return fallback;
+
+        std::string result(value);
+        free(value);
+        return result.empty() ? fallback : result;
+    }
+
     bool AdminLoginForRuntime(std::string& outToken, std::string& outError)
     {
         HttpClient client;
         client.SetBaseUrl(g_AdminSettings.apiBaseUrl);
+        const std::string username = EnvString("HOMEC_ADMIN_USERNAME", "admin");
+        const std::string password = EnvString("HOMEC_ADMIN_PASSWORD", "admin123");
 
         auto response = client.Post("/api/auth/login", nlohmann::json{
-            { "username", "admin" },
-            { "password", "admin123" }
+            { "username", username },
+            { "password", password }
         }.dump());
 
         if (!response.Success)

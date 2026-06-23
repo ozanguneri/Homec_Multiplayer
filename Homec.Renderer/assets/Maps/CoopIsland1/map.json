@@ -1,0 +1,60 @@
+{
+  "name": "CoopIsland1",
+  "terrain": {
+    "heightmap": "heightmap.png",
+    "texture": "colormap.png",
+    "splatmap": "splatmap.png",
+    "layerTextures": [
+      { "layer": 0, "file": "Grass_Dirt_Blend_01.png", "tile": 28.000000 },
+      { "layer": 1, "file": "terrain_sand_ripple_01.png", "tile": 22.000000 },
+      { "layer": 2, "file": "terrain_rocky_beach_01.png", "tile": 18.000000 },
+      { "layer": 3, "file": "terrain_beach_wet_sand_01.png", "tile": 18.000000 }
+    ],
+    "heightScale": 11.946588,
+    "worldScale": 1.000000,
+    "position": [0.0, -4.650000, 0.0],
+    "waterLevel": 0.550000,
+    "waterRTTQuality": "Medium",
+    "waterReflRefrScale": 0.010000,
+    "waterReflLerp": 0.600000,
+    "watermask": "watermask.png",
+    "walkmask": "walkmask.png",
+    "maxSlopeDeg": 45.0
+  },
+  "spawnPoint": [-28.000000, 3.752794, 178.000000],
+  "lighting": {
+    "ambient": [0.18, 0.22, 0.20],
+    "directional": { "direction": [-0.35, -0.85, 0.45], "color": [1.0, 0.92, 0.78] }
+  },
+  "groundCollider": { "position": [0.0, -1.0, 0.0], "halfExtents": [1024.000000, 1.0, 1024.000000] },
+  "lights": [],
+  "entities": [
+    {
+      "name": "Player",
+      "tag": "Player",
+      "model": "hunter/T-Pose.fbx",
+      "idleClip": "hunter/Idle.fbx",
+      "runClip": "hunter/Walking_forward.fbx",
+      "backwardClip": "hunter/Walking_back.fbx",
+      "position": [-28.000000, 3.752794, 178.000000],
+      "scale": 0.020000,
+      "collider": { "halfExtents": [0.3, 0.9, 0.3] },
+      "rigidbody": { "mass": 1.0, "useGravity": true, "isStatic": false }
+    }
+  ],
+  "portals": [],
+  "weather": {
+    "skyZenithColor": [0.08, 0.22, 0.55],
+    "skyHorizonColor": [0.62, 0.78, 0.86],
+    "sunColor": [1.0, 0.86, 0.62],
+    "sunIntensity": 1.35,
+    "sunSize": 0.065,
+    "cloudDensity": 0.58,
+    "cloudSpeed": 0.012,
+    "cloudScale": 4.5,
+    "cloudColor": [0.94, 0.96, 0.92],
+    "fogColor": [0.62, 0.72, 0.68],
+    "fogStart": 180.0,
+    "fogEnd": 760.0
+  }
+}

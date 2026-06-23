@@ -4,12 +4,14 @@
     <HomecSolutionOutDir>$(MSBuildThisFileDirectory)$(Platform)\$(Configuration)\</HomecSolutionOutDir>
     <HomecVcpkgRuntimeBinDir Condition="'$(Configuration)'=='Debug'">$(VcpkgInstalledDir)$(VcpkgTriplet)\debug\bin\</HomecVcpkgRuntimeBinDir>
     <HomecVcpkgRuntimeBinDir Condition="'$(Configuration)'!='Debug'">$(VcpkgInstalledDir)$(VcpkgTriplet)\bin\</HomecVcpkgRuntimeBinDir>
+    <HomecVcpkgRuntimeFallbackBinDir Condition="'$(Configuration)'=='Debug'">$(VcpkgInstalledDir)$(VcpkgTriplet)\bin\</HomecVcpkgRuntimeFallbackBinDir>
     <HomecCopyNativeRuntimeDeps Condition="'$(Platform)'=='x64' and ('$(ConfigurationType)'=='Application' or '$(ConfigurationType)'=='DynamicLibrary')">true</HomecCopyNativeRuntimeDeps>
   </PropertyGroup>
 
   <Target Name="HomecCopyNativeRuntimeDependencies" AfterTargets="Build" Condition="'$(HomecCopyNativeRuntimeDeps)'=='true'">
     <ItemGroup>
       <HomecVcpkgRuntimeDll Include="$(HomecVcpkgRuntimeBinDir)*.dll" Condition="Exists('$(HomecVcpkgRuntimeBinDir)')" />
+      <HomecVcpkgRuntimeDll Include="$(HomecVcpkgRuntimeFallbackBinDir)*.dll" Condition="'$(HomecVcpkgRuntimeFallbackBinDir)'!='' and Exists('$(HomecVcpkgRuntimeFallbackBinDir)')" />
       <HomecLocalRuntimeDll Include="$(HomecSolutionOutDir)Homec.Engine.dll" Condition="Exists('$(HomecSolutionOutDir)Homec.Engine.dll')" />
       <HomecLocalRuntimeDll Include="$(HomecSolutionOutDir)Homec.Renderer.dll" Condition="Exists('$(HomecSolutionOutDir)Homec.Renderer.dll')" />
       <HomecLocalRuntimeDll Include="$(HomecSolutionOutDir)Homec.Physics.dll" Condition="Exists('$(HomecSolutionOutDir)Homec.Physics.dll')" />
@@ -36,15 +38,17 @@
   <Target Name="HomecVerifyAdminPanelNativeDependencies" AfterTargets="HomecCopyNativeRuntimeDependencies" Condition="'$(MSBuildProjectName)'=='Homec.AdminPanel' and '$(Platform)'=='x64'">
     <ItemGroup>
       <HomecAdminPanelPugixmlDll Include="$(TargetDir)pugixml.dll" Condition="Exists('$(TargetDir)pugixml.dll')" />
+      <HomecAdminPanelPugixmlLib Include="$(VcpkgInstalledDir)$(VcpkgTriplet)\lib\pugixml.lib" Condition="Exists('$(VcpkgInstalledDir)$(VcpkgTriplet)\lib\pugixml.lib')" />
       <HomecAdminPanelAssimpDll Include="$(TargetDir)assimp-vc*.dll" />
+      <HomecAdminPanelAssimpLib Include="$(VcpkgInstalledDir)$(VcpkgTriplet)\lib\assimp-vc*.lib" />
     </ItemGroup>
 
     <Error
-      Condition="'@(HomecAdminPanelPugixmlDll)'==''"
-      Text="Homec.AdminPanel native dependency check failed: pugixml.dll was not found in '$(TargetDir)'. Ensure vcpkg restore/install completed for $(VcpkgTriplet) and the post-build copy target ran." />
+      Condition="'@(HomecAdminPanelPugixmlDll)'=='' and '@(HomecAdminPanelPugixmlLib)'==''"
+      Text="Homec.AdminPanel native dependency check failed: neither pugixml.dll in '$(TargetDir)' nor pugixml.lib in vcpkg was found. Ensure vcpkg restore/install completed for $(VcpkgTriplet)." />
 
     <Error
-      Condition="'@(HomecAdminPanelAssimpDll)'==''"
-      Text="Homec.AdminPanel native dependency check failed: assimp-vc*.dll was not found in '$(TargetDir)'. Ensure the assimp package is restored for $(VcpkgTriplet) and vcpkg runtime DLL copy is enabled." />
+      Condition="'@(HomecAdminPanelAssimpDll)'=='' and '@(HomecAdminPanelAssimpLib)'==''"
+      Text="Homec.AdminPanel native dependency check failed: neither assimp-vc*.dll in '$(TargetDir)' nor assimp-vc*.lib in vcpkg was found. Ensure the assimp package is restored for $(VcpkgTriplet)." />
   </Target>
 </Project>

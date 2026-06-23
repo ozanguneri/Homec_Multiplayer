@@ -15,8 +15,14 @@
 #include "Homec/GameServer/Log/Logger.h"
 #include <algorithm>
 #include <array>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <mutex>
+#include <sstream>
+#include <stdexcept>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -59,6 +65,20 @@ namespace Homec::GameServer::Game
             const char* OutputItemCode = "";
             uint32_t OutputQuantity = 0;
             std::array<SurvivalCraftIngredient, 2> Ingredients = {};
+        };
+
+        struct CoopPlayerStateRecord
+        {
+            uint32_t PlayerId = 0;
+            float PosX = 210.0f;
+            float PosY = 6.3f;
+            float PosZ = 620.0f;
+            int32_t CurrentHP = 0;
+            int32_t CurrentMP = 0;
+            int32_t Hunger = 100;
+            int32_t Thirst = 100;
+            int32_t Stamina = 100;
+            int32_t Temperature = 20;
         };
 
         constexpr std::array<StarterResourceSeed, 6> StarterIslandResourceSeeds = {{
@@ -121,6 +141,216 @@ namespace Homec::GameServer::Game
                 });
             }
             return requirements;
+        }
+
+        bool IsFileBackedCoopPlayer(const WorldRuntimeConfig& config, uint32_t playerId)
+        {
+            return config.Mode == ServerMode::CoopSurvival &&
+                Homec::GameServer::IsCoopSurvivalGuestPlayerId(playerId);
+        }
+
+        std::mutex& CoopPlayerStateFileMutex()
+        {
+            static std::mutex mutex;
+            return mutex;
+        }
+
+        std::string CoopPlayerStateSavePath(const WorldRuntimeConfig& config)
+        {
+            const std::filesystem::path inventoryPath =
+                config.SurvivalInventorySavePath.empty()
+                    ? std::filesystem::path("saves/island/inventory.txt")
+                    : std::filesystem::path(config.SurvivalInventorySavePath);
+            const auto dir = inventoryPath.parent_path().empty()
+                ? std::filesystem::path("saves/island")
+                : inventoryPath.parent_path();
+            return (dir / "player_state.txt").string();
+        }
+
+        std::vector<std::string> SplitPipeFields(const std::string& line)
+        {
+            std::vector<std::string> fields;
+            std::string field;
+            std::istringstream input(line);
+            while (std::getline(input, field, '|'))
+                fields.push_back(field);
+            return fields;
+        }
+
+        bool TryParseCoopPlayerStateRecord(const std::string& line,
+                                           CoopPlayerStateRecord& outRecord)
+        {
+            if (line.empty() || line[0] == '#')
+                return false;
+
+            const auto fields = SplitPipeFields(line);
+            if (fields.size() < 10)
+                return false;
+
+            try
+            {
+                CoopPlayerStateRecord record;
+                record.PlayerId = static_cast<uint32_t>(std::stoul(fields[0]));
+                record.PosX = std::stof(fields[1]);
+                record.PosY = std::stof(fields[2]);
+                record.PosZ = std::stof(fields[3]);
+                record.CurrentHP = std::stoi(fields[4]);
+                record.CurrentMP = std::stoi(fields[5]);
+                record.Hunger = (std::clamp)(std::stoi(fields[6]), 0, 100);
+                record.Thirst = (std::clamp)(std::stoi(fields[7]), 0, 100);
+                record.Stamina = (std::clamp)(std::stoi(fields[8]), 0, 100);
+                record.Temperature = std::stoi(fields[9]);
+                outRecord = record;
+                return outRecord.PlayerId != 0;
+            }
+            catch (...)
+            {
+                return false;
+            }
+        }
+
+        std::string SerializeCoopPlayerStateRecord(const CoopPlayerStateRecord& record)
+        {
+            std::ostringstream output;
+            output << record.PlayerId << '|'
+                   << std::fixed << std::setprecision(3)
+                   << record.PosX << '|'
+                   << record.PosY << '|'
+                   << record.PosZ << '|'
+                   << record.CurrentHP << '|'
+                   << record.CurrentMP << '|'
+                   << (std::clamp)(record.Hunger, 0, 100) << '|'
+                   << (std::clamp)(record.Thirst, 0, 100) << '|'
+                   << (std::clamp)(record.Stamina, 0, 100) << '|'
+                   << record.Temperature;
+            return output.str();
+        }
+
+        bool TryLoadCoopPlayerStateRecord(const WorldRuntimeConfig& config,
+                                          uint32_t playerId,
+                                          CoopPlayerStateRecord& outRecord)
+        {
+            std::lock_guard fileLock(CoopPlayerStateFileMutex());
+            std::ifstream input(CoopPlayerStateSavePath(config));
+            if (!input)
+                return false;
+
+            std::string line;
+            while (std::getline(input, line))
+            {
+                CoopPlayerStateRecord record;
+                if (TryParseCoopPlayerStateRecord(line, record) &&
+                    record.PlayerId == playerId)
+                {
+                    outRecord = record;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        void SaveCoopPlayerStateRecord(const WorldRuntimeConfig& config,
+                                       const CoopPlayerStateRecord& record)
+        {
+            try
+            {
+                const std::filesystem::path path = CoopPlayerStateSavePath(config);
+                const auto dir = path.parent_path();
+                if (!dir.empty())
+                    std::filesystem::create_directories(dir);
+
+                std::lock_guard fileLock(CoopPlayerStateFileMutex());
+                std::vector<std::string> lines;
+                bool replaced = false;
+
+                {
+                    std::ifstream input(path);
+                    std::string line;
+                    while (std::getline(input, line))
+                    {
+                        CoopPlayerStateRecord existing;
+                        if (TryParseCoopPlayerStateRecord(line, existing) &&
+                            existing.PlayerId == record.PlayerId)
+                        {
+                            lines.push_back(SerializeCoopPlayerStateRecord(record));
+                            replaced = true;
+                        }
+                        else
+                        {
+                            lines.push_back(line);
+                        }
+                    }
+                }
+
+                if (!replaced)
+                    lines.push_back(SerializeCoopPlayerStateRecord(record));
+
+                const auto tmpPath = path.string() + ".tmp";
+                {
+                    std::ofstream output(tmpPath, std::ios::trunc);
+                    for (const auto& line : lines)
+                        output << line << '\n';
+                }
+
+                std::error_code ec;
+                if (std::filesystem::exists(path, ec))
+                    std::filesystem::remove(path, ec);
+                ec.clear();
+                std::filesystem::rename(tmpPath, path, ec);
+                if (ec)
+                    throw std::runtime_error(ec.message());
+            }
+            catch (const std::exception& ex)
+            {
+                LOG_WARN("World", std::string("Could not save co-op player state: ") + ex.what());
+            }
+        }
+
+        CoopPlayerStateRecord BuildCoopPlayerStateRecord(
+            const PlayerSession& session,
+            int32_t hunger,
+            int32_t thirst,
+            int32_t stamina,
+            int32_t temperature)
+        {
+            const auto& state = session.GetState();
+            const auto& pos = session.GetPosition();
+            CoopPlayerStateRecord record;
+            record.PlayerId = session.GetPlayerId();
+            record.PosX = pos.X;
+            record.PosY = pos.Y;
+            record.PosZ = pos.Z;
+            record.CurrentHP = state.CurrentHP;
+            record.CurrentMP = state.CurrentMP;
+            record.Hunger = hunger;
+            record.Thirst = thirst;
+            record.Stamina = stamina;
+            record.Temperature = temperature;
+            return record;
+        }
+
+        void InitializeCoopGuestState(PlayerSession& session, const WorldRuntimeConfig& config)
+        {
+            auto& state = session.GetState();
+            state = PlayerState{};
+            state.PlayerId = session.GetPlayerId();
+            state.Class = ClassType::Warrior;
+            state.Level = 1;
+            state.Experience = 0;
+            state.MapName = config.DefaultMapName.empty() ? "OakHollow" : config.DefaultMapName;
+            state.PosX = 210.0f;
+            state.PosY = 6.3f;
+            state.PosZ = 620.0f;
+            state.Combat.Dirty = true;
+
+            RecalculateCombatStats(state);
+            state.CurrentHP = state.Combat.TotalHP;
+            state.CurrentMP = state.Combat.TotalMP;
+            session.SyncStatsFromState();
+
+            LOG_INFO("World", "Initialized file-backed co-op guest player " +
+                std::to_string(state.PlayerId) + " at " + state.MapName);
         }
 
         bool IsSkillTreePointRequestId(int64_t skillId)
@@ -307,9 +537,18 @@ namespace Homec::GameServer::Game
         auto session = std::make_unique<PlayerSession>(playerId, connectionId, username);
         const uint32_t effectiveChannelId = m_RuntimeConfig.UseChannelIsolation ? channelId : 0;
         session->SetChannelId(effectiveChannelId);
+        const bool fileBackedCoopPlayer = IsFileBackedCoopPlayer(m_RuntimeConfig, playerId);
+        SurvivalRuntimeState loadedSurvival;
 
-        // Load full player state from DB (stats, equipment, passives, skills)
-        LoadPlayerStateFromDB(*session);
+        if (fileBackedCoopPlayer)
+        {
+            InitializeCoopGuestState(*session, m_RuntimeConfig);
+            LoadCoopPlayerState(*session, loadedSurvival);
+        }
+        else
+        {
+            LoadPlayerStateFromDB(*session);
+        }
 
         // Send full character data to client
         SendInitialData(*session);
@@ -324,7 +563,9 @@ namespace Homec::GameServer::Game
         if (m_RuntimeConfig.Mode == ServerMode::CoopSurvival)
         {
             std::lock_guard survivalLock(m_SurvivalMutex);
-            m_SurvivalStates.try_emplace(playerId);
+            auto [survivalIt, inserted] = m_SurvivalStates.try_emplace(playerId);
+            if (fileBackedCoopPlayer)
+                survivalIt->second = loadedSurvival;
         }
 
         std::cout << "[WORLD] === AddPlayer ==="
@@ -472,9 +713,31 @@ namespace Homec::GameServer::Game
         uint32_t channelId = player->GetChannelId();
         float px = player->GetPosition().X;
         float pz = player->GetPosition().Z;
+        const bool fileBackedCoopPlayer = IsFileBackedCoopPlayer(m_RuntimeConfig, playerId);
+        CoopPlayerStateRecord coopStateRecord;
+        bool shouldSaveCoopState = false;
+
+        if (fileBackedCoopPlayer)
+        {
+            SurvivalRuntimeState survival;
+            {
+                std::lock_guard survivalLock(m_SurvivalMutex);
+                auto survivalIt = m_SurvivalStates.find(playerId);
+                if (survivalIt != m_SurvivalStates.end())
+                    survival = survivalIt->second;
+            }
+
+            coopStateRecord = BuildCoopPlayerStateRecord(
+                *player,
+                survival.Hunger,
+                survival.Thirst,
+                survival.Stamina,
+                survival.Temperature);
+            shouldSaveCoopState = true;
+        }
 
         // Save position to DB async
-        if (m_DBQueue)
+        if (!fileBackedCoopPlayer && m_DBQueue)
         {
             float x = player->GetPosition().X;
             float y = player->GetPosition().Y;
@@ -520,6 +783,9 @@ namespace Homec::GameServer::Game
         m_Players.erase(it);
 
         lock.unlock();
+
+        if (shouldSaveCoopState)
+            SaveCoopPlayerStateRecord(m_RuntimeConfig, coopStateRecord);
 
         if (m_RuntimeConfig.Mode == ServerMode::CoopSurvival)
         {
@@ -3275,8 +3541,73 @@ namespace Homec::GameServer::Game
             m_SendPacket(player->GetConnectionId(), packet);
     }
 
+    bool WorldManager::LoadCoopPlayerState(PlayerSession& session,
+                                           SurvivalRuntimeState& outSurvival)
+    {
+        if (!IsFileBackedCoopPlayer(m_RuntimeConfig, session.GetPlayerId()))
+            return false;
+
+        CoopPlayerStateRecord record;
+        if (!TryLoadCoopPlayerStateRecord(m_RuntimeConfig, session.GetPlayerId(), record))
+            return false;
+
+        auto& state = session.GetState();
+        state.PosX = record.PosX;
+        state.PosY = record.PosY;
+        state.PosZ = record.PosZ;
+        if (state.Combat.TotalHP > 0)
+            state.CurrentHP = (std::clamp)(record.CurrentHP, 1, state.Combat.TotalHP);
+        if (state.Combat.TotalMP > 0)
+            state.CurrentMP = (std::clamp)(record.CurrentMP, 0, state.Combat.TotalMP);
+        session.SyncStatsFromState();
+
+        outSurvival.Hunger = (std::clamp)(record.Hunger, 0, 100);
+        outSurvival.Thirst = (std::clamp)(record.Thirst, 0, 100);
+        outSurvival.Stamina = (std::clamp)(record.Stamina, 0, 100);
+        outSurvival.Temperature = record.Temperature;
+        outSurvival.HungerAccumulator = 0.0f;
+        outSurvival.ThirstAccumulator = 0.0f;
+
+        LOG_INFO("World", "Loaded file-backed co-op player state for " +
+            std::to_string(session.GetPlayerId()));
+        return true;
+    }
+
+    void WorldManager::SaveCoopPlayerState(uint32_t playerId)
+    {
+        if (!IsFileBackedCoopPlayer(m_RuntimeConfig, playerId))
+            return;
+
+        auto* player = GetPlayer(playerId);
+        if (!player)
+            return;
+
+        SurvivalRuntimeState survival;
+        {
+            std::lock_guard survivalLock(m_SurvivalMutex);
+            auto it = m_SurvivalStates.find(playerId);
+            if (it != m_SurvivalStates.end())
+                survival = it->second;
+        }
+
+        SaveCoopPlayerStateRecord(
+            m_RuntimeConfig,
+            BuildCoopPlayerStateRecord(
+                *player,
+                survival.Hunger,
+                survival.Thirst,
+                survival.Stamina,
+                survival.Temperature));
+    }
+
     void WorldManager::SavePlayerPosition(uint32_t playerId)
     {
+        if (IsFileBackedCoopPlayer(m_RuntimeConfig, playerId))
+        {
+            SaveCoopPlayerState(playerId);
+            return;
+        }
+
         auto* player = GetPlayer(playerId);
         if (!player || !m_DBQueue) return;
 
@@ -3297,6 +3628,12 @@ namespace Homec::GameServer::Game
 
     void WorldManager::SavePlayerFull(uint32_t playerId)
     {
+        if (IsFileBackedCoopPlayer(m_RuntimeConfig, playerId))
+        {
+            SaveCoopPlayerState(playerId);
+            return;
+        }
+
         auto* player = GetPlayer(playerId);
         if (!player || !m_DBQueue) return;
 

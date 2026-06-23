@@ -8,7 +8,7 @@ namespace Homec.ApiServer.Controllers;
 
 [ApiController]
 [Route("api/admin/skills")]
-[AllowAnonymous]
+[Authorize(Roles = "admin")]
 public sealed class AdminSkillsController : ControllerBase
 {
     private readonly DatabaseService _db;

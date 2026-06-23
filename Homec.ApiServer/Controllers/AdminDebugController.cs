@@ -7,7 +7,7 @@ namespace Homec.ApiServer.Controllers;
 
 [ApiController]
 [Route("api/admin/debug")]
-[AllowAnonymous]
+[Authorize(Roles = "admin")]
 public sealed class AdminDebugController : ControllerBase
 {
     private const int MaxLevel = 50;
