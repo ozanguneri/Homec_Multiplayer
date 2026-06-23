@@ -10,6 +10,8 @@
 # Deploy guide contains real server IP (178.104.172.201) — keep local only
 scripts/GAMESERVER_LINUX_DEPLOY.md
 Homec.Db/imgui.ini
+Homec.Renderer/assets/Maps/**/imgui.ini
+Homec.Renderer/assets/Maps/**/*.bak*
 
 # ── CMake & Docker source files — always track, never ignore ──────────────
 !**/CMakeLists.txt
