@@ -2,12 +2,147 @@
 #include "Chat/ChatProtocol.h"
 #include "Homec/GameServer/Protocol/Packets.h"
 
+#include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <iostream>
 #include <thread>
 
 namespace Homec::GameServer
 {
+    namespace
+    {
+        bool TryGetAuthenticatedPlayer(Network::Connection::Ptr conn,
+                                       const char* action,
+                                       uint32_t& playerId)
+        {
+            playerId = 0;
+            if (!conn)
+            {
+                LOG_WARN("Server", std::string(action) + " ignored: missing connection");
+                return false;
+            }
+
+            if (!conn->IsAuthenticated() || conn->GetPlayerId() == 0)
+            {
+                LOG_WARN("Server", std::string(action) + " ignored: unauthenticated connId=" +
+                    std::to_string(conn->GetConnectionId()));
+                return false;
+            }
+
+            playerId = conn->GetPlayerId();
+            return true;
+        }
+
+        std::string SanitizeCoopNickname(const std::string& nickname,
+                                         uint32_t connectionId)
+        {
+            std::string sanitized;
+            sanitized.reserve((std::min<size_t>)(nickname.size(), 24));
+            for (unsigned char ch : nickname)
+            {
+                if (sanitized.size() >= 24)
+                    break;
+
+                if (std::isalnum(ch) || ch == '_' || ch == '-')
+                    sanitized.push_back(static_cast<char>(ch));
+                else if (ch == ' ' && !sanitized.empty() && sanitized.back() != '_')
+                    sanitized.push_back('_');
+            }
+
+            if (sanitized.empty())
+                sanitized = "Player" + std::to_string(connectionId);
+
+            return sanitized;
+        }
+
+        uint32_t StableCoopPlayerId(const std::string& nickname)
+        {
+            uint32_t hash = 2166136261u;
+            for (unsigned char ch : nickname)
+            {
+                hash ^= ch;
+                hash *= 16777619u;
+            }
+
+            return 0x40000000u | (hash & 0x3fffffffu);
+        }
+
+        bool TryReadCoopGuestToken(const std::string& token,
+                                   uint32_t connectionId,
+                                   uint32_t& playerId,
+                                   std::string& username)
+        {
+            constexpr const char* Prefix = "coop:";
+            if (token.rfind(Prefix, 0) != 0)
+                return false;
+
+            username = SanitizeCoopNickname(token.substr(5), connectionId);
+            playerId = StableCoopPlayerId(username);
+            return playerId != 0;
+        }
+
+        template<typename T>
+        bool TryReadPayload(Network::PacketBuffer& packet,
+                            const char* action,
+                            uint32_t playerId,
+                            T& outPayload)
+        {
+            if (packet.RemainingBytes() < sizeof(T))
+            {
+                LOG_WARN("Server", std::string(action) + " ignored: short packet playerId=" +
+                    std::to_string(playerId) +
+                    " remaining=" + std::to_string(packet.RemainingBytes()) +
+                    " expected=" + std::to_string(sizeof(T)));
+                return false;
+            }
+
+            outPayload = packet.ReadStruct<T>();
+            return true;
+        }
+
+        bool TryReadCraftPayload(Network::PacketBuffer& packet,
+                                 const char* action,
+                                 uint32_t playerId,
+                                 Protocol::CMsgCraft& outPayload)
+        {
+            constexpr size_t ExpectedSize = 6;
+            if (packet.RemainingBytes() < ExpectedSize)
+            {
+                LOG_WARN("Server", std::string(action) + " ignored: short packet playerId=" +
+                    std::to_string(playerId) +
+                    " remaining=" + std::to_string(packet.RemainingBytes()) +
+                    " expected=" + std::to_string(ExpectedSize));
+                return false;
+            }
+
+            outPayload.RecipeId = packet.ReadUInt32();
+            outPayload.Quantity = packet.ReadUInt16();
+            return true;
+        }
+
+        bool TryReadContainerTransferPayload(Network::PacketBuffer& packet,
+                                             const char* action,
+                                             uint32_t playerId,
+                                             Protocol::CMsgContainerTransfer& outPayload)
+        {
+            constexpr size_t ExpectedSize = 10;
+            if (packet.RemainingBytes() < ExpectedSize)
+            {
+                LOG_WARN("Server", std::string(action) + " ignored: short packet playerId=" +
+                    std::to_string(playerId) +
+                    " remaining=" + std::to_string(packet.RemainingBytes()) +
+                    " expected=" + std::to_string(ExpectedSize));
+                return false;
+            }
+
+            outPayload.WorldObjectId = packet.ReadUInt32();
+            outPayload.ItemTemplateId = packet.ReadUInt32();
+            outPayload.Quantity = packet.ReadUInt16();
+            return true;
+        }
+    }
+
     GameServer::GameServer() = default;
     GameServer::~GameServer() { Stop(); }
 
@@ -20,8 +155,15 @@ namespace Homec::GameServer
             return false;
 
         LOG_INFO("Server", "=== Homec Game Server Starting ===");
+        LOG_INFO("Server", std::string("Mode: ") + ToString(m_Config.Mode) +
+            " maxPlayers=" + std::to_string(m_Config.MaxPlayers) +
+            " worldId=" + m_Config.WorldId +
+            " worldObjectStore=" +
+            (m_Config.WorldObjectStore == Game::WorldObjectStoreKind::File ? "file" : "sql") +
+            " survivalInventory=" + m_Config.SurvivalInventorySavePath +
+            " survivalContainers=" + m_Config.SurvivalContainerSavePath);
 
-        // 2. Database (retry loop — DB container may start after us in Docker)
+        // 2. Database (retry loop ï¿½ DB container may start after us in Docker)
         {
             const int maxRetries = 10;
             bool dbOk = false;
@@ -56,7 +198,7 @@ namespace Homec::GameServer
         }
 
         // 3b. Auto-detect channel ID from DB if not specified via --channel-id
-        if (m_Config.ChannelId == 0)
+        if (m_Config.EnableChannelAutoDetect && m_Config.ChannelId == 0)
         {
             auto result = m_DBPool->Execute(
                 "SELECT id, name FROM channels WHERE port = $1 LIMIT 1",
@@ -75,7 +217,7 @@ namespace Homec::GameServer
             {
                 LOG_WARN("Server", "No channel found in DB for port " +
                     std::to_string(m_Config.Network.Port) +
-                    " — channelId remains 0. Use --channel-id to set manually.");
+                    " ï¿½ channelId remains 0. Use --channel-id to set manually.");
                 std::cout << "[CONFIG] WARNING: No channel in DB for port "
                           << m_Config.Network.Port
                           << ". Use --channel-id <id> to set manually." << std::endl;
@@ -83,12 +225,20 @@ namespace Homec::GameServer
         }
         else
         {
-            std::cout << "[CONFIG] Channel ID set via command line: "
-                      << m_Config.ChannelId << std::endl;
+            if (m_Config.EnableChannelIsolation)
+            {
+                std::cout << "[CONFIG] Channel ID set via configuration: "
+                          << m_Config.ChannelId << std::endl;
+            }
+            else
+            {
+                std::cout << "[CONFIG] Channel isolation disabled for "
+                          << ToString(m_Config.Mode) << " mode." << std::endl;
+            }
         }
 
         // 3c. If --advertise-ip was given, update this channel's ip_address in DB
-        if (!m_Config.AdvertiseIp.empty() && m_Config.ChannelId != 0)
+        if (m_Config.EnableChannelPopulation && !m_Config.AdvertiseIp.empty() && m_Config.ChannelId != 0)
         {
             auto result = m_DBPool->Execute(
                 "UPDATE channels SET ip_address = $1 WHERE id = $2",
@@ -110,9 +260,16 @@ namespace Homec::GameServer
         }
 
         // 4. Redis Cache
-        m_Redis = std::make_unique<Cache::RedisCache>();
-        if (!m_Redis->Connect(config.Redis))
-            LOG_WARN("Server", "Redis connection failed — continuing without cache");
+        if (m_Config.EnableRedis)
+        {
+            m_Redis = std::make_unique<Cache::RedisCache>();
+            if (!m_Redis->Connect(config.Redis))
+                LOG_WARN("Server", "Redis connection failed ï¿½ continuing without cache");
+        }
+        else
+        {
+            LOG_INFO("Server", "Redis disabled by server mode");
+        }
 
         // 5. JWT Validator
         m_JWT = std::make_unique<Auth::JWTValidator>();
@@ -120,6 +277,20 @@ namespace Homec::GameServer
 
         // 6. World Manager
         m_World = std::make_unique<Game::WorldManager>();
+        Game::WorldRuntimeConfig worldConfig;
+        worldConfig.Mode = m_Config.Mode;
+        worldConfig.MaxPlayers = m_Config.MaxPlayers;
+        worldConfig.UseRedisPresence = m_Config.EnableRedis;
+        worldConfig.TrackChannelPopulation = m_Config.EnableChannelPopulation;
+        worldConfig.UseChannelIsolation = m_Config.EnableChannelIsolation;
+        worldConfig.PersistChatLogs = (m_Config.Mode == ServerMode::Mmo);
+        worldConfig.WorldId = m_Config.WorldId;
+        worldConfig.DefaultMapName = m_Config.DefaultMapName;
+        worldConfig.WorldObjectStore = m_Config.WorldObjectStore;
+        worldConfig.WorldObjectSavePath = m_Config.WorldObjectSavePath;
+        worldConfig.SurvivalInventorySavePath = m_Config.SurvivalInventorySavePath;
+        worldConfig.SurvivalContainerSavePath = m_Config.SurvivalContainerSavePath;
+        m_World->Configure(worldConfig);
         m_World->SetDBPool(m_DBPool.get());
         m_World->SetDBQueue(m_DBQueue.get());
         m_World->SetRedis(m_Redis.get());
@@ -158,6 +329,9 @@ namespace Homec::GameServer
         LOG_INFO("Server", "=== Homec Game Server Ready ===");
         LOG_INFO("Server", "Tick rate: " + std::to_string((int)config.TickRate) + " Hz");
         std::cout << "[SERVER] Ready! Port=" << m_Config.Network.Port
+                  << " Mode=" << ToString(m_Config.Mode)
+                  << " MaxPlayers=" << m_Config.MaxPlayers
+                  << " WorldId=" << m_Config.WorldId
                   << " ChannelId=" << m_Config.ChannelId
                   << " TickRate=" << (int)m_Config.TickRate << "Hz" << std::endl;
         return true;
@@ -243,6 +417,27 @@ namespace Homec::GameServer
 
         m_PacketHandler->Register(Opcode::CMSG_CLAIM_LOOT_ALL,
             [this](auto conn, auto& pkt) { HandleClaimAllLootBox(conn, pkt); });
+
+        m_PacketHandler->Register(Opcode::CMSG_INTERACT,
+            [this](auto conn, auto& pkt) { HandleInteract(conn, pkt); });
+
+        m_PacketHandler->Register(Opcode::CMSG_HARVEST,
+            [this](auto conn, auto& pkt) { HandleHarvest(conn, pkt); });
+
+        m_PacketHandler->Register(Opcode::CMSG_CRAFT,
+            [this](auto conn, auto& pkt) { HandleCraft(conn, pkt); });
+
+        m_PacketHandler->Register(Opcode::CMSG_BUILD_PLACE,
+            [this](auto conn, auto& pkt) { HandleBuildPlace(conn, pkt); });
+
+        m_PacketHandler->Register(Opcode::CMSG_BUILD_REMOVE,
+            [this](auto conn, auto& pkt) { HandleBuildRemove(conn, pkt); });
+
+        m_PacketHandler->Register(Opcode::CMSG_CONTAINER_DEPOSIT,
+            [this](auto conn, auto& pkt) { HandleContainerDeposit(conn, pkt); });
+
+        m_PacketHandler->Register(Opcode::CMSG_CONTAINER_WITHDRAW,
+            [this](auto conn, auto& pkt) { HandleContainerWithdraw(conn, pkt); });
     }
 
     void GameServer::OnClientConnect(Network::Connection::Ptr conn)
@@ -281,6 +476,71 @@ namespace Homec::GameServer
             " tokenLen=" + std::to_string(token.size()));
         std::cout << "[AUTH] Token received from connId=" << conn->GetConnectionId()
                   << " len=" << token.size() << std::endl;
+
+        if (m_Config.Mode == ServerMode::CoopSurvival)
+        {
+            uint32_t coopPlayerId = 0;
+            std::string coopUsername;
+            if (TryReadCoopGuestToken(token,
+                                      conn->GetConnectionId(),
+                                      coopPlayerId,
+                                      coopUsername))
+            {
+                Network::PacketBuffer response(Protocol::Opcode::SMSG_AUTH_RESULT);
+
+                if (m_World->GetPlayer(coopPlayerId) != nullptr)
+                {
+                    uint32_t oldConnId = m_World->GetPlayer(coopPlayerId)->GetConnectionId();
+                    auto oldConn = m_Network->GetConnection(oldConnId);
+                    if (oldConn)
+                    {
+                        Network::PacketBuffer forceLogout(Protocol::Opcode::SMSG_FORCE_LOGOUT);
+                        Protocol::SMsgForceLogout fl;
+                        fl.Reason = static_cast<uint8_t>(Protocol::DisconnectReason::LoginElsewhere);
+                        forceLogout.WriteStruct(fl);
+                        forceLogout.WriteString("Nickname reconnected.");
+                        oldConn->SendThenDisconnect(forceLogout);
+                    }
+                    m_World->RemovePlayer(coopPlayerId);
+                }
+
+                if (!m_World->CanAcceptPlayer(coopPlayerId))
+                {
+                    Protocol::SMsgAuthResult result;
+                    result.Success = 0;
+                    result.PlayerId = 0;
+                    response.WriteStruct(result);
+                    response.WriteString("Co-op session is full");
+                    conn->Send(response);
+                    conn->Disconnect();
+                    return;
+                }
+
+                conn->SetPlayerId(coopPlayerId);
+                conn->SetAuthenticated(true);
+
+                Protocol::SMsgAuthResult result;
+                result.Success = 1;
+                result.PlayerId = coopPlayerId;
+                response.WriteStruct(result);
+                conn->Send(response);
+
+                if (!m_World->AddPlayer(coopPlayerId,
+                                        conn->GetConnectionId(),
+                                        coopUsername,
+                                        m_Config.ChannelId))
+                {
+                    conn->Disconnect();
+                    return;
+                }
+
+                LOG_INFO("Server", "Co-op guest authenticated: " + coopUsername +
+                    " (id=" + std::to_string(coopPlayerId) + ")");
+                std::cout << "[AUTH] COOP OK: " << coopUsername
+                          << " playerId=" << coopPlayerId << std::endl;
+                return;
+            }
+        }
 
         auto claims = m_JWT->Validate(token);
 
@@ -330,6 +590,21 @@ namespace Homec::GameServer
             m_World->RemovePlayer(claims.PlayerId);
         }
 
+        if (!m_World->CanAcceptPlayer(claims.PlayerId))
+        {
+            Protocol::SMsgAuthResult result;
+            result.Success = 0;
+            result.PlayerId = 0;
+            response.WriteStruct(result);
+            response.WriteString("Co-op session is full");
+            conn->Send(response);
+
+            LOG_WARN("Server", "Auth rejected because session is full. playerId=" +
+                std::to_string(claims.PlayerId));
+            conn->Disconnect();
+            return;
+        }
+
         // Authenticate connection
         conn->SetPlayerId(claims.PlayerId);
         conn->SetAuthenticated(true);
@@ -341,8 +616,12 @@ namespace Homec::GameServer
         conn->Send(response);
 
         // Add player to world
-        m_World->AddPlayer(claims.PlayerId, conn->GetConnectionId(),
-                           claims.Username, m_Config.ChannelId);
+        if (!m_World->AddPlayer(claims.PlayerId, conn->GetConnectionId(),
+                                claims.Username, m_Config.ChannelId))
+        {
+            conn->Disconnect();
+            return;
+        }
 
         size_t online = m_World->GetOnlineCount();
         LOG_INFO("Server", "Player authenticated: " + claims.Username +
@@ -450,6 +729,104 @@ namespace Homec::GameServer
 
         auto req = packet.ReadStruct<Protocol::CMsgClaimAllLootBox>();
         m_World->HandleClaimAllLootBox(playerId, req.LootBoxEntityId);
+    }
+
+    void GameServer::HandleInteract(Network::Connection::Ptr conn,
+                                    Network::PacketBuffer& packet)
+    {
+        uint32_t playerId = 0;
+        if (!TryGetAuthenticatedPlayer(conn, "CMSG_INTERACT", playerId))
+            return;
+
+        Protocol::CMsgInteract req{};
+        if (!TryReadPayload(packet, "CMSG_INTERACT", playerId, req))
+            return;
+
+        m_World->HandleInteract(playerId, req);
+    }
+
+    void GameServer::HandleHarvest(Network::Connection::Ptr conn,
+                                   Network::PacketBuffer& packet)
+    {
+        uint32_t playerId = 0;
+        if (!TryGetAuthenticatedPlayer(conn, "CMSG_HARVEST", playerId))
+            return;
+
+        Protocol::CMsgHarvest req{};
+        if (!TryReadPayload(packet, "CMSG_HARVEST", playerId, req))
+            return;
+
+        m_World->HandleHarvest(playerId, req);
+    }
+
+    void GameServer::HandleCraft(Network::Connection::Ptr conn,
+                                 Network::PacketBuffer& packet)
+    {
+        uint32_t playerId = 0;
+        if (!TryGetAuthenticatedPlayer(conn, "CMSG_CRAFT", playerId))
+            return;
+
+        Protocol::CMsgCraft req{};
+        if (!TryReadCraftPayload(packet, "CMSG_CRAFT", playerId, req))
+            return;
+
+        m_World->HandleCraft(playerId, req);
+    }
+
+    void GameServer::HandleBuildPlace(Network::Connection::Ptr conn,
+                                      Network::PacketBuffer& packet)
+    {
+        uint32_t playerId = 0;
+        if (!TryGetAuthenticatedPlayer(conn, "CMSG_BUILD_PLACE", playerId))
+            return;
+
+        Protocol::CMsgBuildPlace req{};
+        if (!TryReadPayload(packet, "CMSG_BUILD_PLACE", playerId, req))
+            return;
+
+        m_World->HandleBuildPlace(playerId, req);
+    }
+
+    void GameServer::HandleBuildRemove(Network::Connection::Ptr conn,
+                                       Network::PacketBuffer& packet)
+    {
+        uint32_t playerId = 0;
+        if (!TryGetAuthenticatedPlayer(conn, "CMSG_BUILD_REMOVE", playerId))
+            return;
+
+        Protocol::CMsgBuildRemove req{};
+        if (!TryReadPayload(packet, "CMSG_BUILD_REMOVE", playerId, req))
+            return;
+
+        m_World->HandleBuildRemove(playerId, req);
+    }
+
+    void GameServer::HandleContainerDeposit(Network::Connection::Ptr conn,
+                                            Network::PacketBuffer& packet)
+    {
+        uint32_t playerId = 0;
+        if (!TryGetAuthenticatedPlayer(conn, "CMSG_CONTAINER_DEPOSIT", playerId))
+            return;
+
+        Protocol::CMsgContainerTransfer req{};
+        if (!TryReadContainerTransferPayload(packet, "CMSG_CONTAINER_DEPOSIT", playerId, req))
+            return;
+
+        m_World->HandleContainerDeposit(playerId, req);
+    }
+
+    void GameServer::HandleContainerWithdraw(Network::Connection::Ptr conn,
+                                             Network::PacketBuffer& packet)
+    {
+        uint32_t playerId = 0;
+        if (!TryGetAuthenticatedPlayer(conn, "CMSG_CONTAINER_WITHDRAW", playerId))
+            return;
+
+        Protocol::CMsgContainerTransfer req{};
+        if (!TryReadContainerTransferPayload(packet, "CMSG_CONTAINER_WITHDRAW", playerId, req))
+            return;
+
+        m_World->HandleContainerWithdraw(playerId, req);
     }
 
     void GameServer::HandleBinaryChat(Network::Connection::Ptr conn, const std::vector<uint8_t>& packet)

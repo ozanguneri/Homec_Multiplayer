@@ -34,8 +34,8 @@ namespace Homec::Engine
         std::wstring panelBg = (uiDir / L"Panels" / L"inventory_panel.png").wstring();
 
         // Panel dimensions — screen-relative: right side, vertically centered
-        const float panelW = 380.0f;
-        const float panelH = 500.0f;
+        const float panelW = 400.0f;
+        const float panelH = 620.0f;
         float panelX = static_cast<float>(m_ViewportW) - panelW - 20.0f;
         float panelY = (static_cast<float>(m_ViewportH) - panelH) * 0.5f;
 
@@ -84,7 +84,7 @@ namespace Homec::Engine
 
         float slotStartY = py + 60.0f;
         float slotX = px + 20.0f;
-        float lineH = 36.0f;
+        float lineH = 30.0f;
 
         if (m_GameData && m_GameData->IsLoaded())
         {
@@ -101,7 +101,7 @@ namespace Homec::Engine
                                        0.4f, 0.32f, 0.10f, 0.8f);
 
                 // Slot label
-                m_UI->DrawTextElement(EquipmentSlotName(static_cast<EquipmentSlot>(i)), slotX + 8.0f, y + 6.0f, 14.0f,
+                m_UI->DrawTextElement(EquipmentSlotName(static_cast<EquipmentSlot>(i)), slotX + 8.0f, y + 5.0f, 12.0f,
                                       0.7f, 0.6f, 0.4f);
 
                 // Check if equipped
@@ -115,7 +115,7 @@ namespace Homec::Engine
                         if (!item.ItemName.empty())
                             ss << std::wstring(item.ItemName.begin(), item.ItemName.end()) << L"  ";
                         ss << L"ATK:" << item.WeaponDamage << L"  DEF:" << item.Defense;
-                        m_UI->DrawTextElement(ss.str(), slotX + 90.0f, y + 6.0f, 14.0f,
+                        m_UI->DrawTextElement(ss.str(), slotX + 90.0f, y + 5.0f, 12.0f,
                                               0.9f, 0.85f, 0.65f);
                         break;
                     }
@@ -123,7 +123,7 @@ namespace Homec::Engine
 
                 if (!equipped)
                 {
-                    m_UI->DrawTextElement(L"- Empty -", slotX + 90.0f, y + 6.0f, 14.0f,
+                    m_UI->DrawTextElement(L"- Empty -", slotX + 90.0f, y + 5.0f, 12.0f,
                                           0.5f, 0.5f, 0.5f);
                 }
             }
@@ -144,6 +144,63 @@ namespace Homec::Engine
                                          0.08f, 0.06f, 0.02f, 0.7f);
             m_UI->DrawTextElement(ss.str(), slotX + 8.0f, summaryY + 5.0f, 15.0f,
                                   0.95f, 0.85f, 0.45f);
+
+            float survivalY = summaryY + 38.0f;
+            m_UI->DrawTextElement(L"Survival Materials", slotX + 2.0f, survivalY, 14.0f,
+                                  0.76f, 0.90f, 0.72f);
+            survivalY += 22.0f;
+
+            const auto& survivalItems = data.SurvivalInventory;
+            if (survivalItems.empty())
+            {
+                m_UI->DrawTextElement(L"- Empty -", slotX + 8.0f, survivalY, 13.0f,
+                                      0.5f, 0.5f, 0.5f);
+            }
+            else
+            {
+                const size_t visibleCount = (std::min<size_t>)(survivalItems.size(), 4);
+                for (size_t i = 0; i < visibleCount; ++i)
+                {
+                    const auto& item = survivalItems[i];
+                    std::wstringstream itemText;
+                    itemText << SurvivalItemName(item.ItemTemplateId)
+                             << L" x" << item.Quantity;
+                    m_UI->DrawTextElement(itemText.str(), slotX + 8.0f,
+                                          survivalY + static_cast<float>(i) * 18.0f,
+                                          13.0f, 0.86f, 0.84f, 0.68f);
+                }
+            }
+
+            float containerY = survivalY + 92.0f;
+            const auto& activeContainer = data.ActiveContainer;
+            if (activeContainer.WorldObjectId != 0)
+            {
+                std::wstringstream title;
+                title << L"Open Container #" << activeContainer.WorldObjectId;
+                m_UI->DrawTextElement(title.str(), slotX + 2.0f, containerY, 14.0f,
+                                      0.72f, 0.86f, 0.94f);
+                containerY += 22.0f;
+
+                if (activeContainer.Slots.empty())
+                {
+                    m_UI->DrawTextElement(L"- Empty -", slotX + 8.0f, containerY, 13.0f,
+                                          0.5f, 0.5f, 0.5f);
+                }
+                else
+                {
+                    const size_t visibleCount = (std::min<size_t>)(activeContainer.Slots.size(), 5);
+                    for (size_t i = 0; i < visibleCount; ++i)
+                    {
+                        const auto& item = activeContainer.Slots[i];
+                        std::wstringstream itemText;
+                        itemText << SurvivalItemName(item.ItemTemplateId)
+                                 << L" x" << item.Quantity;
+                        m_UI->DrawTextElement(itemText.str(), slotX + 8.0f,
+                                              containerY + static_cast<float>(i) * 18.0f,
+                                              13.0f, 0.74f, 0.82f, 0.92f);
+                    }
+                }
+            }
         }
         else
         {

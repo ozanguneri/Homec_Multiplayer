@@ -2,6 +2,7 @@
 
 #include "CharacterData.h"
 #include <DirectXMath.h>
+#include <functional>
 #include <string>
 
 #ifdef HOMEC_ENGINE_EXPORTS
@@ -69,6 +70,8 @@ namespace Homec::Engine
     class HOMEC_ENGINE_API CombatSystem
     {
     public:
+        using ServerAttackFunc = std::function<bool(int monsterIdx, uint32_t skillId)>;
+
         CombatSystem();
         ~CombatSystem();
 
@@ -78,6 +81,7 @@ namespace Homec::Engine
         void SetGameData(GameDataManager* gameData);
         void SetAssetsPath(const std::string& assetsPath);
         void SetPlayerClass(CharacterClass playerClass);
+        void SetServerAttackFunc(ServerAttackFunc func);
 
         // Set a pre-selected monster target (from mouse click)
         void SetSelectedTarget(int monsterIdx);
@@ -120,6 +124,7 @@ namespace Homec::Engine
         MonsterSystem*                 m_Monsters = nullptr;
         CombatLog*                     m_CombatLog = nullptr;
         GameDataManager*               m_GameData = nullptr;
+        ServerAttackFunc               m_ServerAttack;
         std::string                    m_AssetsPath;
         int                            m_SelectedTarget = -1;  // pre-selected via mouse click
     };

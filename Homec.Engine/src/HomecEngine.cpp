@@ -38,6 +38,7 @@
 #include "Homec/Engine/GameUIManager.h"
 #include "Homec/Engine/LootBoxPanel.h"
 #include "Homec/Engine/LootBoxSystem.h"
+#include "Homec/Engine/WorldObjectSystem.h"
 #include "Homec/Engine/GameUILayoutRuntime.h"
 #include "Homec/Engine/MonsterSystem.h"
 #include "Homec/Engine/CitizenSystem.h"
@@ -1135,6 +1136,44 @@ void HomecEngine::Update(float deltaTime)
 		m_RemotePlayers->Update(deltaTime);
 	SyncRemotePlayerEntities();
 
+	if (!m_OfflineMode && m_Network && m_Network->IsConnected() &&
+		!menuOpen && !(m_Console && m_Console->IsOpen()) && !hudChatActive)
+	{
+		const bool foundationDown = Input::IsHotkeyEnabled('V') && Input::IsKeyDown('V');
+		const bool chestDown = Input::IsHotkeyEnabled('B') && Input::IsKeyDown('B');
+		const bool buildDown = foundationDown || chestDown;
+		if (buildDown && !m_SurvivalBuildKeyWasDown)
+		{
+			Entity* localPlayer = GetCachedPlayerEntity();
+			if (localPlayer)
+			{
+				auto* tf = localPlayer->GetComponent<TransformComponent>();
+				if (tf)
+				{
+					const float yawRad = XMConvertToRadians(tf->Rotation.y);
+					const float forwardX = sinf(yawRad);
+					const float forwardZ = cosf(yawRad);
+					const float placeDistance = 2.5f;
+					const float placeX = tf->Position.x + forwardX * placeDistance;
+					const float placeY = tf->Position.y;
+					const float placeZ = tf->Position.z + forwardZ * placeDistance;
+					const uint32_t templateId = chestDown ? 5u : 4u;
+					const char* buildName = chestDown ? "chest" : "foundation";
+					m_Network->SendBuildPlace(templateId, placeX, placeY, placeZ, tf->Rotation.y);
+					OutputDebugStringA(("[Survival] build place " + std::string(buildName) +
+						" request x=" +
+						std::to_string(placeX) + " y=" + std::to_string(placeY) +
+						" z=" + std::to_string(placeZ) + "\n").c_str());
+				}
+			}
+		}
+		m_SurvivalBuildKeyWasDown = buildDown;
+	}
+	else
+	{
+		m_SurvivalBuildKeyWasDown = false;
+	}
+
 	// Lokal oyuncu hareketini sunucuya gonder (50ms arayla = 20 tick/sn)
 	m_MoveSendTimer += deltaTime;
 	bool disconnected = (m_DisconnectDialog && m_DisconnectDialog->IsVisible());
@@ -1758,6 +1797,8 @@ bool HomecEngine::ChangeMap(const std::string& mapName)
 
 	if (m_LootBoxSystem)
 		m_LootBoxSystem->Clear();
+	if (m_WorldObjectSystem)
+		m_WorldObjectSystem->Clear();
 	if (m_CitizenSystem)
 		m_CitizenSystem->Clear();
 	if (m_NpcSystem)
@@ -3208,10 +3249,23 @@ void HomecEngine::UpdateLogin(float deltaTime)
 		const std::wstring& customIP = m_LoginScreen->GetServerIP();
 		if (!customIP.empty())
 		{
-			std::string ip(customIP.begin(), customIP.end());
-			m_CustomServerIP = ip;
-			m_ApiBaseUrl     = "http://" + ip + ":5000";
-			m_GameServerHost = ip;
+			std::string ip;
+			ip.reserve(customIP.size());
+			for (wchar_t ch : customIP)
+			{
+				if ((ch >= L'0' && ch <= L'9') || ch == L'.' || ch == L':' || ch == L'-' ||
+					(ch >= L'A' && ch <= L'Z') || (ch >= L'a' && ch <= L'z'))
+				{
+					ip.push_back(static_cast<char>(ch));
+				}
+			}
+
+			if (!ip.empty())
+			{
+				m_CustomServerIP = ip;
+				m_ApiBaseUrl     = "http://" + ip + ":5000";
+				m_GameServerHost = ip;
+			}
 		}
 
 		m_LoginScreen->Shutdown();
@@ -3220,10 +3274,11 @@ void HomecEngine::UpdateLogin(float deltaTime)
 
 		Input::LoginScreenActive = false;
 
-		m_ServerSelectScreen = new ServerSelectScreen();
-		m_ServerSelectScreen->Initialize(m_Renderer, m_UI,
-			m_ViewportW, m_ViewportH, m_JwtToken, m_ApiBaseUrl);
-		m_AppState = AppState::ServerSelect;
+		m_ActiveServerName = L"Co-op Island";
+		m_ActiveChannelName = L"Local";
+		m_ActiveServerId = 0;
+		m_ActiveChannelId = 0;
+		StartGame();
 	}
 }
 
@@ -3417,6 +3472,12 @@ void HomecEngine::StartGame()
 		m_LootBoxSystem->SetRendererAndScene(m_Renderer, m_Scene);
 	}
 
+	if (!m_WorldObjectSystem)
+	{
+		m_WorldObjectSystem = new WorldObjectSystem();
+		m_WorldObjectSystem->SetRendererAndScene(m_Renderer, m_Scene);
+	}
+
 	if (!m_OfflineMode)
 	{
 	// Remote oyuncu yoneticisi
@@ -3451,6 +3512,8 @@ void HomecEngine::StartGame()
 				std::memcpy(&pid, pkt.Payload.data() + 1, 4);
 				if (ok) OutputDebugStringA(("[Network] Auth OK pid=" + std::to_string(pid) + "\n").c_str());
 				else    OutputDebugStringA("[Network] Auth FAIL\n");
+				if (ok)
+					m_LocalPlayerId = pid;
 			}
 			break;
 		}
@@ -3591,6 +3654,58 @@ void HomecEngine::StartGame()
 				m_GameUIManager->GetLootBoxPanel()->CloseIfEntity(entityId);
 			break;
 		}
+		case 0x0180: // SMSG_WORLD_OBJECT_SPAWN
+		{
+			if (!m_WorldObjectSystem || pkt.Payload.size() < 34) break;
+			WorldObjectSystem::SpawnPacket spawn;
+			size_t o = 0;
+			std::memcpy(&spawn.WorldObjectId, pkt.Payload.data() + o, 4); o += 4;
+			std::memcpy(&spawn.TemplateId, pkt.Payload.data() + o, 4); o += 4;
+			spawn.ObjectType = pkt.Payload[o++];
+			spawn.State = pkt.Payload[o++];
+			std::memcpy(&spawn.Position.x, pkt.Payload.data() + o, 4); o += 4;
+			std::memcpy(&spawn.Position.y, pkt.Payload.data() + o, 4); o += 4;
+			std::memcpy(&spawn.Position.z, pkt.Payload.data() + o, 4); o += 4;
+			std::memcpy(&spawn.RotY, pkt.Payload.data() + o, 4); o += 4;
+			std::memcpy(&spawn.CurrentHealth, pkt.Payload.data() + o, 4); o += 4;
+			std::memcpy(&spawn.MaxHealth, pkt.Payload.data() + o, 4);
+			m_WorldObjectSystem->SpawnOrUpdate(spawn);
+			break;
+		}
+		case 0x0181: // SMSG_WORLD_OBJECT_DESPAWN
+		{
+			if (pkt.Payload.size() < 5) break;
+			uint32_t worldObjectId = 0;
+			std::memcpy(&worldObjectId, pkt.Payload.data(), 4);
+			if (m_WorldObjectSystem) m_WorldObjectSystem->Despawn(worldObjectId);
+			if (m_PendingContainerObjectId == worldObjectId)
+				m_PendingContainerObjectId = 0;
+			if (gd)
+				gd->ClearActiveContainer(worldObjectId);
+			break;
+		}
+		case 0x0182: // SMSG_WORLD_OBJECT_UPDATE
+		{
+			if (!m_WorldObjectSystem || pkt.Payload.size() < 25) break;
+			WorldObjectSystem::UpdatePacket update;
+			size_t o = 0;
+			std::memcpy(&update.WorldObjectId, pkt.Payload.data() + o, 4); o += 4;
+			update.State = pkt.Payload[o++];
+			std::memcpy(&update.CurrentHealth, pkt.Payload.data() + o, 4); o += 4;
+			std::memcpy(&update.Position.x, pkt.Payload.data() + o, 4); o += 4;
+			std::memcpy(&update.Position.y, pkt.Payload.data() + o, 4); o += 4;
+			std::memcpy(&update.Position.z, pkt.Payload.data() + o, 4); o += 4;
+			std::memcpy(&update.RotY, pkt.Payload.data() + o, 4);
+			m_WorldObjectSystem->UpdateObject(update);
+			if (update.State == 3)
+			{
+				if (m_PendingContainerObjectId == update.WorldObjectId)
+					m_PendingContainerObjectId = 0;
+				if (gd)
+					gd->ClearActiveContainer(update.WorldObjectId);
+			}
+			break;
+		}
 		case 0x0162: // SMSG_LOOT_BOX_CONTENT
 		{
 			if (!m_GameUIManager || !m_GameUIManager->GetLootBoxPanel() || pkt.Payload.size() < 9) break;
@@ -3642,6 +3757,77 @@ void HomecEngine::StartGame()
 			}
 			break;
 		}
+		case 0x0120: // SMSG_ATTACK_RESULT
+		{
+			if (pkt.Payload.size() >= 20)
+			{
+				uint32_t attackerId = 0;
+				uint32_t targetId = 0;
+				uint32_t skillId = 0;
+				int32_t damage = 0;
+				uint32_t remainingHp = 0;
+				std::memcpy(&attackerId, pkt.Payload.data(), 4);
+				std::memcpy(&targetId, pkt.Payload.data() + 4, 4);
+				std::memcpy(&skillId, pkt.Payload.data() + 8, 4);
+				std::memcpy(&damage, pkt.Payload.data() + 12, 4);
+				std::memcpy(&remainingHp, pkt.Payload.data() + 16, 4);
+
+				auto monsterIt = m_ServerMonsterEntityIndices.find(targetId);
+				if (monsterIt != m_ServerMonsterEntityIndices.end() && m_MonsterSystem)
+				{
+					const int idx = monsterIt->second;
+					if (idx >= 0 && idx < m_MonsterSystem->GetCount() && damage > 0)
+					{
+						m_MonsterSystem->ApplyServerDamage(idx, damage, static_cast<int>(remainingHp));
+						OutputDebugStringA(("[Network] monster hit entity=" + std::to_string(targetId) +
+							" attacker=" + std::to_string(attackerId) +
+							" skill=" + std::to_string(skillId) +
+							" dmg=" + std::to_string(damage) +
+							" hp=" + std::to_string(remainingHp) + "\n").c_str());
+					}
+				}
+			}
+			break;
+		}
+		case 0x0121: // SMSG_DAMAGE_TAKEN
+		{
+			if (pkt.Payload.size() >= 12)
+			{
+				uint32_t attackerId = 0;
+				int32_t damage = 0;
+				uint32_t currentHp = 0;
+				std::memcpy(&attackerId, pkt.Payload.data(), 4);
+				std::memcpy(&damage, pkt.Payload.data() + 4, 4);
+				std::memcpy(&currentHp, pkt.Payload.data() + 8, 4);
+				if (gd)
+					gd->ApplyDamageTaken(static_cast<int32_t>(currentHp));
+				if (m_CombatLog && damage > 0)
+					m_CombatLog->AddMessage(L"Damage taken: " + std::to_wstring(damage), 1.0f, 0.35f, 0.25f);
+				OutputDebugStringA(("[Network] damage taken attacker=" + std::to_string(attackerId) +
+					" dmg=" + std::to_string(damage) +
+					" hp=" + std::to_string(currentHp) + "\n").c_str());
+			}
+			break;
+		}
+		case 0x0122: // SMSG_PLAYER_DEAD
+		{
+			if (pkt.Payload.size() >= 4)
+			{
+				uint32_t entityId = 0;
+				std::memcpy(&entityId, pkt.Payload.data(), 4);
+				if (gd && entityId == m_LocalPlayerId)
+				{
+					gd->MarkDead();
+					if (m_CombatLog)
+						m_CombatLog->AddMessage(L"You died.", 1.0f, 0.2f, 0.2f);
+				}
+				else if (rp)
+				{
+					rp->Despawn(entityId);
+				}
+			}
+			break;
+		}
 		case 0x0170: // SMSG_MONSTER_SPAWN
 		{
 			SpawnServerMonsterFromPacket(pkt);
@@ -3657,6 +3843,86 @@ void HomecEngine::StartGame()
 			}
 			break;
 		}
+		case 0x0183: // SMSG_SURVIVAL_STATE_UPDATE
+		{
+			if (pkt.Payload.size() >= 28)
+			{
+				uint32_t playerId = 0;
+				int32_t currentHP = 0;
+				int32_t maxHP = 0;
+				int32_t hunger = 0;
+				int32_t thirst = 0;
+				int32_t stamina = 0;
+				int32_t temperature = 0;
+
+				size_t o = 0;
+				std::memcpy(&playerId, pkt.Payload.data() + o, sizeof(playerId)); o += sizeof(playerId);
+				std::memcpy(&currentHP, pkt.Payload.data() + o, sizeof(currentHP)); o += sizeof(currentHP);
+				std::memcpy(&maxHP, pkt.Payload.data() + o, sizeof(maxHP)); o += sizeof(maxHP);
+				std::memcpy(&hunger, pkt.Payload.data() + o, sizeof(hunger)); o += sizeof(hunger);
+				std::memcpy(&thirst, pkt.Payload.data() + o, sizeof(thirst)); o += sizeof(thirst);
+				std::memcpy(&stamina, pkt.Payload.data() + o, sizeof(stamina)); o += sizeof(stamina);
+				std::memcpy(&temperature, pkt.Payload.data() + o, sizeof(temperature));
+
+				if (gd)
+					gd->ApplySurvivalStateUpdate(playerId, currentHP, maxHP,
+						hunger, thirst, stamina, temperature);
+			}
+			break;
+		}
+		case 0x0184: // SMSG_CONTAINER_CONTENT
+		{
+			if (pkt.Payload.size() >= 6)
+			{
+				size_t o = 0;
+				uint32_t worldObjectId = 0;
+				uint16_t slotCount = 0;
+				std::memcpy(&worldObjectId, pkt.Payload.data() + o, sizeof(worldObjectId)); o += sizeof(worldObjectId);
+				std::memcpy(&slotCount, pkt.Payload.data() + o, sizeof(slotCount)); o += sizeof(slotCount);
+
+				std::vector<SurvivalContainerSlotData> slots;
+				slots.reserve((std::min<uint16_t>)(slotCount, 64));
+				for (uint16_t i = 0; i < slotCount && i < 64 && o + 10 <= pkt.Payload.size(); ++i)
+				{
+					SurvivalContainerSlotData slot;
+					std::memcpy(&slot.SlotIndex, pkt.Payload.data() + o, sizeof(slot.SlotIndex)); o += sizeof(slot.SlotIndex);
+					std::memcpy(&slot.ItemTemplateId, pkt.Payload.data() + o, sizeof(slot.ItemTemplateId)); o += sizeof(slot.ItemTemplateId);
+					uint16_t quantity = 0;
+					std::memcpy(&quantity, pkt.Payload.data() + o, sizeof(quantity)); o += sizeof(quantity);
+					slot.Quantity = quantity;
+					if (slot.ItemTemplateId != 0 && slot.Quantity != 0)
+						slots.push_back(slot);
+				}
+
+				if (gd)
+				{
+					const uint32_t activeContainerId = gd->GetData().ActiveContainer.WorldObjectId;
+					if (m_PendingContainerObjectId != 0 &&
+						worldObjectId != m_PendingContainerObjectId)
+					{
+						OutputDebugStringA(("[Survival] ignored container snapshot mismatch objectId=" +
+							std::to_string(worldObjectId) +
+							" pending=" + std::to_string(m_PendingContainerObjectId) + "\n").c_str());
+						break;
+					}
+
+					if (m_PendingContainerObjectId == 0 &&
+						activeContainerId != 0 &&
+						activeContainerId != worldObjectId)
+					{
+						OutputDebugStringA(("[Survival] ignored unsolicited container snapshot objectId=" +
+							std::to_string(worldObjectId) +
+							" active=" + std::to_string(activeContainerId) + "\n").c_str());
+						break;
+					}
+
+					gd->ApplyContainerSnapshot(worldObjectId, slots);
+					if (m_PendingContainerObjectId == worldObjectId)
+						m_PendingContainerObjectId = 0;
+				}
+			}
+			break;
+		}
 		case 0x0140: // SMSG_INVENTORY_UPDATE
 		{
 			if (pkt.Payload.size() >= 10)
@@ -3665,6 +3931,8 @@ void HomecEngine::StartGame()
 				std::memcpy(&slot, pkt.Payload.data(), 4);
 				std::memcpy(&item, pkt.Payload.data() + 4, 4);
 				std::memcpy(&qty, pkt.Payload.data() + 8, 2);
+				if (gd)
+					gd->ApplyInventoryUpdate(slot, item, qty);
 				OutputDebugStringA(("[Inventory] update slot=" + std::to_string(slot) +
 					" item=" + std::to_string(item) + " qty=" + std::to_string(qty) + "\n").c_str());
 			}
@@ -3949,6 +4217,22 @@ void HomecEngine::StartGame()
 	m_CombatSystem->SetMonsterSystem(m_MonsterSystem);
 	m_CombatSystem->SetCombatLog(m_CombatLog);
 	m_CombatSystem->SetGameData(m_GameData);
+	m_CombatSystem->SetServerAttackFunc([this](int monsterIdx, uint32_t skillId) -> bool
+	{
+		if (m_OfflineMode || !m_Network || !m_Network->IsConnected())
+			return false;
+
+		for (const auto& [entityId, index] : m_ServerMonsterEntityIndices)
+		{
+			if (index == monsterIdx)
+			{
+				m_Network->SendAttack(entityId, skillId);
+				return true;
+			}
+		}
+
+		return false;
+	});
 	{
 		std::wstring wAssets = m_Renderer->GetAssetsPath();
 		std::string assetsStr(wAssets.begin(), wAssets.end());
@@ -4055,6 +4339,12 @@ void HomecEngine::Shutdown()
 	{
 		delete m_LootBoxSystem;
 		m_LootBoxSystem = nullptr;
+	}
+
+	if (m_WorldObjectSystem)
+	{
+		delete m_WorldObjectSystem;
+		m_WorldObjectSystem = nullptr;
 	}
 
 	if (m_MonsterSystem)
@@ -8958,6 +9248,7 @@ bool HomecEngine::SpawnServerMonsterFromPacket(const ServerPacket& pkt)
 	data.Defense = (std::max)(0, defense);
 	data.ExpReward = (std::max)(0, expReward);
 	data.RespawnTime = (std::max)(0.0f, respawnSeconds);
+	data.ServerAuthoritative = true;
 
 	const int idx = m_MonsterSystem->AddMonster(data);
 	if (idx < 0)
@@ -11507,6 +11798,43 @@ void HomecEngine::HandleTargetSelection()
 		if (m_LootBoxSystem->HitTestScreen(mx, my, vp, m_ViewportW, m_ViewportH, lootBoxEntityId))
 		{
 			m_Network->SendOpenLootBox(lootBoxEntityId);
+			return;
+		}
+	}
+
+	if (!m_OfflineMode && lJust && m_WorldObjectSystem && m_Network && m_Network->IsConnected())
+	{
+		uint32_t worldObjectId = 0;
+		if (m_WorldObjectSystem->HitTestHarvestableScreen(mx, my, vp, m_ViewportW, m_ViewportH, worldObjectId))
+		{
+			m_Network->SendHarvest(worldObjectId, 0);
+			return;
+		}
+	}
+
+	if (!m_OfflineMode && rJust && Input::IsKeyDown(VK_SHIFT) &&
+		m_WorldObjectSystem && m_Network && m_Network->IsConnected())
+	{
+		uint32_t worldObjectId = 0;
+		if (m_WorldObjectSystem->HitTestRemovableScreen(mx, my, vp, m_ViewportW, m_ViewportH, worldObjectId))
+		{
+			m_Network->SendBuildRemove(worldObjectId);
+			OutputDebugStringA(("[Survival] build remove request objectId=" +
+				std::to_string(worldObjectId) + "\n").c_str());
+			return;
+		}
+	}
+
+	if (!m_OfflineMode && rJust && !Input::IsKeyDown(VK_SHIFT) &&
+		m_WorldObjectSystem && m_Network && m_Network->IsConnected())
+	{
+		uint32_t worldObjectId = 0;
+		if (m_WorldObjectSystem->HitTestContainerScreen(mx, my, vp, m_ViewportW, m_ViewportH, worldObjectId))
+		{
+			m_PendingContainerObjectId = worldObjectId;
+			m_Network->SendInteract(worldObjectId, 1);
+			OutputDebugStringA(("[Survival] container interact request objectId=" +
+				std::to_string(worldObjectId) + "\n").c_str());
 			return;
 		}
 	}

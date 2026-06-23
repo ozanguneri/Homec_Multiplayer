@@ -39,7 +39,6 @@ bool LoginScreen::Initialize(Homec::Renderer::DX11Renderer* renderer, UISystem* 
 	m_ApiBaseUrl = apiBaseUrl;
 	m_LoggedIn = false;
 	m_Username.clear();
-	m_Password.clear();
 	m_ServerIP.clear();
 	m_ActiveField = LoginField::Username;
 	m_Timer = 0.0f;
@@ -423,7 +422,7 @@ void LoginScreen::Update(float deltaTime)
 
 	// Koordinatlar DrawLoginPanel ile eslesmeli
 	float panelW = 420.0f;
-	float panelH = 460.0f;
+	float panelH = 380.0f;
 	float panelX = (float)m_ViewportW * 0.5f - panelW * 0.5f;
 	float panelY = (float)m_ViewportH * 0.5f - panelH * 0.5f - 30.0f;
 
@@ -431,11 +430,10 @@ void LoginScreen::Update(float deltaTime)
 	float fieldW = panelW - 70.0f;
 	float fieldH = 38.0f;
 	float usernameY = panelY + 110.0f;
-	float passwordY = panelY + 190.0f;
-	float serverIPY = panelY + 270.0f;
+	float serverIPY = panelY + 200.0f;
 
 	float btnX = panelX + 60.0f;
-	float btnY = panelY + 355.0f;
+	float btnY = panelY + 285.0f;
 	float btnW = panelW - 120.0f;
 	float btnH = 45.0f;
 
@@ -449,11 +447,6 @@ void LoginScreen::Update(float deltaTime)
 			my >= (int)usernameY && my < (int)(usernameY + fieldH))
 		{
 			m_ActiveField = LoginField::Username;
-		}
-		else if (mx >= (int)fieldX && mx < (int)(fieldX + fieldW) &&
-			my >= (int)passwordY && my < (int)(passwordY + fieldH))
-		{
-			m_ActiveField = LoginField::Password;
 		}
 		else if (mx >= (int)fieldX && mx < (int)(fieldX + fieldW) &&
 			my >= (int)serverIPY && my < (int)(serverIPY + fieldH))
@@ -478,10 +471,8 @@ void LoginScreen::Update(float deltaTime)
 				if (pText)
 				{
 					std::wstring& field = (m_ActiveField == LoginField::Username) ? m_Username
-										: (m_ActiveField == LoginField::Password) ? m_Password
 										: m_ServerIP;
-					size_t maxLen = (m_ActiveField == LoginField::Username) ? 32
-								 : (m_ActiveField == LoginField::Password) ? 64 : 45;
+					size_t maxLen = (m_ActiveField == LoginField::Username) ? 32 : 45;
 					for (wchar_t c : std::wstring(pText))
 					{
 						if (field.length() >= maxLen) break;
@@ -494,8 +485,8 @@ void LoginScreen::Update(float deltaTime)
 		}
 	}
 
-	// Ctrl+C: Aktif alani kopyala (sifre kopyalanamaz)
-	if (Input::CtrlCJustPressed && m_ActiveField != LoginField::Password)
+	// Ctrl+C: Aktif alani kopyala
+	if (Input::CtrlCJustPressed)
 	{
 		const std::wstring& copyText = (m_ActiveField == LoginField::Username) ? m_Username : m_ServerIP;
 		if (!copyText.empty())
@@ -593,7 +584,7 @@ void LoginScreen::DrawLoginPanel()
 
 	// Panel boyutlari
 	float panelW = 420.0f;
-	float panelH = 460.0f;
+	float panelH = 380.0f;
 	float panelX = (W - panelW) * 0.5f;
 	float panelY = (H - panelH) * 0.5f - 30.0f;
 
@@ -621,7 +612,7 @@ void LoginScreen::DrawLoginPanel()
 		0.95f, 0.78f, 0.18f, 1.0f);
 
 	// Alt baslik
-	m_UI->DrawTextElement(L"ONLINE", W * 0.5f - 38.0f, titleY + 56.0f, 18.0f,
+	m_UI->DrawTextElement(L"CO-OP SURVIVAL", W * 0.5f - 76.0f, titleY + 56.0f, 18.0f,
 		0.65f, 0.68f, 0.82f, 0.85f);
 
 	// Dekoratif cizgi (baslik alti)
@@ -643,32 +634,27 @@ void LoginScreen::DrawLoginPanel()
 	float fieldH = 38.0f;
 
 	float usernameY = panelY + 110.0f;
-	float passwordY = panelY + 190.0f;
-	float serverIPY = panelY + 270.0f;
+	float serverIPY = panelY + 200.0f;
 
-	DrawTextField(L"Kullanici Adi", m_Username,
+	DrawTextField(L"Nickname", m_Username,
 		fieldX, usernameY, fieldW, fieldH,
-		m_ActiveField == LoginField::Username, false);
+		m_ActiveField == LoginField::Username,
+		L"Player");
 
-	DrawTextField(L"Sifre", m_Password,
-		fieldX, passwordY, fieldW, fieldH,
-		m_ActiveField == LoginField::Password, true);
-
-	DrawTextField(L"Sunucu IP (bos = localhost)", m_ServerIP,
+	DrawTextField(L"Server IP", m_ServerIP,
 		fieldX, serverIPY, fieldW, fieldH,
-		m_ActiveField == LoginField::ServerIP, false,
+		m_ActiveField == LoginField::ServerIP,
 		L"127.0.0.1");
-
 	// Login butonu
 	float btnX = panelX + 60.0f;
-	float btnY = panelY + 355.0f;
+	float btnY = panelY + 285.0f;
 	float btnW = panelW - 120.0f;
 	float btnH = 45.0f;
 
-	DrawButton(L"GIRIS YAP", btnX, btnY, btnW, btnH, m_LoginButtonHovered);
+	DrawButton(L"JOIN GAME", btnX, btnY, btnW, btnH, m_LoginButtonHovered);
 
 	// Tab ipucu
-	m_UI->DrawTextElement(L"[TAB] Alan degistir  |  [ENTER] Giris",
+	m_UI->DrawTextElement(L"[TAB] Alan degistir  |  [ENTER] Katil",
 		panelX + 50.0f, panelY + panelH - 30.0f, 12.0f,
 		0.5f, 0.5f, 0.6f, 0.7f);
 
@@ -677,14 +663,14 @@ void LoginScreen::DrawLoginPanel()
 	{
 		float errAlpha = (std::min)(m_ErrorTimer, 1.0f);
 		m_UI->DrawTextElement(m_ErrorMessage,
-			panelX + 35.0f, panelY + 330.0f, 14.0f,
+			panelX + 35.0f, panelY + 260.0f, 14.0f,
 			1.0f, 0.35f, 0.35f, errAlpha);
 	}
 }
 
 void LoginScreen::DrawTextField(const std::wstring& label, const std::wstring& text,
 	float x, float y, float w, float h,
-	bool focused, bool isPassword, const std::wstring& placeholder)
+	bool focused, const std::wstring& placeholder)
 {
 	// Label
 	m_UI->DrawTextElement(label, x, y - 18.0f, 13.0f,
@@ -703,11 +689,7 @@ void LoginScreen::DrawTextField(const std::wstring& label, const std::wstring& t
 	}
 
 	// Icerik
-	std::wstring displayText;
-	if (isPassword)
-		displayText = std::wstring(text.length(), L'\x2022');
-	else
-		displayText = text;
+	std::wstring displayText = text;
 
 	// Yanip sonen cursor
 	if (focused)
@@ -725,9 +707,7 @@ void LoginScreen::DrawTextField(const std::wstring& label, const std::wstring& t
 	else if (!focused)
 	{
 		// Placeholder
-		std::wstring ph = placeholder.empty()
-			? (isPassword ? L"Sifrenizi giriniz..." : L"Kullanici adinizi giriniz...")
-			: placeholder;
+		std::wstring ph = placeholder.empty() ? L"Deger giriniz..." : placeholder;
 		m_UI->DrawTextElement(ph, x + 10.0f, y + 9.0f, 14.0f,
 			0.4f, 0.4f, 0.45f, 0.6f);
 	}
@@ -763,11 +743,6 @@ void LoginScreen::OnChar(wchar_t ch)
 		if (m_Username.length() < 32)
 			m_Username += ch;
 	}
-	else if (m_ActiveField == LoginField::Password)
-	{
-		if (m_Password.length() < 64)
-			m_Password += ch;
-	}
 	else if (m_ActiveField == LoginField::ServerIP)
 	{
 		if (m_ServerIP.length() < 45)
@@ -783,11 +758,6 @@ void LoginScreen::OnBackspace()
 	{
 		if (!m_Username.empty())
 			m_Username.pop_back();
-	}
-	else if (m_ActiveField == LoginField::Password)
-	{
-		if (!m_Password.empty())
-			m_Password.pop_back();
 	}
 	else if (m_ActiveField == LoginField::ServerIP)
 	{
@@ -805,8 +775,6 @@ void LoginScreen::OnEnter()
 void LoginScreen::OnTab()
 {
 	if (m_ActiveField == LoginField::Username)
-		m_ActiveField = LoginField::Password;
-	else if (m_ActiveField == LoginField::Password)
 		m_ActiveField = LoginField::ServerIP;
 	else
 		m_ActiveField = LoginField::Username;
@@ -821,95 +789,70 @@ void LoginScreen::AttemptLogin()
 {
 	if (m_Username.empty())
 	{
-		m_ErrorMessage = L"Kullanici adi bos olamaz!";
+		m_ErrorMessage = L"Nickname bos olamaz!";
 		m_ErrorTimer = 3.0f;
 		m_ActiveField = LoginField::Username;
 		return;
 	}
 
-	if (m_Password.empty())
+	std::string username;
+	username.reserve(m_Username.size());
+	for (wchar_t ch : m_Username)
 	{
-		m_ErrorMessage = L"Sifre bos olamaz!";
+		if (username.size() >= 24)
+			break;
+
+		if ((ch >= L'0' && ch <= L'9') ||
+			(ch >= L'A' && ch <= L'Z') ||
+			(ch >= L'a' && ch <= L'z') ||
+			ch == L'_' || ch == L'-')
+		{
+			username.push_back(static_cast<char>(ch));
+		}
+		else if (ch == L' ' && !username.empty() && username.back() != '_')
+		{
+			username.push_back('_');
+		}
+	}
+
+	if (username.empty())
+	{
+		m_ErrorMessage = L"Nickname sadece harf, rakam, bosluk, _ veya - icermeli.";
 		m_ErrorTimer = 3.0f;
-		m_ActiveField = LoginField::Password;
+		m_ActiveField = LoginField::Username;
 		return;
 	}
 
-	// wstring -> string donusumu
-	std::string username(m_Username.begin(), m_Username.end());
-	std::string password(m_Password.begin(), m_Password.end());
-
-	// Kullanici IP girdiyse API base URL'i override et
+	// Co-op survival login: API/JWT yerine nickname tabanli local token.
 	if (!m_ServerIP.empty())
 	{
-		std::string ip(m_ServerIP.begin(), m_ServerIP.end());
+		std::string ip;
+		ip.reserve(m_ServerIP.size());
+		for (wchar_t ch : m_ServerIP)
+		{
+			if ((ch >= L'0' && ch <= L'9') || ch == L'.' || ch == L':' || ch == L'-' ||
+				(ch >= L'A' && ch <= L'Z') || (ch >= L'a' && ch <= L'z'))
+			{
+				ip.push_back(static_cast<char>(ch));
+			}
+		}
+
+		if (ip.empty())
+		{
+			m_ErrorMessage = L"Server IP gecersiz.";
+			m_ErrorTimer = 3.0f;
+			m_ActiveField = LoginField::ServerIP;
+			return;
+		}
+
 		m_ApiBaseUrl = "http://" + ip + ":5000";
 	}
 
-	// API Server'a HTTP POST ile login
-	HttpClient http;
-	http.SetBaseUrl(m_ApiBaseUrl);
+	m_JWTToken = "coop:" + username;
+	m_AccountId = 0;
+	m_CharacterId = 0;
 
-	std::string jsonBody = "{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}";
-	auto response = http.Post("/api/auth/login", jsonBody);
-
-	if (!response.Success)
-	{
-		// Basit JSON'dan hata mesaji cikar
-		std::string errMsg = "Sunucuya baglanilamadi!";
-		auto errPos = response.Body.find("\"error\":\"");
-		if (errPos != std::string::npos)
-		{
-			errPos += 9;
-			auto endPos = response.Body.find("\"", errPos);
-			if (endPos != std::string::npos)
-				errMsg = response.Body.substr(errPos, endPos - errPos);
-		}
-
-		m_ErrorMessage.assign(errMsg.begin(), errMsg.end());
-		m_ErrorTimer = 4.0f;
-		OutputDebugStringA(("[LoginScreen] Login basarisiz: " + errMsg + "\n").c_str());
-		return;
-	}
-
-	// Basit JSON parse: token, accountId, characterId
-	auto extractStr = [&](const std::string& json, const std::string& key) -> std::string
-	{
-		std::string search = "\"" + key + "\":\"";
-		auto pos = json.find(search);
-		if (pos == std::string::npos) return "";
-		pos += search.size();
-		auto end = json.find("\"", pos);
-		if (end == std::string::npos) return "";
-		return json.substr(pos, end - pos);
-	};
-
-	auto extractInt = [&](const std::string& json, const std::string& key) -> int
-	{
-		std::string search = "\"" + key + "\":";
-		auto pos = json.find(search);
-		if (pos == std::string::npos) return 0;
-		pos += search.size();
-		std::string num;
-		while (pos < json.size() && json[pos] >= '0' && json[pos] <= '9')
-			num += json[pos++];
-		return num.empty() ? 0 : std::stoi(num);
-	};
-
-	m_JWTToken = extractStr(response.Body, "token");
-	m_AccountId = extractInt(response.Body, "accountId");
-	m_CharacterId = extractInt(response.Body, "characterId");
-
-	if (m_JWTToken.empty())
-	{
-		m_ErrorMessage = L"Sunucudan token alinamadi!";
-		m_ErrorTimer = 4.0f;
-		return;
-	}
-
-	OutputDebugStringA(("[LoginScreen] Login basarili! AccountId=" +
-		std::to_string(m_AccountId) + " CharId=" +
-		std::to_string(m_CharacterId) + "\n").c_str());
+	OutputDebugStringA(("[LoginScreen] Co-op join ready nickname=" + username + "\n").c_str());
 
 	StopMusic();
 	if (m_VideoReader)

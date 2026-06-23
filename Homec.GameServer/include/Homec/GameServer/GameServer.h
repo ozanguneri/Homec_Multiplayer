@@ -8,6 +8,7 @@
 #include "Homec/GameServer/Cache/RedisCache.h"
 #include "Homec/GameServer/Log/Logger.h"
 #include "Homec/GameServer/Chat/ChatRateLimiter.h"
+#include "Homec/GameServer/ServerMode.h"
 
 #include <string>
 #include <memory>
@@ -35,8 +36,20 @@ namespace Homec::GameServer
 
         // Game
         float                   TickRate = 20.0f;   // Game ticks per second
+        ServerMode              Mode = ServerMode::Mmo;
+        uint32_t                MaxPlayers = 5000;
         uint32_t                ChannelId = 0;      // DB channel id this process serves (0 = no isolation)
         std::string             AdvertiseIp;         // If set, updates channels.ip_address in DB on startup
+        bool                    EnableRedis = true;
+        bool                    EnableChannelPopulation = true;
+        bool                    EnableChannelAutoDetect = true;
+        bool                    EnableChannelIsolation = true;
+        std::string             WorldId = "mmo";
+        std::string             DefaultMapName = "OakHollow";
+        Game::WorldObjectStoreKind WorldObjectStore = Game::WorldObjectStoreKind::File;
+        std::string             WorldObjectSavePath = "saves/island/world_objects.txt";
+        std::string             SurvivalInventorySavePath = "saves/island/inventory.txt";
+        std::string             SurvivalContainerSavePath = "saves/island/containers.txt";
     };
 
     // Main game server orchestrator.
@@ -71,6 +84,13 @@ namespace Homec::GameServer
         void HandleOpenLootBox(Network::Connection::Ptr conn, Network::PacketBuffer& packet);
         void HandleClaimLootBoxSlot(Network::Connection::Ptr conn, Network::PacketBuffer& packet);
         void HandleClaimAllLootBox(Network::Connection::Ptr conn, Network::PacketBuffer& packet);
+        void HandleInteract(Network::Connection::Ptr conn, Network::PacketBuffer& packet);
+        void HandleHarvest(Network::Connection::Ptr conn, Network::PacketBuffer& packet);
+        void HandleCraft(Network::Connection::Ptr conn, Network::PacketBuffer& packet);
+        void HandleBuildPlace(Network::Connection::Ptr conn, Network::PacketBuffer& packet);
+        void HandleBuildRemove(Network::Connection::Ptr conn, Network::PacketBuffer& packet);
+        void HandleContainerDeposit(Network::Connection::Ptr conn, Network::PacketBuffer& packet);
+        void HandleContainerWithdraw(Network::Connection::Ptr conn, Network::PacketBuffer& packet);
         void HandleBinaryChat(Network::Connection::Ptr conn, const std::vector<uint8_t>& packet);
 
         ServerConfig m_Config;

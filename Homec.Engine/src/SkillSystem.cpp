@@ -16,6 +16,7 @@
 #include <cmath>
 #include <initializer_list>
 #include <string>
+#include <utility>
 
 using namespace Homec::Engine;
 using namespace DirectX;
@@ -126,6 +127,11 @@ void CombatSystem::SetAssetsPath(const std::string& assetsPath)
 void CombatSystem::SetPlayerClass(CharacterClass playerClass)
 {
     m_Player.Class = playerClass;
+}
+
+void CombatSystem::SetServerAttackFunc(ServerAttackFunc func)
+{
+    m_ServerAttack = std::move(func);
 }
 
 void CombatSystem::SetSelectedTarget(int monsterIdx)
@@ -481,6 +487,13 @@ void CombatSystem::ApplyDamage()
 
     if (!m_Monsters->IsAlive(m_Player.TargetMonsterIdx))
         return;
+
+    if (m_ServerAttack && m_ServerAttack(m_Player.TargetMonsterIdx, m_Player.ActiveSkillId))
+    {
+        if (m_CombatLog)
+            m_CombatLog->AddMessage(L"Attack sent", 0.3f, 0.8f, 1.0f);
+        return;
+    }
 
     int damage = (m_GameData && m_GameData->IsLoaded() && m_GameData->GetAttack() > 0)
                  ? m_GameData->GetAttack() : 50;

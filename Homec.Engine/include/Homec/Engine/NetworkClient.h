@@ -73,6 +73,14 @@ namespace Homec::Engine
         void SendClaimLootBoxSlot(uint32_t lootBoxEntityId, uint8_t slotIndex);
         void SendClaimAllLootBox(uint32_t lootBoxEntityId);
 
+        void SendInteract(uint32_t targetObjectId, uint8_t interactionType);
+        void SendHarvest(uint32_t targetObjectId, uint32_t toolItemId);
+        void SendCraft(uint32_t recipeId, uint16_t quantity);
+        void SendBuildPlace(uint32_t buildableTemplateId, float x, float y, float z, float rotY);
+        void SendBuildRemove(uint32_t worldObjectId);
+        void SendContainerDeposit(uint32_t worldObjectId, uint32_t itemTemplateId, uint16_t quantity);
+        void SendContainerWithdraw(uint32_t worldObjectId, uint32_t itemTemplateId, uint16_t quantity);
+
         // Call from game loop to process received packets on the main thread.
         void PollPackets();
 

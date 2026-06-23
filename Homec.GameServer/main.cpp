@@ -10,6 +10,8 @@
 #include <csignal>
 #include <string>
 #include <cstdlib>
+#include <algorithm>
+#include <cctype>
 
 static Homec::GameServer::GameServer* g_Server = nullptr;
 
@@ -58,6 +60,68 @@ static float EnvFloat(const char* name, float defaultVal)
     return v.empty() ? defaultVal : std::stof(v);
 }
 
+static bool EnvBool(const char* name, bool defaultVal)
+{
+    std::string v = GetEnvVar(name);
+    if (v.empty())
+        return defaultVal;
+
+    std::transform(v.begin(), v.end(), v.begin(),
+        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+    return v == "1" || v == "true" || v == "yes" || v == "on";
+}
+
+static Homec::GameServer::ServerMode ParseServerMode(std::string value)
+{
+    std::transform(value.begin(), value.end(), value.begin(),
+        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+    value.erase(std::remove(value.begin(), value.end(), '-'), value.end());
+    value.erase(std::remove(value.begin(), value.end(), '_'), value.end());
+
+    if (value == "coop" || value == "coopsurvival" || value == "survival")
+        return Homec::GameServer::ServerMode::CoopSurvival;
+
+    return Homec::GameServer::ServerMode::Mmo;
+}
+
+static Homec::GameServer::Game::WorldObjectStoreKind ParseWorldObjectStore(std::string value)
+{
+    std::transform(value.begin(), value.end(), value.begin(),
+        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+    value.erase(std::remove(value.begin(), value.end(), '-'), value.end());
+    value.erase(std::remove(value.begin(), value.end(), '_'), value.end());
+
+    if (value == "sql" || value == "db" || value == "database" || value == "postgres")
+        return Homec::GameServer::Game::WorldObjectStoreKind::Sql;
+
+    return Homec::GameServer::Game::WorldObjectStoreKind::File;
+}
+
+static void ApplyModeDefaults(Homec::GameServer::ServerConfig& config)
+{
+    if (config.Mode == Homec::GameServer::ServerMode::CoopSurvival)
+    {
+        if (config.MaxPlayers == 5000)
+            config.MaxPlayers = 4;
+
+        config.ChannelId = 0;
+        config.EnableRedis = false;
+        config.EnableChannelPopulation = false;
+        config.EnableChannelAutoDetect = false;
+        config.EnableChannelIsolation = false;
+
+        if (config.WorldId == "mmo")
+            config.WorldId = "island";
+
+    }
+
+    if (config.MaxPlayers > 0 && config.Network.MaxConnections > config.MaxPlayers)
+        config.Network.MaxConnections = config.MaxPlayers;
+}
+
 int main(int argc, char* argv[])
 {
     std::signal(SIGINT, SignalHandler);
@@ -80,6 +144,7 @@ int main(int argc, char* argv[])
     config.Network.Port        = 7777;
     config.Network.MaxConnections = 5000;
     config.Network.WorkerThreads  = 0;   // Auto
+    config.MaxPlayers = config.Network.MaxConnections;
 
     config.Database.Host     = "127.0.0.1";
     config.Database.Port     = 5432;
@@ -100,7 +165,10 @@ int main(int argc, char* argv[])
 
     // ── 2. Environment variables (Docker / CI friendly) ───────────────────────
     // Priority: defaults < env vars < command-line args
+    config.Mode                = ParseServerMode(EnvStr("SERVER_MODE", EnvStr("GAME_MODE", Homec::GameServer::ToString(config.Mode))));
     config.Network.Port        = static_cast<uint16_t>(EnvInt("GAMESERVER_PORT", config.Network.Port));
+    config.Network.MaxConnections = static_cast<uint32_t>(EnvInt("MAX_CONNECTIONS", static_cast<int>(config.Network.MaxConnections)));
+    config.MaxPlayers          = static_cast<uint32_t>(EnvInt("MAX_PLAYERS", static_cast<int>(config.MaxPlayers)));
     config.Database.Host       = EnvStr("DB_HOST",     config.Database.Host);
     config.Database.Port       = static_cast<uint16_t>(EnvInt("DB_PORT", config.Database.Port));
     config.Database.Database   = EnvStr("DB_NAME",     config.Database.Database);
@@ -113,13 +181,26 @@ int main(int argc, char* argv[])
     config.ChannelId           = static_cast<uint32_t>(EnvInt("CHANNEL_ID", static_cast<int>(config.ChannelId)));
     config.AdvertiseIp         = EnvStr("ADVERTISE_IP", config.AdvertiseIp);
     config.TickRate            = EnvFloat("TICK_RATE",  config.TickRate);
+    config.EnableRedis         = EnvBool("ENABLE_REDIS", config.EnableRedis);
+    config.WorldId             = EnvStr("WORLD_ID", config.WorldId);
+    config.DefaultMapName      = EnvStr("DEFAULT_MAP", config.DefaultMapName);
+    config.WorldObjectStore    = ParseWorldObjectStore(EnvStr("WORLD_OBJECT_STORE", "file"));
+    config.WorldObjectSavePath = EnvStr("WORLD_OBJECT_SAVE_PATH", config.WorldObjectSavePath);
+    config.SurvivalInventorySavePath = EnvStr("SURVIVAL_INVENTORY_SAVE_PATH", config.SurvivalInventorySavePath);
+    config.SurvivalContainerSavePath = EnvStr("SURVIVAL_CONTAINER_SAVE_PATH", config.SurvivalContainerSavePath);
 
     // ── 3. Command-line overrides (highest priority) ───────────────────────────
     for (int i = 1; i < argc; i++)
     {
         std::string arg = argv[i];
-        if (arg == "--port" && i + 1 < argc)
+        if (arg == "--mode" && i + 1 < argc)
+            config.Mode = ParseServerMode(argv[++i]);
+        else if (arg == "--port" && i + 1 < argc)
             config.Network.Port = static_cast<uint16_t>(std::stoi(argv[++i]));
+        else if (arg == "--max-players" && i + 1 < argc)
+            config.MaxPlayers = static_cast<uint32_t>(std::stoi(argv[++i]));
+        else if (arg == "--max-connections" && i + 1 < argc)
+            config.Network.MaxConnections = static_cast<uint32_t>(std::stoi(argv[++i]));
         else if (arg == "--db-host" && i + 1 < argc)
             config.Database.Host = argv[++i];
         else if (arg == "--db-name" && i + 1 < argc)
@@ -140,12 +221,27 @@ int main(int argc, char* argv[])
             config.AdvertiseIp = argv[++i];
         else if (arg == "--tick-rate" && i + 1 < argc)
             config.TickRate = std::stof(argv[++i]);
+        else if (arg == "--world-id" && i + 1 < argc)
+            config.WorldId = argv[++i];
+        else if (arg == "--default-map" && i + 1 < argc)
+            config.DefaultMapName = argv[++i];
+        else if (arg == "--world-object-store" && i + 1 < argc)
+            config.WorldObjectStore = ParseWorldObjectStore(argv[++i]);
+        else if (arg == "--world-object-save-path" && i + 1 < argc)
+            config.WorldObjectSavePath = argv[++i];
+        else if (arg == "--survival-inventory-save-path" && i + 1 < argc)
+            config.SurvivalInventorySavePath = argv[++i];
+        else if (arg == "--survival-container-save-path" && i + 1 < argc)
+            config.SurvivalContainerSavePath = argv[++i];
         else if (arg == "--debug")
             config.LogLevel = Homec::GameServer::Log::LogLevel::Debug;
         else if (arg == "--help")
         {
             std::cout << "Usage: HomecGameServer [options]\n"
+                << "  --mode <mmo|coop>    Runtime mode (default: mmo)\n"
                 << "  --port <port>        TCP port (default: 7777)\n"
+                << "  --max-players <n>    Max authenticated players\n"
+                << "  --max-connections <n> Max TCP connections\n"
                 << "  --db-host <host>     PostgreSQL host\n"
                 << "  --db-name <name>     Database name\n"
                 << "  --db-user <user>     Database user\n"
@@ -156,14 +252,25 @@ int main(int argc, char* argv[])
                 << "  --channel-id <id>    DB channel id this process serves\n"
                 << "  --advertise-ip <ip>  IP to register in DB\n"
                 << "  --tick-rate <hz>     Game tick rate (default: 20)\n"
+                << "  --world-id <id>      Co-op/session world id\n"
+                << "  --default-map <map>  Default map name\n"
+                << "  --world-object-store <file|sql> Survival world object persistence (default: file)\n"
+                << "  --world-object-save-path <path> Local world object save file\n"
+                << "  --survival-inventory-save-path <path> Local survival inventory save file\n"
+                << "  --survival-container-save-path <path> Local survival container save file\n"
                 << "  --debug              Enable debug logging\n"
                 << "\nEnvironment variables (used when flag is not provided):\n"
                 << "  GAMESERVER_PORT, DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD\n"
                 << "  REDIS_HOST, REDIS_PORT, REDIS_PASSWORD\n"
-                << "  JWT_SECRET, CHANNEL_ID, ADVERTISE_IP, TICK_RATE\n";
+                << "  JWT_SECRET, CHANNEL_ID, ADVERTISE_IP, TICK_RATE\n"
+                << "  SERVER_MODE, GAME_MODE, MAX_PLAYERS, MAX_CONNECTIONS, WORLD_ID, DEFAULT_MAP\n"
+                << "  WORLD_OBJECT_STORE, WORLD_OBJECT_SAVE_PATH, SURVIVAL_INVENTORY_SAVE_PATH\n"
+                << "  SURVIVAL_CONTAINER_SAVE_PATH\n";
             return 0;
         }
     }
+
+    ApplyModeDefaults(config);
 
     Homec::GameServer::GameServer server;
     g_Server = &server;

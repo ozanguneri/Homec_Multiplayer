@@ -103,7 +103,7 @@ services:
         max-file: "3"
 
   # ── Game Server ───────────────────────────────────────────────────────────
-  # Reachable from outside on port 7777 (TCP + UDP).
+  # Reachable from outside on port 7777 (TCP).
   # Game clients connect here for real-time gameplay after authenticating
   # via the API. The JWT issued by the API is validated here.
   game_server:
@@ -114,32 +114,31 @@ services:
     restart: unless-stopped
     ports:
       - "7777:7777/tcp"
-      - "7777:7777/udp"
     environment:
       # Network — binds to 0.0.0.0 inside the container
       GAMESERVER_PORT:  7777
-      # The public IP clients outside the server dial into.
-      # Also written to the channels table in the DB on startup.
-      ADVERTISE_IP:     ${SERVER_PUBLIC_IP:-127.0.0.1}
       # Database — connect by Docker service name, NOT 127.0.0.1
       DB_HOST:          postgres
       DB_PORT:          5432
       DB_NAME:          homec_game
       DB_USER:          homec
       DB_PASSWORD:      ${DB_PASSWORD:-homec_password}
-      # Redis — connect by Docker service name
-      REDIS_HOST:       redis
-      REDIS_PORT:       6379
-      REDIS_PASSWORD:   ${REDIS_PASSWORD:-homec_redis_password}
       # Auth — must match the JWT_SECRET used by the API
       JWT_SECRET:       ${JWT_SECRET:-thCOlZpzkIBYrFuwVd/dzYQD6l+TJuzG1HNhCrlZA13rDrunpeigM+HycffxyFBtL1HrmAVz3wGyZFZHB7a6EA==}
-      # Game settings
+      # Co-op survival settings
+      SERVER_MODE:      coop
+      MAX_PLAYERS:      4
+      WORLD_ID:         island
+      DEFAULT_MAP:      OakHollow
+      WORLD_OBJECT_STORE: file
+      WORLD_OBJECT_SAVE_PATH: /data/homec/saves/island/world_objects.txt
+      SURVIVAL_INVENTORY_SAVE_PATH: /data/homec/saves/island/inventory.txt
+      SURVIVAL_CONTAINER_SAVE_PATH: /data/homec/saves/island/containers.txt
       TICK_RATE:        20
-      CHANNEL_ID:       1
+    volumes:
+      - game_saves:/data/homec/saves
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
         condition: service_healthy
       api:
         condition: service_healthy
@@ -168,3 +167,4 @@ networks:
 volumes:
   postgres_data:
   redis_data:
+  game_saves:

@@ -317,6 +317,80 @@ namespace Homec::Engine
         Send(0x0062, &payload, sizeof(payload)); // CMSG_CLAIM_LOOT_ALL
     }
 
+    void NetworkClient::SendInteract(uint32_t targetObjectId, uint8_t interactionType)
+    {
+        uint8_t payload[5];
+        std::memcpy(payload, &targetObjectId, sizeof(uint32_t));
+        payload[4] = interactionType;
+        Send(0x0070, payload, sizeof(payload)); // CMSG_INTERACT
+    }
+
+    void NetworkClient::SendHarvest(uint32_t targetObjectId, uint32_t toolItemId)
+    {
+        struct Payload { uint32_t TargetObjectId; uint32_t ToolItemId; };
+        Payload payload;
+        payload.TargetObjectId = targetObjectId;
+        payload.ToolItemId = toolItemId;
+        Send(0x0071, &payload, sizeof(payload)); // CMSG_HARVEST
+    }
+
+    void NetworkClient::SendCraft(uint32_t recipeId, uint16_t quantity)
+    {
+        uint8_t payload[6];
+        std::memcpy(payload, &recipeId, sizeof(uint32_t));
+        std::memcpy(payload + sizeof(uint32_t), &quantity, sizeof(uint16_t));
+        Send(0x0072, payload, sizeof(payload)); // CMSG_CRAFT
+    }
+
+    void NetworkClient::SendBuildPlace(uint32_t buildableTemplateId, float x, float y, float z, float rotY)
+    {
+        struct Payload
+        {
+            uint32_t BuildableTemplateId;
+            float PosX;
+            float PosY;
+            float PosZ;
+            float RotY;
+        };
+
+        Payload payload;
+        payload.BuildableTemplateId = buildableTemplateId;
+        payload.PosX = x;
+        payload.PosY = y;
+        payload.PosZ = z;
+        payload.RotY = rotY;
+        Send(0x0073, &payload, sizeof(payload)); // CMSG_BUILD_PLACE
+    }
+
+    void NetworkClient::SendBuildRemove(uint32_t worldObjectId)
+    {
+        struct Payload { uint32_t WorldObjectId; };
+        Payload payload{ worldObjectId };
+        Send(0x0074, &payload, sizeof(payload)); // CMSG_BUILD_REMOVE
+    }
+
+    void NetworkClient::SendContainerDeposit(uint32_t worldObjectId,
+                                             uint32_t itemTemplateId,
+                                             uint16_t quantity)
+    {
+        uint8_t payload[10];
+        std::memcpy(payload, &worldObjectId, sizeof(uint32_t));
+        std::memcpy(payload + sizeof(uint32_t), &itemTemplateId, sizeof(uint32_t));
+        std::memcpy(payload + sizeof(uint32_t) * 2, &quantity, sizeof(uint16_t));
+        Send(0x0075, payload, sizeof(payload)); // CMSG_CONTAINER_DEPOSIT
+    }
+
+    void NetworkClient::SendContainerWithdraw(uint32_t worldObjectId,
+                                              uint32_t itemTemplateId,
+                                              uint16_t quantity)
+    {
+        uint8_t payload[10];
+        std::memcpy(payload, &worldObjectId, sizeof(uint32_t));
+        std::memcpy(payload + sizeof(uint32_t), &itemTemplateId, sizeof(uint32_t));
+        std::memcpy(payload + sizeof(uint32_t) * 2, &quantity, sizeof(uint16_t));
+        Send(0x0076, payload, sizeof(payload)); // CMSG_CONTAINER_WITHDRAW
+    }
+
     void NetworkClient::PollPackets()
     {
         std::queue<ServerPacket> packets;

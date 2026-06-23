@@ -86,6 +86,9 @@ namespace Homec::Engine
     void GameDataManager::ParseInitialData(const uint8_t* data, size_t size)
     {
         size_t o = 0;
+        m_Data.SurvivalInventory.clear();
+        m_Data.ActiveContainer = SurvivalContainerData{};
+        m_Data.SurvivalVitals = SurvivalVitalsData{};
 
         uint8_t classType = 0;
         SafeRead(data, size, o, classType);
@@ -220,6 +223,113 @@ namespace Homec::Engine
             " str=" + std::to_string(m_Data.Stats.STR) +
             " dex=" + std::to_string(m_Data.Stats.DEX) +
             " int=" + std::to_string(m_Data.Stats.INT) + "\n").c_str());
+    }
+
+    void GameDataManager::ApplyInventoryUpdate(uint32_t slotIndex,
+                                               uint32_t itemTemplateId,
+                                               uint32_t quantity)
+    {
+        auto it = std::find_if(m_Data.SurvivalInventory.begin(), m_Data.SurvivalInventory.end(),
+            [slotIndex](const SurvivalInventorySlotData& slot)
+            {
+                return slot.SlotIndex == slotIndex;
+            });
+
+        if (itemTemplateId == 0 || quantity == 0)
+        {
+            if (it != m_Data.SurvivalInventory.end())
+                m_Data.SurvivalInventory.erase(it);
+        }
+        else if (it != m_Data.SurvivalInventory.end())
+        {
+            it->ItemTemplateId = itemTemplateId;
+            it->Quantity = quantity;
+        }
+        else
+        {
+            m_Data.SurvivalInventory.push_back(SurvivalInventorySlotData{
+                slotIndex,
+                itemTemplateId,
+                quantity
+            });
+        }
+
+        std::sort(m_Data.SurvivalInventory.begin(), m_Data.SurvivalInventory.end(),
+            [](const SurvivalInventorySlotData& a, const SurvivalInventorySlotData& b)
+            {
+                return a.SlotIndex < b.SlotIndex;
+            });
+    }
+
+    void GameDataManager::ApplyContainerSnapshot(
+        uint32_t worldObjectId,
+        const std::vector<SurvivalContainerSlotData>& slots)
+    {
+        if (worldObjectId == 0)
+        {
+            OutputDebugStringA("[Survival] ignored container snapshot with objectId=0\n");
+            return;
+        }
+
+        m_Data.ActiveContainer.WorldObjectId = worldObjectId;
+        m_Data.ActiveContainer.Slots = slots;
+
+        std::sort(m_Data.ActiveContainer.Slots.begin(), m_Data.ActiveContainer.Slots.end(),
+            [](const SurvivalContainerSlotData& a, const SurvivalContainerSlotData& b)
+            {
+                return a.SlotIndex < b.SlotIndex;
+            });
+
+        OutputDebugStringA(("[Survival] container snapshot objectId=" +
+            std::to_string(worldObjectId) +
+            " slots=" + std::to_string(m_Data.ActiveContainer.Slots.size()) + "\n").c_str());
+    }
+
+    void GameDataManager::ClearActiveContainer(uint32_t worldObjectId)
+    {
+        if (worldObjectId != 0 &&
+            m_Data.ActiveContainer.WorldObjectId != 0 &&
+            m_Data.ActiveContainer.WorldObjectId != worldObjectId)
+        {
+            return;
+        }
+
+        if (m_Data.ActiveContainer.WorldObjectId == 0 &&
+            m_Data.ActiveContainer.Slots.empty())
+        {
+            return;
+        }
+
+        OutputDebugStringA(("[Survival] clear active container objectId=" +
+            std::to_string(m_Data.ActiveContainer.WorldObjectId) + "\n").c_str());
+        m_Data.ActiveContainer = SurvivalContainerData{};
+    }
+
+    void GameDataManager::ApplySurvivalStateUpdate(uint32_t playerId,
+                                                   int32_t currentHP,
+                                                   int32_t maxHP,
+                                                   int32_t hunger,
+                                                   int32_t thirst,
+                                                   int32_t stamina,
+                                                   int32_t temperature)
+    {
+        (void)playerId;
+
+        m_Data.Combat.CurrentHP = currentHP;
+        if (maxHP > 0)
+            m_Data.Combat.TotalHP = maxHP;
+
+        m_Data.SurvivalVitals.Hunger = (std::clamp)(hunger, 0, 100);
+        m_Data.SurvivalVitals.Thirst = (std::clamp)(thirst, 0, 100);
+        m_Data.SurvivalVitals.Stamina = (std::clamp)(stamina, 0, 100);
+        m_Data.SurvivalVitals.Temperature = temperature;
+
+        OutputDebugStringA(("[Survival] state hp=" + std::to_string(m_Data.Combat.CurrentHP) +
+            "/" + std::to_string(m_Data.Combat.TotalHP) +
+            " hunger=" + std::to_string(m_Data.SurvivalVitals.Hunger) +
+            " thirst=" + std::to_string(m_Data.SurvivalVitals.Thirst) +
+            " stamina=" + std::to_string(m_Data.SurvivalVitals.Stamina) +
+            " temp=" + std::to_string(m_Data.SurvivalVitals.Temperature) + "\n").c_str());
     }
 
     GameDataManager::GameDataManager()
@@ -507,5 +617,21 @@ namespace Homec::Engine
         OutputDebugStringA(("[GameData] CombatUpdate: hp=" +
             std::to_string(m_Data.Combat.CurrentHP) + "/" + std::to_string(m_Data.Combat.TotalHP) +
             " mp=" + std::to_string(m_Data.Combat.CurrentMP) + "/" + std::to_string(m_Data.Combat.TotalMP) + "\n").c_str());
+    }
+
+    void GameDataManager::ApplyDamageTaken(int32_t currentHP)
+    {
+        const int32_t maxHP = (std::max)(0, m_Data.Combat.TotalHP);
+        m_Data.Combat.CurrentHP = (std::max)(0, (std::min)(currentHP, maxHP));
+
+        OutputDebugStringA(("[GameData] DamageTaken: hp=" +
+            std::to_string(m_Data.Combat.CurrentHP) + "/" +
+            std::to_string(m_Data.Combat.TotalHP) + "\n").c_str());
+    }
+
+    void GameDataManager::MarkDead()
+    {
+        m_Data.Combat.CurrentHP = 0;
+        OutputDebugStringA("[GameData] Player dead.\n");
     }
 }

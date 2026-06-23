@@ -20,7 +20,6 @@ namespace Homec::Engine
     enum class LoginField
     {
         Username,
-        Password,
         ServerIP
     };
 
@@ -57,7 +56,7 @@ namespace Homec::Engine
         void DrawLoginPanel();
         void DrawTextField(const std::wstring& label, const std::wstring& text,
                            float x, float y, float w, float h,
-                           bool focused, bool isPassword,
+                           bool focused,
                            const std::wstring& placeholder = L"");
         void DrawButton(const std::wstring& text, float x, float y, float w, float h,
                         bool hovered);
@@ -77,7 +76,6 @@ namespace Homec::Engine
         // Login state
         bool m_LoggedIn = false;
         std::wstring m_Username;
-        std::wstring m_Password;
         std::wstring m_ServerIP;
         LoginField m_ActiveField = LoginField::Username;
 

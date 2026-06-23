@@ -85,6 +85,48 @@ namespace Homec::GameServer::Protocol
         uint32_t LootBoxEntityId;
     };
 
+    struct CMsgInteract
+    {
+        uint32_t TargetObjectId;
+        uint8_t InteractionType;
+    };
+
+    struct CMsgHarvest
+    {
+        uint32_t TargetObjectId;
+        uint32_t ToolItemId;
+    };
+
+    struct CMsgCraft
+    {
+        uint32_t RecipeId;
+        uint16_t Quantity;
+    };
+
+    struct CMsgBuildPlace
+    {
+        uint32_t BuildableTemplateId;
+        float PosX;
+        float PosY;
+        float PosZ;
+        float RotY;
+    };
+
+    struct CMsgBuildRemove
+    {
+        uint32_t WorldObjectId;
+    };
+
+    struct CMsgContainerTransfer
+    {
+        uint32_t WorldObjectId;
+        uint32_t ItemTemplateId;
+        uint16_t Quantity;
+    };
+
+    static_assert(sizeof(CMsgCraft) == 6, "CMsgCraft wire size must remain 6 bytes");
+    static_assert(sizeof(CMsgContainerTransfer) == 10, "CMsgContainerTransfer wire size must remain 10 bytes");
+
     // ---- Server -> Client ----
 
     struct SMsgAuthResult
@@ -186,6 +228,62 @@ namespace Homec::GameServer::Protocol
     struct SMsgMonsterDespawn
     {
         uint32_t EntityId;
+    };
+
+    struct SMsgWorldObjectSpawn
+    {
+        uint32_t WorldObjectId;
+        uint32_t TemplateId;
+        uint8_t ObjectType;
+        uint8_t State;
+        float PosX;
+        float PosY;
+        float PosZ;
+        float RotY;
+        uint32_t CurrentHealth;
+        uint32_t MaxHealth;
+    };
+
+    struct SMsgWorldObjectDespawn
+    {
+        uint32_t WorldObjectId;
+        uint8_t Reason;
+    };
+
+    struct SMsgWorldObjectUpdate
+    {
+        uint32_t WorldObjectId;
+        uint8_t State;
+        uint32_t CurrentHealth;
+        float PosX;
+        float PosY;
+        float PosZ;
+        float RotY;
+    };
+
+    struct SMsgSurvivalStateUpdate
+    {
+        uint32_t PlayerId;
+        int32_t CurrentHP;
+        int32_t MaxHP;
+        int32_t Hunger;
+        int32_t Thirst;
+        int32_t Stamina;
+        int32_t Temperature;
+    };
+
+    struct SMsgContainerContent
+    {
+        uint32_t WorldObjectId;
+        uint16_t SlotCount;
+        // Followed by SMsgContainerSlot entries.
+    };
+
+    struct SMsgContainerSlot
+    {
+        uint32_t SlotIndex;
+        uint32_t ItemTemplateId;
+        uint16_t Quantity;
     };
 
     struct SMsgError

@@ -172,6 +172,7 @@
     <ClInclude Include="include\Homec\Engine\GroundDecalSystem.h" />
     <ClInclude Include="include\Homec\Engine\LootBoxPanel.h" />
     <ClInclude Include="include\Homec\Engine\LootBoxSystem.h" />
+    <ClInclude Include="include\Homec\Engine\WorldObjectSystem.h" />
     <ClInclude Include="include\Homec\Engine\MonsterSystem.h" />
     <ClInclude Include="include\Homec\Engine\NpcSystem.h" />
     <ClInclude Include="include\Homec\Engine\AnimatorComponent.h" />
@@ -254,6 +255,7 @@
     <ClCompile Include="src\GroundDecalSystem.cpp" />
     <ClCompile Include="src\LootBoxPanel.cpp" />
     <ClCompile Include="src\LootBoxSystem.cpp" />
+    <ClCompile Include="src\WorldObjectSystem.cpp" />
     <ClCompile Include="src\MonsterSystem.cpp" />
     <ClCompile Include="src\NpcSystem.cpp" />
     <ClCompile Include="src\AnimatorComponent.cpp" />

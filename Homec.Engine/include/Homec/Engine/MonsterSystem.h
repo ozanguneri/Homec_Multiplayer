@@ -37,6 +37,7 @@ namespace Homec::Engine
         int   Defense      = 0;
         int   ExpReward   = 1000;
         float RespawnTime = 5.0f;
+        bool  ServerAuthoritative = false;
     };
 
     struct MonsterInstance
@@ -78,6 +79,7 @@ namespace Homec::Engine
 
         // Belirli bir monstera hasar ver
         int  TakeDamage(int index, int amount);
+        int  ApplyServerDamage(int index, int finalDamage, int remainingHP);
 
         // Toplam monster sayisi
         int  GetCount() const { return (int)m_Monsters.size(); }

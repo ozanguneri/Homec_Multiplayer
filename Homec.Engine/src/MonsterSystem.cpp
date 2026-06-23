@@ -448,21 +448,23 @@ void MonsterSystem::SpawnMonster(int index)
     // Idle ile basla.
     anim->Play(MonsterAnimState::Idle, /*force*/ true);
 
-    // AI controller: patrol + chase + attack + death FSM
-    auto* ai = mi.Ent->AddComponent<MonsterAIController>();
-    ai->MaxHP           = mi.Data.MaxHP;
-    ai->HP              = mi.Data.MaxHP;
-    ai->AttackDamage    = mi.Data.AttackDamage;
-    ai->DetectionRange  = 15.0f;
-    ai->AttackRange     = 2.5f;
-    ai->PatrolRadius    = 8.0f;
-    ai->MoveSpeed       = 3.0f;
-    ai->RotationLerp    = 8.0f;
-    ai->GroundY         = mi.Data.Position.y;
-    ai->AttackCooldown  = 1.5f;
-    ai->IdleDuration    = 2.0f;
-    if (m_Scene)
-        ai->SetTarget(m_Scene->FindEntityByName("Player"));
+    if (!mi.Data.ServerAuthoritative)
+    {
+        auto* ai = mi.Ent->AddComponent<MonsterAIController>();
+        ai->MaxHP           = mi.Data.MaxHP;
+        ai->HP              = mi.Data.MaxHP;
+        ai->AttackDamage    = mi.Data.AttackDamage;
+        ai->DetectionRange  = 15.0f;
+        ai->AttackRange     = 2.5f;
+        ai->PatrolRadius    = 8.0f;
+        ai->MoveSpeed       = 3.0f;
+        ai->RotationLerp    = 8.0f;
+        ai->GroundY         = mi.Data.Position.y;
+        ai->AttackCooldown  = 1.5f;
+        ai->IdleDuration    = 2.0f;
+        if (m_Scene)
+            ai->SetTarget(m_Scene->FindEntityByName("Player"));
+    }
 
     m_Scene->AddEntity(mi.Ent);
 
@@ -474,6 +476,7 @@ void MonsterSystem::SpawnMonster(int index)
 
     OutputDebugStringA(("[MonsterSystem] Monster spawn: " + entName +
         " attackClips=" + std::to_string(registeredAttackClips.size()) +
+        " serverAuth=" + std::to_string(mi.Data.ServerAuthoritative ? 1 : 0) +
         " death=" + (deathClip.empty() ? std::string("-") : deathClip) + "\n").c_str());
 }
 
@@ -511,6 +514,9 @@ void MonsterSystem::Update(float deltaTime)
 
         if (mi.WaitingRespawn)
         {
+            if (mi.Data.ServerAuthoritative)
+                continue;
+
             mi.RespawnTimer += deltaTime;
             if (mi.RespawnTimer >= mi.Data.RespawnTime)
             {
@@ -551,6 +557,36 @@ int MonsterSystem::TakeDamage(int index, int amount)
     }
 
     return dealt;
+}
+
+int MonsterSystem::ApplyServerDamage(int index, int finalDamage, int remainingHP)
+{
+    if (index < 0 || index >= (int)m_Monsters.size()) return 0;
+    auto& mi = m_Monsters[index];
+    if (!mi.Alive || finalDamage <= 0) return 0;
+
+    const int clampedRemaining = (std::max)(0, (std::min)(remainingHP, mi.Data.MaxHP));
+    const int dealt = (std::max)(0, mi.HP - clampedRemaining);
+    mi.HP = clampedRemaining;
+
+    if (mi.Ent)
+    {
+        if (auto* ai = mi.Ent->GetComponent<MonsterAIController>())
+            ai->TakeDamage(dealt > 0 ? dealt : finalDamage);
+    }
+
+    if (mi.HP <= 0)
+    {
+        mi.HP = 0;
+        if (!mi.WaitingDeath)
+        {
+            mi.WaitingDeath = true;
+            mi.DeathTimer   = 0.0f;
+            mi.Alive        = false;
+        }
+    }
+
+    return finalDamage;
 }
 
 bool MonsterSystem::IsAlive(int i) const

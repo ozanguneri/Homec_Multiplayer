@@ -194,10 +194,10 @@ namespace Homec::Engine
                                   0.95f, 0.85f, 0.45f);
 
             // Combat totals
-            float combatY = summaryY + 44.0f;
-            m_Renderer->DrawFilledRectUI(labelX - 5.0f, combatY, pw - 50.0f, 70.0f,
+            float combatY = summaryY + 40.0f;
+            m_Renderer->DrawFilledRectUI(labelX - 5.0f, combatY, pw - 50.0f, 92.0f,
                                          0.04f, 0.03f, 0.01f, 0.5f);
-            m_Renderer->DrawRectUI(labelX - 5.0f, combatY, pw - 50.0f, 70.0f,
+            m_Renderer->DrawRectUI(labelX - 5.0f, combatY, pw - 50.0f, 92.0f,
                                    0.4f, 0.32f, 0.10f, 0.6f);
 
             m_UI->DrawTextElement(L"Combat Stats", labelX, combatY + 4.0f, 16.0f,
@@ -214,6 +214,14 @@ namespace Homec::Engine
                  << L"    MP: " << m_GameData->GetCurrentMP() << L"/" << m_GameData->GetTotalMP();
             m_UI->DrawTextElement(hpmp.str(), labelX, combatY + 46.0f, 14.0f,
                                   0.85f, 0.82f, 0.70f);
+
+            std::wstringstream survival;
+            survival << L"Hunger: " << m_GameData->GetHunger()
+                     << L"  Thirst: " << m_GameData->GetThirst()
+                     << L"  Stamina: " << m_GameData->GetStamina()
+                     << L"  Temp: " << m_GameData->GetTemperature();
+            m_UI->DrawTextElement(survival.str(), labelX, combatY + 66.0f, 13.0f,
+                                  0.74f, 0.86f, 0.68f);
         }
         else
         {

@@ -74,7 +74,25 @@
     <ClCompile Include="src\Game\PlayerSession.cpp">
       <Filter>Source Files\Game</Filter>
     </ClCompile>
+    <ClCompile Include="src\Game\SurvivalContainerStore.cpp">
+      <Filter>Source Files\Game</Filter>
+    </ClCompile>
     <ClCompile Include="src\Game\WorldManager.cpp">
+      <Filter>Source Files\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game\WorldObjectFileStore.cpp">
+      <Filter>Source Files\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game\WorldObjectPersistence.cpp">
+      <Filter>Source Files\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game\WorldObjectRegistry.cpp">
+      <Filter>Source Files\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game\WorldObjectTemplateCatalog.cpp">
+      <Filter>Source Files\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game\SurvivalInventoryStore.cpp">
       <Filter>Source Files\Game</Filter>
     </ClCompile>
     <ClCompile Include="src\GameServer.cpp">
@@ -133,7 +151,28 @@
     <ClInclude Include="include\Homec\GameServer\Game\StatSystem.h">
       <Filter>Header Files\Game</Filter>
     </ClInclude>
+    <ClInclude Include="include\Homec\GameServer\Game\SurvivalContainerStore.h">
+      <Filter>Header Files\Game</Filter>
+    </ClInclude>
     <ClInclude Include="include\Homec\GameServer\Game\WorldManager.h">
+      <Filter>Header Files\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\GameServer\Game\WorldObjectFileStore.h">
+      <Filter>Header Files\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\GameServer\Game\WorldObjectPersistence.h">
+      <Filter>Header Files\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\GameServer\Game\WorldObjectRegistry.h">
+      <Filter>Header Files\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\GameServer\Game\WorldObjectStoreTypes.h">
+      <Filter>Header Files\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\GameServer\Game\WorldObjectTemplateCatalog.h">
+      <Filter>Header Files\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Homec\GameServer\Game\SurvivalInventoryStore.h">
       <Filter>Header Files\Game</Filter>
     </ClInclude>
     <ClInclude Include="include\Homec\GameServer\GameServer.h">

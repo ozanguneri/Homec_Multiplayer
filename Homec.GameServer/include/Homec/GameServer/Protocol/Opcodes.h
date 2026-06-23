@@ -41,6 +41,15 @@ namespace Homec::GameServer::Protocol
         CMSG_CLAIM_LOOT_SLOT    = 0x0061,
         CMSG_CLAIM_LOOT_ALL     = 0x0062,
 
+        // Survival actions
+        CMSG_INTERACT           = 0x0070,
+        CMSG_HARVEST            = 0x0071,
+        CMSG_CRAFT              = 0x0072,
+        CMSG_BUILD_PLACE        = 0x0073,
+        CMSG_BUILD_REMOVE       = 0x0074,
+        CMSG_CONTAINER_DEPOSIT  = 0x0075,
+        CMSG_CONTAINER_WITHDRAW = 0x0076,
+
         // ---- Server -> Client (0x0100 - 0x01FF) ----
         SMSG_AUTH_RESULT        = 0x0100,
         SMSG_PONG               = 0x0101,
@@ -82,6 +91,13 @@ namespace Homec::GameServer::Protocol
         SMSG_MONSTER_SPAWN      = 0x0170,
         SMSG_MONSTER_DESPAWN    = 0x0171,
 
+        // Survival world/state
+        SMSG_WORLD_OBJECT_SPAWN   = 0x0180,
+        SMSG_WORLD_OBJECT_DESPAWN = 0x0181,
+        SMSG_WORLD_OBJECT_UPDATE  = 0x0182,
+        SMSG_SURVIVAL_STATE_UPDATE = 0x0183,
+        SMSG_CONTAINER_CONTENT     = 0x0184,
+
         // Error
         SMSG_ERROR              = 0x01FF,
     };
@@ -112,6 +128,13 @@ namespace Homec::GameServer::Protocol
         case Opcode::CMSG_OPEN_LOOT_BOX:   return "CMSG_OPEN_LOOT_BOX";
         case Opcode::CMSG_CLAIM_LOOT_SLOT: return "CMSG_CLAIM_LOOT_SLOT";
         case Opcode::CMSG_CLAIM_LOOT_ALL:  return "CMSG_CLAIM_LOOT_ALL";
+        case Opcode::CMSG_INTERACT:        return "CMSG_INTERACT";
+        case Opcode::CMSG_HARVEST:         return "CMSG_HARVEST";
+        case Opcode::CMSG_CRAFT:           return "CMSG_CRAFT";
+        case Opcode::CMSG_BUILD_PLACE:     return "CMSG_BUILD_PLACE";
+        case Opcode::CMSG_BUILD_REMOVE:    return "CMSG_BUILD_REMOVE";
+        case Opcode::CMSG_CONTAINER_DEPOSIT: return "CMSG_CONTAINER_DEPOSIT";
+        case Opcode::CMSG_CONTAINER_WITHDRAW: return "CMSG_CONTAINER_WITHDRAW";
         case Opcode::SMSG_LOOT_BOX_SPAWNED: return "SMSG_LOOT_BOX_SPAWNED";
         case Opcode::SMSG_LOOT_BOX_DESPAWNED: return "SMSG_LOOT_BOX_DESPAWNED";
         case Opcode::SMSG_LOOT_BOX_CONTENT: return "SMSG_LOOT_BOX_CONTENT";
@@ -119,6 +142,11 @@ namespace Homec::GameServer::Protocol
         case Opcode::SMSG_LOOT_BOX_CLAIM_RESULT: return "SMSG_LOOT_BOX_CLAIM_RESULT";
         case Opcode::SMSG_MONSTER_SPAWN:    return "SMSG_MONSTER_SPAWN";
         case Opcode::SMSG_MONSTER_DESPAWN:  return "SMSG_MONSTER_DESPAWN";
+        case Opcode::SMSG_WORLD_OBJECT_SPAWN: return "SMSG_WORLD_OBJECT_SPAWN";
+        case Opcode::SMSG_WORLD_OBJECT_DESPAWN: return "SMSG_WORLD_OBJECT_DESPAWN";
+        case Opcode::SMSG_WORLD_OBJECT_UPDATE: return "SMSG_WORLD_OBJECT_UPDATE";
+        case Opcode::SMSG_SURVIVAL_STATE_UPDATE: return "SMSG_SURVIVAL_STATE_UPDATE";
+        case Opcode::SMSG_CONTAINER_CONTENT: return "SMSG_CONTAINER_CONTENT";
         case Opcode::SMSG_ERROR:           return "SMSG_ERROR";
         default:                           return "UNKNOWN";
         }

@@ -47,6 +47,7 @@ namespace Homec::Engine
     class LocalizationManager;
     class GameUIManager;
     class LootBoxSystem;
+    class WorldObjectSystem;
     class GameUILayoutRuntime;
     struct MinimapMarker;
     class MonsterSystem;
@@ -635,6 +636,7 @@ namespace Homec::Engine
         uint32_t m_SelectedEntityId         = 0;
         bool     m_TargetSelectClickWasDown = false;
         uint32_t m_LocalPlayerId            = 0;
+        uint32_t m_PendingContainerObjectId = 0;
         std::wstring m_LocalPlayerName;
 
         // In-game selection circles (reusable component)
@@ -661,6 +663,7 @@ namespace Homec::Engine
         GameUIManager*   m_GameUIManager   = nullptr;
         GameUILayoutRuntime* m_GameUILayoutRuntime = nullptr;
         LootBoxSystem*   m_LootBoxSystem   = nullptr;
+        WorldObjectSystem* m_WorldObjectSystem = nullptr;
         bool             m_GameHudEnabled  = true;
         bool             m_MinimapEnabled  = true;
         bool             m_GameLayoutHotkeysEnabled = true;
@@ -677,6 +680,7 @@ namespace Homec::Engine
         NpcSystem*       m_NpcSystem       = nullptr;
         CombatLog*       m_CombatLog       = nullptr;
         bool             m_RKeyWasDown     = false;
+        bool             m_SurvivalBuildKeyWasDown = false;
         float            m_AttackCooldown  = 0.0f;
 
         // Skill / Combat system

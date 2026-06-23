@@ -32,6 +32,19 @@ namespace Homec::Engine
 
         // Parse SMSG_COMBAT_UPDATE payload
         void ParseCombatUpdate(const uint8_t* data, size_t size);
+        void ApplyDamageTaken(int32_t currentHP);
+        void MarkDead();
+        void ApplyInventoryUpdate(uint32_t slotIndex, uint32_t itemTemplateId, uint32_t quantity);
+        void ApplyContainerSnapshot(uint32_t worldObjectId,
+                                    const std::vector<SurvivalContainerSlotData>& slots);
+        void ClearActiveContainer(uint32_t worldObjectId = 0);
+        void ApplySurvivalStateUpdate(uint32_t playerId,
+                                      int32_t currentHP,
+                                      int32_t maxHP,
+                                      int32_t hunger,
+                                      int32_t thirst,
+                                      int32_t stamina,
+                                      int32_t temperature);
 
         // Read accessors (safe to call from main thread)
         bool IsLoaded() const { return m_Data.Loaded; }
@@ -45,6 +58,10 @@ namespace Homec::Engine
         int32_t  GetTotalMP()      const { return m_Data.Combat.TotalMP; }
         int32_t  GetAttack()       const { return m_Data.Combat.TotalAttack; }
         int32_t  GetDefense()      const { return m_Data.Combat.TotalDefense; }
+        int32_t  GetHunger()       const { return m_Data.SurvivalVitals.Hunger; }
+        int32_t  GetThirst()       const { return m_Data.SurvivalVitals.Thirst; }
+        int32_t  GetStamina()      const { return m_Data.SurvivalVitals.Stamina; }
+        int32_t  GetTemperature()  const { return m_Data.SurvivalVitals.Temperature; }
         float    GetEvasion()      const { return m_Data.Combat.EvasionChance; }
         uint16_t GetLevel()        const { return m_Data.Level; }
         uint64_t GetExperience()   const { return m_Data.Experience; }

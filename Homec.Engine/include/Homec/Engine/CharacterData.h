@@ -210,6 +210,46 @@ namespace Homec::Engine
         int32_t HotbarSlot = -1;
     };
 
+    struct SurvivalInventorySlotData
+    {
+        uint32_t SlotIndex = 0;
+        uint32_t ItemTemplateId = 0;
+        uint32_t Quantity = 0;
+    };
+
+    struct SurvivalContainerSlotData
+    {
+        uint32_t SlotIndex = 0;
+        uint32_t ItemTemplateId = 0;
+        uint32_t Quantity = 0;
+    };
+
+    struct SurvivalContainerData
+    {
+        uint32_t WorldObjectId = 0;
+        std::vector<SurvivalContainerSlotData> Slots;
+    };
+
+    struct SurvivalVitalsData
+    {
+        int32_t Hunger = 100;
+        int32_t Thirst = 100;
+        int32_t Stamina = 100;
+        int32_t Temperature = 20;
+    };
+
+    inline const wchar_t* SurvivalItemName(uint32_t itemTemplateId)
+    {
+        switch (itemTemplateId)
+        {
+        case 1001: return L"Wood";
+        case 1002: return L"Stone";
+        case 1003: return L"Fiber";
+        case 1004: return L"Lashing";
+        default:   return L"Unknown";
+        }
+    }
+
     struct LocalPlayerGameData
     {
         bool Loaded = false;
@@ -229,5 +269,8 @@ namespace Homec::Engine
         std::vector<EquippedItemData> Equipment;
         std::vector<PassiveData>      Passives;
         std::vector<SkillData>        Skills;
+        std::vector<SurvivalInventorySlotData> SurvivalInventory;
+        SurvivalContainerData ActiveContainer;
+        SurvivalVitalsData SurvivalVitals;
     };
 }
