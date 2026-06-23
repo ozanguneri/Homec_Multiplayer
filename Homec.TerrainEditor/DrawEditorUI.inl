@@ -32,7 +32,7 @@ void RunDeferredEditorActions()
 }
 
 // ---- UI-only persistent state (not saved to settings.txt) ----
-static char  s_MapName[128]  = "HomeTown";
+static char  s_MapName[128]  = "OakHollow";
 static int   s_MapW          = 512;
 static int   s_MapH          = 512;
 static int   s_MapPresetSel  = 2;          // 0=custom, 1=256, 2=512, 3=1024, 4=2048, 5=4096

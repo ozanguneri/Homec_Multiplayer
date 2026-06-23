@@ -2235,8 +2235,9 @@ void Scene::Draw(DX11Renderer& renderer,
     // frustum without producing visible peter-panning on character feet.
     lighting.ShadowParams = { 0.0015f, static_cast<float>(m_ShadowMapSizeSetting), 1.0f, 2.0f };
 
-    // Fog data
-    lighting.FogParams = { m_FogStart, m_FogEnd, 0.0f, 0.0f };
+    // Fog data: maps keep fog disabled by leaving FogEnd <= FogStart.
+    const float fogEnabled = (m_FogEnd > m_FogStart) ? 1.0f : 0.0f;
+    lighting.FogParams = { m_FogStart, m_FogEnd, fogEnabled, fogEnabled };
     lighting.FogColor  = { m_FogColor.x, m_FogColor.y, m_FogColor.z, 0.0f };
 
     renderer.SetLighting(lighting);

@@ -2366,17 +2366,6 @@
       "type": "decoration"
     },
     {
-      "model": "buildings/houses/medieval_house_1.fbx",
-      "position": [
-        318.2210693359375,
-        5.257430553436279,
-        632.1945190429688
-      ],
-      "rotation": 95.24556732177734,
-      "scale": 0.05266670882701874,
-      "type": "decoration"
-    },
-    {
       "model": "buildings/houses/medieval_house_11.fbx",
       "position": [
         299.9475402832031,
@@ -2440,17 +2429,6 @@
       ],
       "rotation": 187.09776306152344,
       "scale": 0.05533337965607643,
-      "type": "decoration"
-    },
-    {
-      "model": "decorations/lamp_1.fbx",
-      "position": [
-        179.23709106445313,
-        5.26101541519165,
-        664.9947509765625
-      ],
-      "rotation": 271.4644775390625,
-      "scale": 0.021999986842274666,
       "type": "decoration"
     },
     {
@@ -2839,61 +2817,6 @@
       "type": "decoration"
     },
     {
-      "model": "decorations/lamp_1.fbx",
-      "position": [
-        282.35882568359375,
-        5.2814249992370605,
-        536.054443359375
-      ],
-      "rotation": 260.303466796875,
-      "scale": 0.02300000749528408,
-      "type": "decoration"
-    },
-    {
-      "model": "decorations/lamp_1.fbx",
-      "position": [
-        283.70880126953125,
-        5.25552225112915,
-        673.8435668945313
-      ],
-      "rotation": 273.6515808105469,
-      "scale": 0.02300000749528408,
-      "type": "decoration"
-    },
-    {
-      "model": "decorations/lamp_1.fbx",
-      "position": [
-        238.2372283935547,
-        5.2814249992370605,
-        562.920654296875
-      ],
-      "rotation": 9.975991249084473,
-      "scale": 0.02300000749528408,
-      "type": "decoration"
-    },
-    {
-      "model": "decorations/lamp_1.fbx",
-      "position": [
-        221.0681610107422,
-        5.2814249992370605,
-        609.0811767578125
-      ],
-      "rotation": 172.57589721679688,
-      "scale": 0.02300000749528408,
-      "type": "decoration"
-    },
-    {
-      "model": "decorations/lamp_1.fbx",
-      "position": [
-        305.58624267578125,
-        5.257430553436279,
-        653.9515380859375
-      ],
-      "rotation": 98.18952941894531,
-      "scale": 0.02300000749528408,
-      "type": "decoration"
-    },
-    {
       "model": "trees/Autumn_Broadleaf_Tree01.fbx",
       "position": [
         304.56988525390625,
@@ -2993,17 +2916,6 @@
       "type": "tree"
     },
     {
-      "model": "decorations/lamp_1.fbx",
-      "position": [
-        200.96920776367188,
-        5.257430553436279,
-        697.9182739257813
-      ],
-      "rotation": 225.2088165283203,
-      "scale": 0.02300000749528408,
-      "type": "decoration"
-    },
-    {
       "model": "buildings/houses/medieval_house_4.fbx",
       "position": [
         416.3554382324219,
@@ -3023,17 +2935,6 @@
       ],
       "rotation": 82.18037414550781,
       "scale": 0.02300000749528408,
-      "type": "decoration"
-    },
-    {
-      "model": "buildings/houses/Medieval_Smithy_Oak.fbx",
-      "position": [
-        179.4215545654297,
-        5.257430553436279,
-        705.6187133789063
-      ],
-      "rotation": 212.64271545410156,
-      "scale": 0.1310000717639923,
       "type": "decoration"
     },
     {
@@ -12758,28 +12659,6 @@
       ],
       "rotation": 356.0765075683594,
       "scale": 0.008083184249699116,
-      "type": "decoration"
-    },
-    {
-      "model": "decorations/props/furnace_01.fbx",
-      "position": [
-        187.57373046875,
-        5.257430553436279,
-        712.422119140625
-      ],
-      "rotation": 148.49940490722656,
-      "scale": 0.007627805229276419,
-      "type": "decoration"
-    },
-    {
-      "model": "decorations/props/anvil_01.fbx",
-      "position": [
-        186.42115783691406,
-        5.257430553436279,
-        704.460205078125
-      ],
-      "rotation": 37.79035949707031,
-      "scale": 0.006620834115892649,
       "type": "decoration"
     },
     {

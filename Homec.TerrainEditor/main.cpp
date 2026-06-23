@@ -791,17 +791,15 @@ VSOut DSTerrain(PatchTess pt, float3 bary : SV_DomainLocation, const OutputPatch
 
 float3 HeightBand(float h)
 {
-    // Bands relative to BaseHeight=0 -> tweakable thresholds
-    float3 cWater = float3(0.10, 0.30, 0.25);
-    float3 cSand  = float3(0.78, 0.70, 0.45);
-    float3 cGrass = float3(0.25, 0.55, 0.20);
-    float3 cRock  = float3(0.45, 0.40, 0.36);
-    float3 cSnow  = float3(0.95, 0.95, 0.98);
+    // Island survival fallback bands for unpainted terrain.
+    float3 cWater = float3(0.08, 0.28, 0.25);
+    float3 cSand  = float3(0.74, 0.66, 0.43);
+    float3 cGrass = float3(0.22, 0.48, 0.22);
+    float3 cRock  = float3(0.38, 0.37, 0.33);
 
     float3 c = lerp(cWater, cSand,  smoothstep(0.0, 2.0, h));
     c        = lerp(c,      cGrass, smoothstep( 0.5, 4.0, h));
     c        = lerp(c,      cRock,  smoothstep( 8.0, 18.0, h));
-    c        = lerp(c,      cSnow,  smoothstep(22.0, 32.0, h));
     return c;
 }
 )HLSL"
@@ -907,13 +905,12 @@ float4 PSTerrain(VSOut i) : SV_Target
     // Per-pixel hash kept for downstream effects (rim, fog dither, etc).
     float hxz = frac(sin(dot(i.wpos.xz, float2(12.9898, 78.233))) * 43758.5453);
 
-    // Half-Lambert + gentle sky bounce for a softer, filmic response than raw N.L.
-    // Stronger sun + warmer key light for that alpine postcard contrast.
+    // Half-Lambert + gentle sky bounce for a softer island daylight response.
     float halfL   = saturate(dot(N, L) * 0.5 + 0.5);
     float sunTerm = halfL * halfL * 1.35;                       // punchier key
     float skyTerm = saturate(N.y * 0.5 + 0.5);
     float3 sunCol = float3(1.10, 1.00, 0.88);                   // warm sun
-    float3 skyCol = float3(0.48, 0.62, 0.85);                   // alpine sky
+    float3 skyCol = float3(0.55, 0.68, 0.72);                   // hazy island sky
     float3 col = base * (LightDir.w * skyCol * 0.32 +
                          sunCol * sunTerm +
                          skyCol * skyTerm * 0.28);
@@ -1067,7 +1064,7 @@ R"HLSL(
         float fogEnd   = MapInfo.x * MapInfo.z * 1.60;
         float f = saturate((camDist - fogStart) / max(1.0, fogEnd - fogStart));
         f = f * f;
-        float3 fogCol = float3(0.55, 0.68, 0.82);
+        float3 fogCol = float3(0.62, 0.72, 0.68);
         col = lerp(col, fogCol, f * 0.75);
     }
 
@@ -2990,12 +2987,114 @@ static void ExportMapPack()
     const char* qstr =
         (g_WaterRTTQualitySel == 0) ? "Low"  :
         (g_WaterRTTQualitySel == 2) ? "High" : "Medium";
+    auto jsonEscape = [](const std::string& value) {
+        std::string out;
+        out.reserve(value.size());
+        for (unsigned char ch : value) {
+            switch (ch) {
+            case '\\': out += "\\\\"; break;
+            case '"':  out += "\\\""; break;
+            case '\b': out += "\\b";  break;
+            case '\f': out += "\\f";  break;
+            case '\n': out += "\\n";  break;
+            case '\r': out += "\\r";  break;
+            case '\t': out += "\\t";  break;
+            default:
+                if (ch < 0x20) {
+                    char buf[7];
+                    sprintf_s(buf, "\\u%04x", ch);
+                    out += buf;
+                } else {
+                    out.push_back(static_cast<char>(ch));
+                }
+                break;
+            }
+        }
+        return out;
+    };
+
+    bool layerPainted[kMaxLayers] = {};
+    if (!g_GrassMask.empty() && g_GrassW == m.Width && g_GrassH == m.Height) {
+        const size_t pixels = (size_t)m.Width * m.Height;
+        const size_t sliceBytes = pixels * 4;
+        for (int L = 0; L < kMaxLayers; ++L) {
+            const size_t baseOff = (L / 4) * sliceBytes + (L % 4);
+            for (size_t p = 0; p < pixels; ++p) {
+                if (g_GrassMask[baseOff + p * 4] > 8) {
+                    layerPainted[L] = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    std::string layerTextureJson;
+    bool firstLayerTexture = true;
+    int exportedLayerTextureCount = 0;
+    int paintedLayersWithoutTexture = 0;
+    int layerTextureCopyFailures = 0;
+    const int exportLayerLimit = std::min(kMaxLayers, 8);
+    for (int i = 0; i < exportLayerLimit; ++i) {
+        if (g_LayerFile[i].empty()) {
+            if (layerPainted[i])
+                ++paintedLayersWithoutTexture;
+            continue;
+        }
+
+        const std::string sourceTexture = g_TextureDir + "\\" + g_LayerFile[i];
+        const std::string packedTexture = folder + "\\" + g_LayerFile[i];
+        if (GetFileAttributesA(sourceTexture.c_str()) != INVALID_FILE_ATTRIBUTES) {
+            if (_stricmp(sourceTexture.c_str(), packedTexture.c_str()) != 0 &&
+                !CopyFileA(sourceTexture.c_str(), packedTexture.c_str(), FALSE))
+            {
+                ++layerTextureCopyFailures;
+            }
+        } else if (GetFileAttributesA(packedTexture.c_str()) == INVALID_FILE_ATTRIBUTES) {
+            ++layerTextureCopyFailures;
+        }
+
+        ++exportedLayerTextureCount;
+        if (firstLayerTexture) {
+            layerTextureJson += "    \"layerTextures\": [\n";
+            firstLayerTexture = false;
+        } else {
+            layerTextureJson += ",\n";
+        }
+        layerTextureJson += "      { \"layer\": " + std::to_string(i)
+            + ", \"file\": \"" + jsonEscape(g_LayerFile[i]) + "\""
+            + ", \"tile\": " + std::to_string(std::max(0.5f, g_LayerTile[i])) + " }";
+    }
+    if (!layerTextureJson.empty())
+        layerTextureJson += "\n    ],\n";
+
+    std::vector<std::string> exportWarnings;
+    if (!okH || !okS || !okC || !okWM || !okKM || !okSM)
+        exportWarnings.push_back("image-write-failed");
+    if (exportedLayerTextureCount == 0)
+        exportWarnings.push_back("no-layer-textures");
+    if (paintedLayersWithoutTexture > 0)
+        exportWarnings.push_back("painted-layer-missing-texture:" + std::to_string(paintedLayersWithoutTexture));
+    if (layerTextureCopyFailures > 0)
+        exportWarnings.push_back("layer-texture-copy-failed:" + std::to_string(layerTextureCopyFailures));
+    if (spawnY <= g_WaterLevel + 0.35f)
+        exportWarnings.push_back("spawn-near-water");
+    if (g_WaterLevel <= minH - 0.5f || g_WaterLevel >= maxH + 0.5f)
+        exportWarnings.push_back("water-level-outside-height-range");
+
+    std::string warningSummary;
+    for (size_t i = 0; i < exportWarnings.size(); ++i) {
+        if (i > 0)
+            warningSummary += ",";
+        warningSummary += exportWarnings[i];
+    }
+
     std::string json =
         "{\n  \"name\": \"" + m.Name + "\",\n"
         "  \"terrain\": {\n"
         "    \"heightmap\": \"heightmap.png\",\n"
         "    \"texture\": \"" + terrainTexName + "\",\n"
-        "    \"splatmap\": \"splatmap.png\",\n"
+        "    \"splatmap\": \"splatmap.png\",\n" +
+        layerTextureJson +
         "    \"heightScale\": " + std::to_string(range) + ",\n"
         "    \"worldScale\": " + std::to_string(m.CellSize) + ",\n"
         "    \"position\": [0.0, " + std::to_string(minH) + ", 0.0],\n"
@@ -3009,8 +3108,8 @@ static void ExportMapPack()
         "  },\n"
         "  \"spawnPoint\": [" + std::to_string(spawnX) + ", " + std::to_string(spawnY) + ", " + std::to_string(spawnZ) + "],\n"
         "  \"lighting\": {\n"
-        "    \"ambient\": [0.2, 0.2, 0.25],\n"
-        "    \"directional\": { \"direction\": [-0.5, -1.0, 0.3], \"color\": [1.0, 0.95, 0.85] }\n"
+        "    \"ambient\": [0.18, 0.22, 0.20],\n"
+        "    \"directional\": { \"direction\": [-0.35, -0.85, 0.45], \"color\": [1.0, 0.92, 0.78] }\n"
         "  },\n"
         "  \"groundCollider\": { \"position\": [0.0, -1.0, 0.0], \"halfExtents\": ["
         + std::to_string(halfX) + ", 1.0, " + std::to_string(halfZ) + "] },\n"
@@ -3031,26 +3130,42 @@ static void ExportMapPack()
         "  ],\n"
         "  \"portals\": [],\n"
         "  \"weather\": {\n"
-        "    \"skyZenithColor\": [0.12, 0.28, 0.75],\n"
-        "    \"skyHorizonColor\": [0.55, 0.70, 0.90],\n"
-        "    \"sunColor\": [1.0, 0.95, 0.85],\n"
-        "    \"sunIntensity\": 1.5,\n"
-        "    \"sunSize\": 0.05,\n"
-        "    \"cloudDensity\": 0.45,\n"
-        "    \"cloudSpeed\": 0.02,\n"
-        "    \"cloudScale\": 3.0,\n"
-        "    \"cloudColor\": [1.0, 1.0, 1.0]\n"
+        "    \"skyZenithColor\": [0.08, 0.22, 0.55],\n"
+        "    \"skyHorizonColor\": [0.62, 0.78, 0.86],\n"
+        "    \"sunColor\": [1.0, 0.86, 0.62],\n"
+        "    \"sunIntensity\": 1.35,\n"
+        "    \"sunSize\": 0.065,\n"
+        "    \"cloudDensity\": 0.58,\n"
+        "    \"cloudSpeed\": 0.012,\n"
+        "    \"cloudScale\": 4.5,\n"
+        "    \"cloudColor\": [0.94, 0.96, 0.92],\n"
+        "    \"fogColor\": [0.62, 0.72, 0.68],\n"
+        "    \"fogStart\": 180.0,\n"
+        "    \"fogEnd\": 760.0\n"
         "  }\n}\n";
     {
         std::ofstream os(folder + "\\map.json");
         os << json;
     }
 
-    char msg[640];
-    sprintf_s(msg, "Exported map folder: %s  (heightmap:%s splatmap:%s colormap:%s watermask:%s walkmask:%s slopemap:%s)",
-              folder.c_str(), okH ? "ok" : "FAIL", okS ? "ok" : "FAIL", okC ? "ok" : "FAIL",
-              okWM ? "ok" : "FAIL", okKM ? "ok" : "FAIL", okSM ? "ok" : "FAIL");
-    SetStatus(msg);
+    std::string status = "Exported map folder: " + folder
+        + "  (heightmap:" + (okH ? "ok" : "FAIL")
+        + " splatmap:" + (okS ? "ok" : "FAIL")
+        + " colormap:" + (okC ? "ok" : "FAIL")
+        + " watermask:" + (okWM ? "ok" : "FAIL")
+        + " walkmask:" + (okKM ? "ok" : "FAIL")
+        + " slopemap:" + (okSM ? "ok" : "FAIL");
+    if (!warningSummary.empty()) {
+        std::string visibleWarnings = warningSummary;
+        if (visibleWarnings.size() > 180)
+            visibleWarnings = visibleWarnings.substr(0, 177) + "...";
+        status += " warnings:" + visibleWarnings + ")";
+    } else {
+        status += " warnings:none)";
+    }
+    SetStatus(status.c_str());
+    if (!warningSummary.empty())
+        OutputDebugStringA(("[TerrainEditor] Export validation warnings: " + warningSummary + "\n").c_str());
 }
 
 // =====================================================================================
@@ -3648,7 +3763,7 @@ static void BuildPanel()
     SendMessageA(g_hMapPreset, CB_ADDSTRING, 0, (LPARAM)"512 x 512  m  (medium)");
     SendMessageA(g_hMapPreset, CB_ADDSTRING, 0, (LPARAM)"1024 x 1024 m  (large)");
     SendMessageA(g_hMapPreset, CB_ADDSTRING, 0, (LPARAM)"2048 x 2048 m  (huge)");
-    SendMessageA(g_hMapPreset, CB_ADDSTRING, 0, (LPARAM)"4096 x 4096 m  (MMO)");
+    SendMessageA(g_hMapPreset, CB_ADDSTRING, 0, (LPARAM)"4096 x 4096 m  (large island)");
     SendMessageA(g_hMapPreset, CB_SETCURSEL, 0, 0);
     gy += line;
 

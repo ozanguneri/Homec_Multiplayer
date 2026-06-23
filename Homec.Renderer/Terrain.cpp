@@ -409,6 +409,38 @@ bool Terrain::LoadWaterMask(const std::wstring& filepath, ID3D11Device* device)
     return true;
 }
 
+bool Terrain::LoadLayerTexture(int layer, const std::wstring& filepath,
+                               ID3D11Device* device, ID3D11DeviceContext* context)
+{
+    if (layer < 0 || layer >= kSplatLayers || !device)
+        return false;
+
+    auto& owned = m_OwnedLayerSRVs[layer];
+    HRESULT hr = CreateWICTextureFromFile(device,
+                                          context,
+                                          filepath.c_str(),
+                                          nullptr,
+                                          owned.ReleaseAndGetAddressOf());
+    if (FAILED(hr))
+    {
+        hr = CreateWICTextureFromFile(device,
+                                      filepath.c_str(),
+                                      nullptr,
+                                      owned.ReleaseAndGetAddressOf());
+    }
+
+    if (FAILED(hr) || !owned)
+    {
+        m_LayerSRVs[layer] = nullptr;
+        OutputDebugStringA(("[Terrain] Layer texture yuklenemedi: layer "
+            + std::to_string(layer) + "\n").c_str());
+        return false;
+    }
+
+    m_LayerSRVs[layer] = owned.Get();
+    return true;
+}
+
 bool Terrain::IsWalkableAtWorld(float worldX, float worldZ) const
 {
     // No mask authored -> everything is walkable (legacy behaviour).

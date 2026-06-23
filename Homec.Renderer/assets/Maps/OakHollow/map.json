@@ -4,21 +4,31 @@
     "heightmap": "heightmap.png",
     "texture": "colormap.png",
     "splatmap": "splatmap.png",
+    "layerTextures": [
+      { "layer": 0, "file": "terrain_beach_wet_sand_01.png", "tile": 18.0 },
+      { "layer": 1, "file": "Grass_Dirt_Blend_01.png", "tile": 9.0 },
+      { "layer": 2, "file": "forest_rocky_floor_01.png", "tile": 11.0 },
+      { "layer": 3, "file": "mossy_rock_ground_01.png", "tile": 8.0 },
+      { "layer": 4, "file": "terrain_rocky_beach_01.png", "tile": 13.0 },
+      { "layer": 5, "file": "Road_Dirt_01.png", "tile": 10.0 },
+      { "layer": 6, "file": "dark_moss_stone_terrain_01.png", "tile": 7.0 },
+      { "layer": 7, "file": "terrain_sand_ripple_01.png", "tile": 16.0 }
+    ],
     "heightScale": 131.036911,
     "worldScale": 1.000000,
     "position": [0.0, -6.793526, 0.0],
     "waterLevel": 0.500000,
-    "waterRTTQuality": "Medium",
-    "waterReflRefrScale": 0.010000,
-    "waterReflLerp": 0.600000,
+    "waterRTTQuality": "High",
+    "waterReflRefrScale": 0.018000,
+    "waterReflLerp": 0.540000,
     "watermask": "watermask.png",
     "walkmask": "walkmask.png",
     "maxSlopeDeg": 45.0
   },
   "spawnPoint": [207.000000, 6.281792, 618.000000],
   "lighting": {
-    "ambient": [0.2, 0.2, 0.25],
-    "directional": { "direction": [-0.5, -1.0, 0.3], "color": [1.0, 0.95, 0.85] }
+    "ambient": [0.18, 0.22, 0.20],
+    "directional": { "direction": [-0.35, -0.85, 0.45], "color": [1.0, 0.92, 0.78] }
   },
   "groundCollider": { "position": [0.0, -1.0, 0.0], "halfExtents": [1024.000000, 1.0, 1024.000000] },
   "lights": [],
@@ -30,7 +40,7 @@
       "idleClip": "Characters/Hunter/Base/Idle.fbx",
       "runClip": "Characters/Hunter/Base/Walking_forward.fbx",
       "backwardClip": "Characters/Hunter/Base/Walking_back.fbx",
-      "position": [ 234.000000, 6.257431, 695.000000 ],
+      "position": [ 207.000000, 6.281792, 618.000000 ],
       "scale": 0.010000,
       "collider": { "halfExtents": [ 0.3, 0.9, 0.3 ] },
       "rigidbody": {
@@ -42,14 +52,17 @@
   ],
   "portals": [],
   "weather": {
-    "skyZenithColor": [0.12, 0.28, 0.75],
-    "skyHorizonColor": [0.55, 0.70, 0.90],
-    "sunColor": [1.0, 0.95, 0.85],
-    "sunIntensity": 1.5,
-    "sunSize": 0.05,
-    "cloudDensity": 0.45,
-    "cloudSpeed": 0.02,
-    "cloudScale": 3.0,
-    "cloudColor": [1.0, 1.0, 1.0]
+    "skyZenithColor": [0.08, 0.22, 0.55],
+    "skyHorizonColor": [0.62, 0.78, 0.86],
+    "sunColor": [1.0, 0.86, 0.62],
+    "sunIntensity": 1.35,
+    "sunSize": 0.065,
+    "cloudDensity": 0.58,
+    "cloudSpeed": 0.012,
+    "cloudScale": 4.5,
+    "cloudColor": [0.94, 0.96, 0.92],
+    "fogColor": [0.62, 0.72, 0.68],
+    "fogStart": 180.0,
+    "fogEnd": 760.0
   }
 }

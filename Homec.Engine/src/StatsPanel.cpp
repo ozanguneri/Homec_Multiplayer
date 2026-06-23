@@ -47,7 +47,7 @@ namespace Homec::Engine
         m_Panel->Initialize(m_Renderer, panelBg);
         m_Panel->SetPosition(panelX, panelY);
         m_Panel->SetSize(panelW, panelH);
-        m_Panel->SetTitle(L"Character Stats");
+        m_Panel->SetTitle(L"Survival Status");
         m_Panel->SetVisible(false);
 
         // Create + buttons for each stat
@@ -215,13 +215,62 @@ namespace Homec::Engine
             m_UI->DrawTextElement(hpmp.str(), labelX, combatY + 46.0f, 14.0f,
                                   0.85f, 0.82f, 0.70f);
 
-            std::wstringstream survival;
-            survival << L"Hunger: " << m_GameData->GetHunger()
-                     << L"  Thirst: " << m_GameData->GetThirst()
-                     << L"  Stamina: " << m_GameData->GetStamina()
-                     << L"  Temp: " << m_GameData->GetTemperature();
-            m_UI->DrawTextElement(survival.str(), labelX, combatY + 66.0f, 13.0f,
-                                  0.74f, 0.86f, 0.68f);
+            auto clamp01 = [](float v)
+            {
+                if (v < 0.0f) return 0.0f;
+                if (v > 1.0f) return 1.0f;
+                return v;
+            };
+
+            auto drawVital = [&](const wchar_t* label,
+                                 int32_t value,
+                                 float normalized,
+                                 float x,
+                                 float y,
+                                 float r,
+                                 float g,
+                                 float b,
+                                 const wchar_t* suffix = L"")
+            {
+                const float barX = x + 58.0f;
+                const float barW = 66.0f;
+                const float barH = 7.0f;
+                const float fillW = barW * clamp01(normalized);
+
+                m_UI->DrawTextElement(label, x, y - 2.0f, 11.0f,
+                                      0.78f, 0.82f, 0.72f);
+                m_Renderer->DrawFilledRectUI(barX, y + 2.0f, barW, barH,
+                                             0.05f, 0.06f, 0.05f, 0.75f);
+                m_Renderer->DrawFilledRectUI(barX, y + 2.0f, fillW, barH,
+                                             r, g, b, 0.86f);
+                m_Renderer->DrawRectUI(barX, y + 2.0f, barW, barH,
+                                       0.22f, 0.24f, 0.20f, 0.85f);
+
+                std::wstring valueText = std::to_wstring(value) + suffix;
+                m_UI->DrawTextElement(valueText, barX + barW + 6.0f, y - 2.0f, 11.0f,
+                                      0.88f, 0.88f, 0.80f);
+            };
+
+            const int32_t hunger = m_GameData->GetHunger();
+            const int32_t thirst = m_GameData->GetThirst();
+            const int32_t stamina = m_GameData->GetStamina();
+            const int32_t temp = m_GameData->GetTemperature();
+            const float tempNorm = clamp01((static_cast<float>(temp) + 20.0f) / 70.0f);
+            const bool cold = temp < 5;
+            const bool hot = temp > 35;
+
+            drawVital(L"Hunger", hunger, static_cast<float>(hunger) / 100.0f,
+                      labelX, combatY + 66.0f, 0.78f, 0.56f, 0.24f);
+            drawVital(L"Thirst", thirst, static_cast<float>(thirst) / 100.0f,
+                      labelX + 168.0f, combatY + 66.0f, 0.28f, 0.58f, 0.95f);
+            drawVital(L"Stamina", stamina, static_cast<float>(stamina) / 100.0f,
+                      labelX, combatY + 80.0f, 0.35f, 0.76f, 0.38f);
+            drawVital(L"Temp", temp, tempNorm,
+                      labelX + 168.0f, combatY + 80.0f,
+                      hot ? 0.95f : (cold ? 0.30f : 0.60f),
+                      hot ? 0.38f : (cold ? 0.55f : 0.78f),
+                      hot ? 0.18f : (cold ? 0.95f : 0.46f),
+                      L"C");
         }
         else
         {

@@ -20,12 +20,12 @@ namespace Homec::Engine
         static constexpr float DefaultMinimapWorldTop = -300.0f;
         static constexpr float DefaultMinimapWorldWidth = 600.0f;
         static constexpr float DefaultMinimapWorldHeight = 600.0f;
-        static constexpr float DefaultMinimapWorldSpan = 160.0f;
+        static constexpr float DefaultMinimapWorldSpan = 220.0f;
 
         static constexpr std::array<std::string_view, 3> MinimapFallbackTextures = {
-            "Maps/HomeTown/HomeTown Colormap only 1025.png",
+            "Maps/OakHollow/minimap/minimap_baked.png",
             "Maps/JapaneseTest/colormap.png",
-            "Maps/HomeTown/colormap.png"
+            "Maps/OakHollow/colormap.png"
         };
     };
 }

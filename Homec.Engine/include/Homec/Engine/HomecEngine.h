@@ -350,6 +350,7 @@ namespace Homec::Engine
         void SyncRemotePlayerEntities();
         void HandleTargetSelection();
         void DrawNameplatesAndSelection();
+        void DrawSurvivalInteractionPrompt(const DirectX::XMMATRIX& viewProjection);
         void AccumulateFrameProfiler(const FrameProfilerSnapshot& frame, float deltaTime);
         void DrawFrameProfilerOverlay();
         void RefreshMinimapDynamicMarkers(float deltaTime, bool force = false);

@@ -106,6 +106,7 @@ namespace Homec::Engine
         void DrawSkillTray(const Homec::UI::GameUIElement& element, float scaleX, float scaleY);
         void DrawMinimap(const Homec::UI::GameUIElement& element, float scaleX, float scaleY);
         void DrawExtendedMap(const Homec::UI::GameUIElement& element, float scaleX, float scaleY);
+        void DrawSurvivalVitalsOverlay();
         void UpdateChatInput();
         void UpdatePrivateMessageInput();
         void DrawPlayerContextMenu();
@@ -202,10 +203,10 @@ namespace Homec::Engine
         float m_TargetDisplayedHp = 0.0f;
         uint64_t m_TargetHpSmoothTick = 0;
         bool m_HasTargetInfo = false;
-        std::wstring m_LocalPlayerNickname = L"Admin";
+        std::wstring m_LocalPlayerNickname = L"Survivor";
         std::wstring m_ServerChannelSourceName;
         std::wstring m_ServerChannelSourceChannel;
-        std::wstring m_ServerChannelLabel = L"Offline / Admin";
+        std::wstring m_ServerChannelLabel = L"Local Co-op";
         std::function<void(const std::wstring&)> m_OnChatSubmit;
         std::function<void(uint32_t, const std::wstring&)> m_OnPrivateMessageSubmit;
         std::function<void(uint32_t)> m_OnSkillPointAllocate;

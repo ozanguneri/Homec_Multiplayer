@@ -247,6 +247,91 @@ namespace
         return direct;
     }
 
+    static std::filesystem::path ResolveTerrainLayerTexturePath(const std::filesystem::path& mapDir,
+                                                                const std::string& texturePath)
+    {
+        const std::filesystem::path requested(texturePath);
+        if (requested.is_absolute())
+            return requested;
+
+        const std::filesystem::path direct = mapDir / requested;
+        if (std::filesystem::exists(direct))
+            return direct;
+
+        const std::filesystem::path assetsRoot = mapDir.parent_path().parent_path();
+        const std::filesystem::path assetRelative = assetsRoot / requested;
+        if (std::filesystem::exists(assetRelative))
+            return assetRelative;
+
+        const std::filesystem::path ground = assetsRoot / "Textures" / "Ground" / requested.filename();
+        if (std::filesystem::exists(ground))
+            return ground;
+
+        const std::filesystem::path floor = assetsRoot / "Textures" / "FloorTiles" / requested.filename();
+        if (std::filesystem::exists(floor))
+            return floor;
+
+        return ground;
+    }
+
+    static std::string TerrainLayerFileFromJson(const json& entry)
+    {
+        if (entry.is_string())
+            return entry.get<std::string>();
+        if (!entry.is_object())
+            return {};
+        if (entry.contains("file") && entry["file"].is_string())
+            return entry["file"].get<std::string>();
+        if (entry.contains("texture") && entry["texture"].is_string())
+            return entry["texture"].get<std::string>();
+        if (entry.contains("path") && entry["path"].is_string())
+            return entry["path"].get<std::string>();
+        return {};
+    }
+
+    static void LoadTerrainLayerTextures(const json& terrainData,
+                                         const std::filesystem::path& mapDir,
+                                         Terrain* terrain,
+                                         ID3D11Device* device,
+                                         ID3D11DeviceContext* context)
+    {
+        if (!terrain || !device || !terrainData.contains("layerTextures") ||
+            !terrainData["layerTextures"].is_array())
+        {
+            return;
+        }
+
+        const auto& layerTextures = terrainData["layerTextures"];
+        const int maxEntries = std::min<int>(static_cast<int>(layerTextures.size()), Terrain::kSplatLayers);
+        for (int i = 0; i < maxEntries; ++i)
+        {
+            const auto& entry = layerTextures[i];
+            int layer = i;
+            if (entry.is_object() && entry.contains("layer") && entry["layer"].is_number_integer())
+                layer = entry["layer"].get<int>();
+            if (layer < 0 || layer >= Terrain::kSplatLayers)
+                continue;
+
+            const std::string file = TerrainLayerFileFromJson(entry);
+            if (file.empty())
+                continue;
+
+            const std::filesystem::path resolved = ResolveTerrainLayerTexturePath(mapDir, file);
+            if (!terrain->LoadLayerTexture(layer, resolved.wstring(), device, context))
+            {
+                OutputDebugStringA(("[MapManager] Terrain layer texture yuklenemedi: "
+                    + resolved.string() + "\n").c_str());
+                continue;
+            }
+
+            terrain->SetLayerTextureName(layer, resolved.filename().string());
+            if (entry.is_object() && entry.contains("tile") && entry["tile"].is_number())
+                terrain->SetLayerTextureTile(layer, entry["tile"].get<float>());
+            OutputDebugStringA(("[MapManager] Terrain layer texture yuklendi: layer "
+                + std::to_string(layer) + " -> " + resolved.filename().string() + "\n").c_str());
+        }
+    }
+
     static bool AttachImportedModelColliders(Entity* entity,
                                              const std::string& entName,
                                              Model* model,
@@ -508,6 +593,7 @@ Homec::Renderer::DX11Renderer* renderer)
             std::wstring path = (mapDir / td["splatmap"].get<std::string>()).wstring();
             terrainMaterial->LoadSplatmap(path, device, context);
         }
+        LoadTerrainLayerTextures(td, mapDir, terrain, device, context);
         if (td.contains("displacementMap"))
         {
             std::wstring path = (mapDir / td["displacementMap"].get<std::string>()).wstring();
@@ -1020,6 +1106,12 @@ static void LoadWeather(const json& mapData, Scene* scene)
         scene->SetCloudScale(wd["cloudScale"].get<float>());
     if (wd.contains("cloudColor"))
         scene->SetCloudColor(ReadFloat3(wd["cloudColor"]));
+    if (wd.contains("fogStart"))
+        scene->SetFogStart(wd["fogStart"].get<float>());
+    if (wd.contains("fogEnd"))
+        scene->SetFogEnd(wd["fogEnd"].get<float>());
+    if (wd.contains("fogColor"))
+        scene->SetFogColor(ReadFloat3(wd["fogColor"]));
 
     OutputDebugStringA("[MapManager] Weather ayarlari yuklendi.\n");
 }

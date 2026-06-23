@@ -67,6 +67,89 @@ namespace
     {
         return ToLowerCopy(vegType) == "grass";
     }
+
+    std::filesystem::path ResolveTerrainLayerTexturePath(const std::filesystem::path& mapDir,
+                                                         const std::string& texturePath)
+    {
+        const std::filesystem::path requested(texturePath);
+        if (requested.is_absolute())
+            return requested;
+
+        const std::filesystem::path direct = mapDir / requested;
+        if (std::filesystem::exists(direct))
+            return direct;
+
+        const std::filesystem::path assetsRoot = mapDir.parent_path().parent_path();
+        const std::filesystem::path assetRelative = assetsRoot / requested;
+        if (std::filesystem::exists(assetRelative))
+            return assetRelative;
+
+        const std::filesystem::path ground = assetsRoot / "Textures" / "Ground" / requested.filename();
+        if (std::filesystem::exists(ground))
+            return ground;
+
+        const std::filesystem::path floor = assetsRoot / "Textures" / "FloorTiles" / requested.filename();
+        if (std::filesystem::exists(floor))
+            return floor;
+
+        return ground;
+    }
+
+    std::string TerrainLayerFileFromJson(const json& entry)
+    {
+        if (entry.is_string())
+            return entry.get<std::string>();
+        if (!entry.is_object())
+            return {};
+        if (entry.contains("file") && entry["file"].is_string())
+            return entry["file"].get<std::string>();
+        if (entry.contains("texture") && entry["texture"].is_string())
+            return entry["texture"].get<std::string>();
+        if (entry.contains("path") && entry["path"].is_string())
+            return entry["path"].get<std::string>();
+        return {};
+    }
+
+    void LoadTerrainLayerTextures(const json& terrainData,
+                                  const std::filesystem::path& mapDir,
+                                  Terrain* terrain,
+                                  ID3D11Device* device,
+                                  ID3D11DeviceContext* context)
+    {
+        if (!terrain || !device || !terrainData.contains("layerTextures") ||
+            !terrainData["layerTextures"].is_array())
+        {
+            return;
+        }
+
+        const auto& layerTextures = terrainData["layerTextures"];
+        const int maxEntries = std::min<int>(static_cast<int>(layerTextures.size()), Terrain::kSplatLayers);
+        for (int i = 0; i < maxEntries; ++i)
+        {
+            const auto& entry = layerTextures[i];
+            int layer = i;
+            if (entry.is_object() && entry.contains("layer") && entry["layer"].is_number_integer())
+                layer = entry["layer"].get<int>();
+            if (layer < 0 || layer >= Terrain::kSplatLayers)
+                continue;
+
+            const std::string file = TerrainLayerFileFromJson(entry);
+            if (file.empty())
+                continue;
+
+            const std::filesystem::path resolved = ResolveTerrainLayerTexturePath(mapDir, file);
+            if (!terrain->LoadLayerTexture(layer, resolved.wstring(), device, context))
+            {
+                OutputDebugStringA(("[CharSelect] Terrain layer texture yuklenemedi: "
+                    + resolved.string() + "\n").c_str());
+                continue;
+            }
+
+            terrain->SetLayerTextureName(layer, resolved.filename().string());
+            if (entry.is_object() && entry.contains("tile") && entry["tile"].is_number())
+                terrain->SetLayerTextureTile(layer, entry["tile"].get<float>());
+        }
+    }
 }
 
 // Dizin agacini yukari tarayarak Homec.Renderer/assets klasorunu bul
@@ -432,6 +515,12 @@ void CharSelectScene::BuildScene()
                 m_Scene->SetCloudScale(sky.value("cloudScale", 3.0f));
                 if (sky.contains("cloudColor") && sky["cloudColor"].is_array())
                     m_Scene->SetCloudColor({ sky["cloudColor"][0].get<float>(), sky["cloudColor"][1].get<float>(), sky["cloudColor"][2].get<float>() });
+                if (sky.contains("fogStart"))
+                    m_Scene->SetFogStart(sky["fogStart"].get<float>());
+                if (sky.contains("fogEnd"))
+                    m_Scene->SetFogEnd(sky["fogEnd"].get<float>());
+                if (sky.contains("fogColor") && sky["fogColor"].is_array())
+                    m_Scene->SetFogColor({ sky["fogColor"][0].get<float>(), sky["fogColor"][1].get<float>(), sky["fogColor"][2].get<float>() });
             }
 
             // Terrain
@@ -496,6 +585,8 @@ void CharSelectScene::BuildScene()
                             std::wstring path = (mapDirFs / terr["displacementMap"].get<std::string>()).wstring();
                             terrainMaterial->LoadDisplacementMap(path, m_Renderer->GetDevice(), m_Renderer->GetContext());
                         }
+                        LoadTerrainLayerTextures(terr, mapDirFs, m_Terrain,
+                                                  m_Renderer->GetDevice(), m_Renderer->GetContext());
 
                         auto* rc = m_TerrainEntity->AddComponent<RenderComponent>();
                         rc->SetTerrain(m_Terrain);

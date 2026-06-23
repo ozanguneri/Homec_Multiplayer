@@ -97,10 +97,22 @@ namespace Homec::Renderer
         {
             if (layer >= 0 && layer < kSplatLayers) m_LayerSRVs[layer] = srv;
         }
+        void SetLayerTextureTile(int layer, float worldUnitsPerRepeat)
+        {
+            if (layer >= 0 && layer < kSplatLayers)
+                m_LayerTexTiles[layer] = (worldUnitsPerRepeat > 0.5f) ? worldUnitsPerRepeat : 21.0f;
+        }
+        bool LoadLayerTexture(int layer, const std::wstring& filepath,
+                              ID3D11Device* device, ID3D11DeviceContext* context);
         ID3D11ShaderResourceView* GetLayerSRV(int layer) const
         {
             if (layer < 0 || layer >= kSplatLayers) return nullptr;
             return m_LayerSRVs[layer];
+        }
+        float GetLayerTextureTile(int layer) const
+        {
+            if (layer < 0 || layer >= kSplatLayers) return 21.0f;
+            return m_LayerTexTiles[layer];
         }
         bool HasAnyLayerTexture() const
         {
@@ -160,8 +172,11 @@ namespace Homec::Renderer
         int  m_SplatDirtyL = 0, m_SplatDirtyT = 0, m_SplatDirtyR = 0, m_SplatDirtyB = 0;
         bool m_SplatHasDirty = false;
 
-        // Non-owning per-layer ground texture SRVs (engine pushes them in).
+        // Owned layer textures loaded from map.json, plus non-owning SRV slots
+        // that can still be overridden by editor/admin tooling.
+        Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_OwnedLayerSRVs[kSplatLayers];
         ID3D11ShaderResourceView* m_LayerSRVs[kSplatLayers] = {};
+        float m_LayerTexTiles[kSplatLayers] = { 21.0f, 21.0f, 21.0f, 21.0f, 21.0f, 21.0f, 21.0f, 21.0f };
 
         // Per-layer texture filenames (set by engine; used for save/load).
         std::string m_LayerTexNames[kSplatLayers];

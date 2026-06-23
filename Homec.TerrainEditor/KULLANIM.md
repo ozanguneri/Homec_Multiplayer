@@ -108,6 +108,10 @@ Aktif fırçaya göre dinamik (Mountain → Peak/Curve, River → Width/Depth/Ba
 - `walkmask.png` — Yürünebilir pikseller (su değil + slope ≤ 45°)
 - `slopemap.png` — Eğim haritası
 - `map.json` — Sahne tanımı (spawn, lights, entities, weather, vb.)
+  - `terrain.layerTextures` ilk 8 terrain layer'ının texture dosyası ve tile bilgisini yazar; runtime splat shader bu listeyi okuyup oyun içinde gerçek zemin dokularını metre bazlı tile ölçeğiyle blend eder.
+  - Layer texture dosyaları map klasörüne kopyalanır; böylece export pack başka makineye taşınsa da zemin dokuları kaybolmaz.
+  - `weather.fogColor`, `fogStart`, `fogEnd` ada/survival atmosferi için export edilir.
+  - Export status satırı `no-layer-textures`, `painted-layer-missing-texture`, `spawn-near-water`, `water-level-outside-height-range` gibi kalite uyarılarını özetler.
 
 ---
 
@@ -169,7 +173,7 @@ Düzenleme sonrası `Save Settings` butonu / Ctrl+Z dışı her etkileşim → o
 | Settings / Export / Load Splat butonları crash atıyordu | **Düzeltildi.** Bu çağrılar artık ImGui frame bittikten sonra çalıştırılıyor (deferred action queue). |
 | Yüklenen splatmap üzerine boyayamıyorum | Harici splat yüklendiğinde editing kilitlenir. `New` veya başka harita yüklemek kilidi açar. |
 | Texture combo boş | `Refresh` bas; `Textures/` klasörünün doğru yerde olduğunu kontrol et. |
-| Map çok parlak / fazla snowy görünüyor | Bu kasıtlı — AAA alpine override pass: 18m üstü auto-snow, 45° üstü auto-rock. Boyalı layer'lar bu override'ı bastırır. |
+| Map çok düz / tek renk görünüyor | En az bir layer texture ata ve boyalı layer'ları kontrol et. Export Pack artık layer texture dosyalarını map klasörüne kopyalar; runtime'da zemin dokuları eksikse `terrain.layerTextures` yollarını kontrol et. |
 
 ---
 

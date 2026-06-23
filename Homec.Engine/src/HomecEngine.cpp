@@ -110,6 +110,46 @@ static uint64_t CombineUInt64Parts(uint32_t low, uint32_t high)
 	return static_cast<uint64_t>(low) | (static_cast<uint64_t>(high) << 32);
 }
 
+static std::wstring SurvivalObjectLabel(const WorldObjectSystem::ObjectInfo& info, bool removeIntent)
+{
+	if (removeIntent)
+	{
+		if (info.ObjectType == 2)
+			return L"Remove Chest";
+		if (info.ObjectType == 1)
+			return L"Remove Structure";
+	}
+
+	if (info.ObjectType == 2)
+		return L"Open Chest";
+	if (info.ObjectType == 1)
+		return L"Built Structure";
+
+	switch (info.TemplateId)
+	{
+	case 1: return L"Harvest Wood";
+	case 2: return L"Break Stone";
+	case 3: return L"Gather Fiber";
+	default: return L"Harvest Resource";
+	}
+}
+
+static DirectX::XMFLOAT3 SurvivalObjectAccent(const WorldObjectSystem::ObjectInfo& info)
+{
+	if (info.ObjectType == 2)
+		return { 0.95f, 0.72f, 0.34f };
+	if (info.ObjectType == 1)
+		return { 0.70f, 0.58f, 0.40f };
+
+	switch (info.TemplateId)
+	{
+	case 1: return { 0.40f, 0.78f, 0.36f };
+	case 2: return { 0.62f, 0.70f, 0.76f };
+	case 3: return { 0.50f, 0.86f, 0.48f };
+	default: return { 0.72f, 0.78f, 0.86f };
+	}
+}
+
 namespace
 {
     using FrameProfilerClock = std::chrono::steady_clock;
@@ -1633,6 +1673,9 @@ void HomecEngine::Update(float deltaTime)
 		m_GameUILayoutRuntime->SetFps(deltaTime);
 		m_GameUILayoutRuntime->DrawScreenById("Extended_Map");
 	}
+
+	if (!suppressAdminHud)
+		DrawSurvivalInteractionPrompt(view * proj);
 
 	if (!suppressAdminHud && m_GameUIManager)
 	{
@@ -11977,6 +12020,100 @@ void HomecEngine::HandleTargetSelection()
 		m_SelectedEntityId = newTarget;
 		// Bos alana tiklandiysa (ne monster ne de remote player) tum secimi kaldir
 		m_SelectedMonsterIdx = -1;
+	}
+}
+
+void HomecEngine::DrawSurvivalInteractionPrompt(const XMMATRIX& viewProjection)
+{
+	if (!m_Renderer || !m_UI || !m_WorldObjectSystem)
+		return;
+	if (m_OfflineMode || !m_Network || !m_Network->IsConnected())
+		return;
+	if (m_GameUIManager && m_GameUIManager->IsAnyPanelOpen())
+		return;
+	if (m_GameUILayoutRuntime &&
+		(m_GameUILayoutRuntime->IsScreenVisible("options") ||
+		 m_GameUILayoutRuntime->IsScreenVisible("Extended_Map") ||
+		 m_GameUILayoutRuntime->IsScreenVisible("MessageList") ||
+		 m_GameUILayoutRuntime->IsScreenVisible("PrivateMessage")))
+	{
+		return;
+	}
+	if ((m_Console && m_Console->IsOpen()) ||
+		(m_PauseMenu && m_PauseMenu->IsVisible()) ||
+		(m_SettingsMenu && m_SettingsMenu->IsVisible()) ||
+		(m_DisconnectDialog && m_DisconnectDialog->IsVisible()))
+	{
+		return;
+	}
+
+	const float mx = static_cast<float>(Input::MouseScreenX);
+	const float my = static_cast<float>(Input::MouseScreenY);
+	const bool removeIntent = Input::IsKeyDown(VK_SHIFT);
+
+	uint32_t worldObjectId = 0;
+	bool hit = false;
+	if (removeIntent)
+	{
+		hit = m_WorldObjectSystem->HitTestRemovableScreen(
+			mx, my, viewProjection, m_ViewportW, m_ViewportH, worldObjectId);
+	}
+	if (!hit)
+	{
+		hit = m_WorldObjectSystem->HitTestContainerScreen(
+			mx, my, viewProjection, m_ViewportW, m_ViewportH, worldObjectId);
+	}
+	if (!hit)
+	{
+		hit = m_WorldObjectSystem->HitTestHarvestableScreen(
+			mx, my, viewProjection, m_ViewportW, m_ViewportH, worldObjectId);
+	}
+	if (!hit)
+	{
+		hit = m_WorldObjectSystem->HitTestRemovableScreen(
+			mx, my, viewProjection, m_ViewportW, m_ViewportH, worldObjectId);
+	}
+	if (!hit)
+		return;
+
+	WorldObjectSystem::ObjectInfo info{};
+	if (!m_WorldObjectSystem->TryGetObjectInfo(worldObjectId, info))
+		return;
+
+	const std::wstring label = SurvivalObjectLabel(info, removeIntent);
+	const XMFLOAT3 accent = SurvivalObjectAccent(info);
+	const float panelW = 286.0f;
+	const float panelH = 48.0f;
+	const float panelX = (static_cast<float>(m_ViewportW) - panelW) * 0.5f;
+	const float panelY = static_cast<float>(m_ViewportH) * 0.68f;
+
+	m_Renderer->DrawFilledRectUI(panelX, panelY, panelW, panelH,
+		0.025f, 0.033f, 0.030f, 0.86f);
+	m_Renderer->DrawFilledRectUI(panelX, panelY, 4.0f, panelH,
+		accent.x, accent.y, accent.z, 0.94f);
+	m_Renderer->DrawRectUI(panelX, panelY, panelW, panelH,
+		0.18f, 0.22f, 0.18f, 0.84f);
+	m_UI->DrawTextElement(label, panelX + 16.0f, panelY + 8.0f, 15.0f,
+		0.88f, 0.90f, 0.78f, 0.98f);
+
+	if (info.MaxHealth > 0)
+	{
+		const float pct = (std::max)(0.0f, (std::min)(1.0f,
+			static_cast<float>(info.CurrentHealth) / static_cast<float>(info.MaxHealth)));
+		const float barX = panelX + 16.0f;
+		const float barY = panelY + 31.0f;
+		const float barW = panelW - 32.0f;
+		m_Renderer->DrawFilledRectUI(barX, barY, barW, 7.0f,
+			0.06f, 0.075f, 0.065f, 0.92f);
+		m_Renderer->DrawFilledRectUI(barX, barY, barW * pct, 7.0f,
+			accent.x, accent.y, accent.z, 0.88f);
+		m_Renderer->DrawRectUI(barX, barY, barW, 7.0f,
+			0.24f, 0.28f, 0.22f, 0.75f);
+
+		std::wstringstream health;
+		health << info.CurrentHealth << L"/" << info.MaxHealth;
+		m_UI->DrawTextElement(health.str(), panelX + panelW - 62.0f, panelY + 8.0f, 12.0f,
+			0.66f, 0.74f, 0.66f, 0.90f);
 	}
 }
 

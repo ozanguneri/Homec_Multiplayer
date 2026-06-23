@@ -822,6 +822,7 @@ namespace Homec::Engine
                 DrawScreen(screen);
         }
 
+        DrawSurvivalVitalsOverlay();
         DrawSkillDragGhost();
         DrawPlayerContextMenu();
     }
@@ -911,7 +912,7 @@ namespace Homec::Engine
 
     void GameUILayoutRuntime::SetLocalPlayerNickname(const std::wstring& nickname)
     {
-        const std::wstring displayName = nickname.empty() ? L"Admin" : nickname;
+        const std::wstring displayName = nickname.empty() ? L"Survivor" : nickname;
         if (m_LocalPlayerNickname == displayName)
             return;
 
@@ -928,7 +929,7 @@ namespace Homec::Engine
 
         if (serverName.empty() && channelName.empty())
         {
-            m_ServerChannelLabel = L"Offline / Admin";
+            m_ServerChannelLabel = L"Local Co-op";
             return;
         }
 
@@ -1530,6 +1531,93 @@ namespace Homec::Engine
             SubmitPrivateMessage();
     }
 
+    void GameUILayoutRuntime::DrawSurvivalVitalsOverlay()
+    {
+        if (!m_GameData || !m_GameData->IsLoaded() || !m_Renderer || !m_UI)
+            return;
+        if (IsScreenVisible("options") ||
+            IsScreenVisible("Extended_Map") ||
+            IsScreenVisible("MessageList") ||
+            IsScreenVisible("PrivateMessage"))
+        {
+            return;
+        }
+
+        const auto& vitals = m_GameData->GetData().SurvivalVitals;
+        const float scale = std::clamp(
+            (std::min)(static_cast<float>(m_ViewportW) / 1920.0f,
+                       static_cast<float>(m_ViewportH) / 1080.0f),
+            0.78f,
+            1.08f);
+        const float panelX = 20.0f * scale;
+        const float panelY = 154.0f * scale;
+        const float panelW = 316.0f * scale;
+        const float panelH = 78.0f * scale;
+
+        m_Renderer->DrawFilledRectUI(panelX, panelY, panelW, panelH,
+                                     0.025f, 0.035f, 0.030f, 0.76f);
+        m_Renderer->DrawRectUI(panelX, panelY, panelW, panelH,
+                               0.15f, 0.20f, 0.16f, 0.72f);
+        m_Renderer->DrawFilledRectUI(panelX, panelY, 4.0f * scale, panelH,
+                                     0.46f, 0.72f, 0.38f, 0.90f);
+
+        auto drawVital = [&](const wchar_t* label,
+                             int32_t value,
+                             float y,
+                             float r,
+                             float g,
+                             float b)
+        {
+            const float rowX = panelX + 14.0f * scale;
+            const float rowY = panelY + y * scale;
+            const float barX = rowX + 72.0f * scale;
+            const float barY = rowY + 5.0f * scale;
+            const float barW = 142.0f * scale;
+            const float barH = 8.0f * scale;
+            const float pct = Clamp01(static_cast<float>(value) / 100.0f);
+
+            m_UI->DrawTextElement(label, rowX, rowY, 11.0f * scale,
+                                  0.74f, 0.80f, 0.68f, 0.94f);
+            m_Renderer->DrawFilledRectUI(barX, barY, barW, barH,
+                                         0.07f, 0.09f, 0.075f, 0.88f);
+            m_Renderer->DrawFilledRectUI(barX, barY, barW * pct, barH,
+                                         r, g, b, 0.92f);
+            m_Renderer->DrawRectUI(barX, barY, barW, barH,
+                                   0.20f, 0.25f, 0.20f, 0.70f);
+
+            m_UI->DrawTextElement(std::to_wstring(value),
+                                  barX + barW + 8.0f * scale,
+                                  rowY,
+                                  11.0f * scale,
+                                  0.86f, 0.84f, 0.70f, 0.94f);
+        };
+
+        drawVital(L"Hunger", vitals.Hunger, 10.0f, 0.76f, 0.56f, 0.24f);
+        drawVital(L"Thirst", vitals.Thirst, 31.0f, 0.30f, 0.60f, 0.86f);
+        drawVital(L"Stamina", vitals.Stamina, 52.0f, 0.36f, 0.76f, 0.40f);
+
+        const bool cold = vitals.Temperature < 5;
+        const bool hot = vitals.Temperature > 35;
+        const float tempR = hot ? 0.92f : (cold ? 0.34f : 0.58f);
+        const float tempG = hot ? 0.46f : (cold ? 0.58f : 0.76f);
+        const float tempB = hot ? 0.22f : (cold ? 0.92f : 0.62f);
+        const float chipX = panelX + panelW - 74.0f * scale;
+        const float chipY = panelY + 9.0f * scale;
+        const float chipW = 58.0f * scale;
+        const float chipH = 24.0f * scale;
+        m_Renderer->DrawFilledRectUI(chipX, chipY, chipW, chipH,
+                                     0.055f, 0.070f, 0.060f, 0.90f);
+        m_Renderer->DrawFilledRectUI(chipX, chipY, 3.0f * scale, chipH,
+                                     tempR, tempG, tempB, 0.94f);
+        m_Renderer->DrawRectUI(chipX, chipY, chipW, chipH,
+                               0.22f, 0.26f, 0.21f, 0.70f);
+
+        std::wstringstream temp;
+        temp << vitals.Temperature << L"C";
+        m_UI->DrawTextElement(temp.str(), chipX + 10.0f * scale, chipY + 5.0f * scale,
+                              11.0f * scale, 0.86f, 0.84f, 0.70f, 0.94f);
+    }
+
     void GameUILayoutRuntime::DrawScreen(const GameUIScreen& screen)
     {
         std::vector<const GameUIElement*> order;
@@ -1776,7 +1864,7 @@ namespace Homec::Engine
         }
         else if (e.id == "Label_User_Nickname" || e.name == "Label_User_Nickname")
         {
-            wideText = m_LocalPlayerNickname.empty() ? L"Admin" : m_LocalPlayerNickname;
+            wideText = m_LocalPlayerNickname.empty() ? L"Survivor" : m_LocalPlayerNickname;
             text.clear();
             text.reserve(wideText.size());
             for (wchar_t ch : wideText)
@@ -1785,7 +1873,7 @@ namespace Homec::Engine
         }
         else if (e.id == "Label_Server_Name" || e.name == "Label_Server_Name")
         {
-            wideText = m_ServerChannelLabel.empty() ? L"Offline / Admin" : m_ServerChannelLabel;
+            wideText = m_ServerChannelLabel.empty() ? L"Local Co-op" : m_ServerChannelLabel;
             text.clear();
             text.reserve(wideText.size());
             for (wchar_t ch : wideText)

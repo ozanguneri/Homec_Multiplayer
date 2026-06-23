@@ -55,8 +55,10 @@ struct CBPerObject
     XMFLOAT4X4 WorldViewProj;
     XMFLOAT4X4 World;
     XMFLOAT4   MaterialFlags; // x=hasRoughness, y=hasColormap, z=hasSplatmap, w=hasDisplacement
-    XMFLOAT4   MaterialFlags2; // x=hasNormalMap, y=0, z=0, w=0
+    XMFLOAT4   MaterialFlags2; // x=hasNormalMap, y=0, z=hasLayerTextures, w=0
     XMFLOAT4   MaterialPBR;    // x=roughnessVal, y=metallicVal, z=specularVal, w=materialKind(1=bark,2=animal)
+    XMFLOAT4   LayerTile0;     // world units per texture repeat for splat layers 0..3
+    XMFLOAT4   LayerTile1;     // world units per texture repeat for splat layers 4..7
 };
 
 struct InstanceWorld
@@ -273,6 +275,8 @@ bool DX11Renderer::Initialize(void* windowHandle, int width, int height)
                 float4 materialFlags;  // x=hasRoughness, y=hasColormap, z=hasSplatmap, w=hasDisplacement
                 float4 materialFlags2; // x=hasNormalMap
                 float4 materialPBR;    // x=roughness, y=metallic, z=specular, w=isBark
+                float4 layerTile0;     // layers 0..3, world units per texture repeat
+                float4 layerTile1;     // layers 4..7, world units per texture repeat
             };
 
             cbuffer CBLighting : register(b1)
@@ -411,15 +415,15 @@ bool DX11Renderer::Initialize(void* windowHandle, int width, int height)
                     if (materialFlags2.z > 0.5)
                     {
                         float4 splatW1 = texSplat1.Sample(samp, input.tex);
-                        float2 tuv = input.tex * 96.0;
-                        float3 c0 = layerTex0.Sample(samp, tuv).rgb;
-                        float3 c1 = layerTex1.Sample(samp, tuv).rgb;
-                        float3 c2 = layerTex2.Sample(samp, tuv).rgb;
-                        float3 c3 = layerTex3.Sample(samp, tuv).rgb;
-                        float3 c4 = layerTex4.Sample(samp, tuv).rgb;
-                        float3 c5 = layerTex5.Sample(samp, tuv).rgb;
-                        float3 c6 = layerTex6.Sample(samp, tuv).rgb;
-                        float3 c7 = layerTex7.Sample(samp, tuv).rgb;
+                        float2 wuv = input.worldPos.xz;
+                        float3 c0 = layerTex0.Sample(samp, wuv / max(0.5, layerTile0.x)).rgb;
+                        float3 c1 = layerTex1.Sample(samp, wuv / max(0.5, layerTile0.y)).rgb;
+                        float3 c2 = layerTex2.Sample(samp, wuv / max(0.5, layerTile0.z)).rgb;
+                        float3 c3 = layerTex3.Sample(samp, wuv / max(0.5, layerTile0.w)).rgb;
+                        float3 c4 = layerTex4.Sample(samp, wuv / max(0.5, layerTile1.x)).rgb;
+                        float3 c5 = layerTex5.Sample(samp, wuv / max(0.5, layerTile1.y)).rgb;
+                        float3 c6 = layerTex6.Sample(samp, wuv / max(0.5, layerTile1.z)).rgb;
+                        float3 c7 = layerTex7.Sample(samp, wuv / max(0.5, layerTile1.w)).rgb;
                         float wsum = max(1e-4,
                             splatW0.r + splatW0.g + splatW0.b + splatW0.a +
                             splatW1.r + splatW1.g + splatW1.b + splatW1.a);
@@ -769,11 +773,10 @@ bool DX11Renderer::Initialize(void* windowHandle, int width, int height)
         OutputDebugStringA("[DX11] Varsayilan texture yuklenemedi (test.png bulunamadi), atlaniyor.\n");
 
     // --- Sampler state ---
-    // Anisotropic filtering (16x) instead of plain MIN_MAG_MIP_LINEAR. Heavy
-    // tile factors on terrain layer ground patterns (~32x in the PS) and
-    // grazing camera angles produced strong moiré aliasing on splat-painted
-    // areas ("karincalanma"); ANISOTROPIC + a real mip-chain on the layer
-    // textures eliminates the shimmer.
+    // Anisotropic filtering (16x) instead of plain MIN_MAG_MIP_LINEAR.
+    // Terrain layer ground patterns use world-space tiling, and grazing
+    // camera angles can produce strong shimmer on splat-painted areas;
+    // ANISOTROPIC + a real mip-chain on the layer textures helps.
     D3D11_SAMPLER_DESC sampDesc{};
     sampDesc.Filter = D3D11_FILTER_ANISOTROPIC;
     sampDesc.MaxAnisotropy = 16;
@@ -1826,6 +1829,14 @@ void DX11Renderer::DrawTerrain(const Terrain& terrain,
     CBPerObject cb{};
     XMStoreFloat4x4(&cb.WorldViewProj, XMMatrixTranspose(world * view * proj));
     XMStoreFloat4x4(&cb.World, XMMatrixTranspose(world));
+    cb.LayerTile0 = {
+        terrain.GetLayerTextureTile(0), terrain.GetLayerTextureTile(1),
+        terrain.GetLayerTextureTile(2), terrain.GetLayerTextureTile(3)
+    };
+    cb.LayerTile1 = {
+        terrain.GetLayerTextureTile(4), terrain.GetLayerTextureTile(5),
+        terrain.GetLayerTextureTile(6), terrain.GetLayerTextureTile(7)
+    };
 
     // Terrain material flag'lari
     cb.MaterialFlags = { 0.0f, 0.0f, 0.0f, 0.0f };

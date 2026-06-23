@@ -38,6 +38,16 @@ namespace Homec::Engine
             float RotY = 0.0f;
         };
 
+        struct ObjectInfo
+        {
+            uint32_t WorldObjectId = 0;
+            uint32_t TemplateId = 0;
+            uint8_t ObjectType = 0;
+            uint8_t State = 0;
+            uint32_t CurrentHealth = 0;
+            uint32_t MaxHealth = 0;
+        };
+
         WorldObjectSystem() = default;
         ~WorldObjectSystem();
 
@@ -46,6 +56,7 @@ namespace Homec::Engine
         void UpdateObject(const UpdatePacket& packet);
         void Despawn(uint32_t worldObjectId);
         void Clear();
+        bool TryGetObjectInfo(uint32_t worldObjectId, ObjectInfo& outInfo) const;
 
         bool HitTestHarvestableScreen(float mouseX, float mouseY,
                                       const DirectX::XMMATRIX& viewProjection,
